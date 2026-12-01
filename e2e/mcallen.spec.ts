@@ -56,7 +56,6 @@ test.describe('McAllen page', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/mcallen')
 
-    await expect(page.getByText('Now Open')).toBeVisible()
     await expect(page.getByTestId('mcallen-opening')).toHaveText('Now open')
     await expect(page.getByText(/pre-?sale/i)).toHaveCount(0)
     await expect(page.getByText(/grand opening date — coming soon/i)).toHaveCount(0)

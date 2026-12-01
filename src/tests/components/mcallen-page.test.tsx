@@ -30,7 +30,7 @@ describe('McAllen page', () => {
     const heading = screen.getByRole('heading', { level: 1 })
     expect(heading).toHaveTextContent(/paradise gym/i)
     expect(heading).toHaveTextContent(/mcallen/i)
-    expect(screen.getByText('Now Open')).toBeInTheDocument()
+    expect(screen.getByTestId('mcallen-opening')).toHaveTextContent('Now open')
     expect(screen.getByText(/20,000 sq ft of custom-built/i)).toBeInTheDocument()
   })
 

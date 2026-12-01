@@ -13,19 +13,16 @@ export function McAllenHero() {
   return (
     <HeroFrame>
       <div className="max-w-xl">
-        <p className="inline-flex items-center gap-2 text-[13px] font-medium text-white">
+        <p
+          data-testid="mcallen-opening"
+          className="inline-flex items-center gap-2 text-[13px] font-medium text-white"
+        >
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-neon" />
-          Now Open
+          {MCALLEN_NOW_OPEN_LABEL}
         </p>
         <NeonRule className="mt-3" trigger="mount" />
 
-        <p
-          data-testid="mcallen-opening"
-          className="mt-4 text-[13px] font-medium text-white"
-        >
-          {MCALLEN_NOW_OPEN_LABEL}
-        </p>
-        <h1 className="mt-2 font-sans text-[clamp(2.75rem,11vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-white md:text-[clamp(3.5rem,5vw,4.5rem)]">
+        <h1 className="mt-4 font-sans text-[clamp(2.75rem,11vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-white md:text-[clamp(3.5rem,5vw,4.5rem)]">
           <MaskedLine>Paradise Gym</MaskedLine>
           <MaskedLine delay={0.12}>McAllen</MaskedLine>
         </h1>
