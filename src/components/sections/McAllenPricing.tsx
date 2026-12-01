@@ -23,9 +23,9 @@ export function McAllenPricing() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionReveal>
           <SectionHeading
-            eyebrow="Founding members"
-            title="Pre-Sale Membership Options"
-            description={mcallen.presaleNote}
+            eyebrow="Membership"
+            title="Membership Options"
+            description={`${mcallen.sqft.toLocaleString('en-US')} sq ft — join Paradise Gym McAllen.`}
           />
         </SectionReveal>
 

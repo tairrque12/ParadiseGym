@@ -49,15 +49,16 @@ test.describe('McAllen page', () => {
     await expect(page.getByText('Week Pass')).toBeVisible()
   })
 
-  test('shows McAllen-specific content and coming soon opening messaging', async ({
+  test('shows McAllen-specific content and now-open messaging', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/mcallen')
 
-    await expect(page.getByText('Pre-Sale Now Open')).toBeVisible()
-    await expect(page.getByTestId('mcallen-opening')).toHaveText('Opens Nov 28')
+    await expect(page.getByText('Now Open')).toBeVisible()
+    await expect(page.getByTestId('mcallen-opening')).toHaveText('Now open')
+    await expect(page.getByText(/pre-?sale/i)).toHaveCount(0)
     await expect(page.getByText(/grand opening date — coming soon/i)).toHaveCount(0)
 
     await expect(page.getByTestId('presale-countdown')).toHaveCount(0)
@@ -68,11 +69,16 @@ test.describe('McAllen page', () => {
       /club=32367.*utm_campaign=mcallen-hero/
     )
 
-    await expect(page.locator('#hours').getByText(/hours coming soon/i)).toBeVisible()
+    await expect(page.locator('#hours').getByText('Mon – Fri')).toBeVisible()
+    await expect(page.locator('#hours').getByText('5am – Midnight')).toBeVisible()
+    await expect(page.locator('#hours').getByText('Saturday')).toBeVisible()
+    await expect(page.locator('#hours').getByText('8am – 8pm')).toBeVisible()
+    await expect(page.locator('#hours').getByText('Sunday')).toBeVisible()
+    await expect(page.locator('#hours').getByText('9am – 5pm')).toBeVisible()
     await expect(
       page.locator('#hours').getByText('1001 N. Jackson Road, McAllen, TX 78501')
     ).toBeVisible()
-    await expect(page.getByText('Mon – Fri')).toHaveCount(0)
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: '956-328-5077' })).toBeVisible()
     await expect(page.getByText('Week Pass')).toHaveCount(0)
     await expect(page.getByText('Day Pass')).toHaveCount(0)
   })
@@ -92,7 +98,7 @@ test.describe('McAllen page', () => {
     await expect(page.locator('#reviews')).toBeInViewport()
   })
 
-  test('puts pre-sale pricing directly below the hero', async ({ page }) => {
+  test('puts membership pricing directly below the hero', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/mcallen')
@@ -105,7 +111,7 @@ test.describe('McAllen page', () => {
     expect(sectionIds[1]).toBe('pricing')
 
     const heading = page.getByRole('heading', {
-      name: /pre-sale membership options/i,
+      name: /membership options/i,
     })
     const amenities = page.locator('#amenities')
 

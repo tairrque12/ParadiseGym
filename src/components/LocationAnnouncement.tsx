@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { LOCATIONS } from '@/lib/locations'
 
-const LABEL =
-  'McAllen founding memberships are available. View the presale.'
+const LABEL = 'McAllen is now open. See the McAllen location.'
 
 export function LocationAnnouncement() {
   return (
@@ -13,13 +12,11 @@ export function LocationAnnouncement() {
       className="group flex h-9 w-full items-center justify-center gap-3 border-b border-white/10 bg-carbon px-4 text-[13px] leading-none text-white/75 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neon/70 motion-reduce:transition-none"
     >
       <span className="min-w-0 truncate">
-        <span className="sm:hidden">McAllen founding memberships</span>
-        <span className="hidden sm:inline">
-          McAllen founding memberships are available
-        </span>
+        <span className="sm:hidden">McAllen now open</span>
+        <span className="hidden sm:inline">McAllen is now open</span>
       </span>
       <span className="shrink-0 text-white underline decoration-white/30 underline-offset-4 transition-colors duration-200 group-hover:text-neon group-hover:decoration-neon/70 motion-reduce:transition-none">
-        View presale
+        View location
       </span>
     </Link>
   )

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import McAllenPage, { metadata } from '@/app/mcallen/page'
 import { Providers } from '@/components/providers'
-import { joinUrl, LOCATIONS } from '@/lib/locations'
+import { joinUrl, LOCATIONS, MCALLEN_PHONE } from '@/lib/locations'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/mcallen' }))
 
@@ -18,9 +18,10 @@ function renderMcAllen() {
 describe('McAllen page', () => {
   it('keeps the SEO title and description for McAllen', () => {
     expect(metadata.title).toBe('Paradise Gym McAllen')
-    expect(metadata.description).toMatch(/Opens Nov 28/i)
-    expect(metadata.description).not.toMatch(/coming soon/i)
-    expect(metadata.description).not.toMatch(/sq ft/i)
+    expect(metadata.description).toMatch(/1001 N\. Jackson Road/i)
+    expect(metadata.description).toMatch(/5am – Midnight/i)
+    expect(metadata.description).toContain(MCALLEN_PHONE)
+    expect(metadata.description).not.toMatch(/coming soon|pre-?sale|opens nov/i)
   })
 
   it('leads with a McAllen-specific hero', () => {
@@ -29,21 +30,22 @@ describe('McAllen page', () => {
     const heading = screen.getByRole('heading', { level: 1 })
     expect(heading).toHaveTextContent(/paradise gym/i)
     expect(heading).toHaveTextContent(/mcallen/i)
-    expect(screen.getByText('Pre-Sale Now Open')).toBeInTheDocument()
+    expect(screen.getByText('Now Open')).toBeInTheDocument()
     expect(screen.getByText(/20,000 sq ft of custom-built/i)).toBeInTheDocument()
   })
 
-  it('shows static grand opening copy instead of a live countdown', () => {
+  it('shows now-open copy instead of a live countdown', () => {
     renderMcAllen()
 
-    expect(screen.getByTestId('mcallen-opening')).toHaveTextContent('Opens Nov 28')
+    expect(screen.getByTestId('mcallen-opening')).toHaveTextContent('Now open')
     expect(screen.queryByText(/grand opening date — coming soon/i)).not.toBeInTheDocument()
     expect(screen.queryByTestId('presale-countdown')).not.toBeInTheDocument()
     expect(screen.queryByText(/opening in/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/\bdays left\b/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/pre-?sale/i)).not.toBeInTheDocument()
   })
 
-  it('places the pre-sale pricing section directly after the hero', () => {
+  it('places the pricing section directly after the hero', () => {
     renderMcAllen()
 
     const sections = Array.from(
@@ -54,12 +56,12 @@ describe('McAllen page', () => {
     expect(sections[1]).toHaveAttribute('id', 'pricing')
     expect(
       within(sections[1]).getByRole('heading', {
-        name: /pre-sale membership options/i,
+        name: /membership options/i,
       })
     ).toBeInTheDocument()
   })
 
-  it('links all three pre-sale options to the McAllen club signup', () => {
+  it('links all three membership options to the McAllen club signup', () => {
     renderMcAllen()
 
     const pricing = within(document.getElementById('pricing') as HTMLElement)
@@ -95,18 +97,17 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Join founding membership')
+    expect(heroJoin).toHaveTextContent('Join now')
     expect(heroJoin).toHaveClass('bg-neon')
     expect(heroJoin).toHaveAttribute('href', joinUrl('mcallen', 'hero'))
     expect(heroJoin.getAttribute('href')).toContain('club=32367')
     expect(heroJoin).toHaveAttribute('target', '_blank')
     expect(screen.queryByRole('button', { name: /book a free tour/i })).not.toBeInTheDocument()
-    expect(screen.getByTestId('mcallen-opening')).toHaveTextContent('Opens Nov 28')
+    expect(screen.getByTestId('mcallen-opening')).toHaveTextContent('Now open')
     expect(screen.queryByRole('img', { name: /shower/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Showers' })).not.toBeInTheDocument()
-    expect(screen.getAllByText(LOCATIONS.mcallen.presaleNote!).length).toBeGreaterThan(0)
     expect(screen.getByTestId('hero-photo-caption')).toHaveTextContent(
-      'Photo from our Harlingen gym. McAllen opens Nov 28.'
+      'Photo from our Harlingen gym. McAllen is now open.'
     )
     expect(heroJoin).not.toHaveTextContent(/due today/i)
   })
@@ -115,12 +116,26 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     const hours = within(document.getElementById('hours') as HTMLElement)
-    expect(hours.getByText(/hours coming soon/i)).toBeInTheDocument()
+    expect(hours.getByText('Mon – Fri')).toBeInTheDocument()
+    expect(hours.getByText('5am – Midnight')).toBeInTheDocument()
+    expect(hours.getByText('Saturday')).toBeInTheDocument()
+    expect(hours.getByText('8am – 8pm')).toBeInTheDocument()
+    expect(hours.getByText('Sunday')).toBeInTheDocument()
+    expect(hours.getByText('9am – 5pm')).toBeInTheDocument()
     expect(hours.getByText(LOCATIONS.mcallen.address)).toBeInTheDocument()
-    expect(screen.queryByText('Mon – Fri')).not.toBeInTheDocument()
+    expect(hours.queryByText(/hours coming soon/i)).not.toBeInTheDocument()
     expect(
       screen.queryByText(LOCATIONS.harlingen.address)
     ).not.toBeInTheDocument()
+
+    const contact = within(
+      screen.getByRole('heading', { name: /contact/i }).parentElement as HTMLElement
+    )
+    expect(contact.getByRole('link', { name: MCALLEN_PHONE })).toHaveAttribute(
+      'href',
+      'tel:+19563285077'
+    )
+    expect(contact.queryByRole('link', { name: LOCATIONS.harlingen.phone })).not.toBeInTheDocument()
   })
 
   it('marks McAllen as the current location in the shared switcher', () => {

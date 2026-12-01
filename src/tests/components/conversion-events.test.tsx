@@ -7,6 +7,7 @@ import Home from '@/app/page'
 import McAllenPage from '@/app/mcallen/page'
 import { Providers } from '@/components/providers'
 import { CONTACT } from '@/lib/contact'
+import { LOCATIONS } from '@/lib/locations'
 
 const usePathname = vi.hoisted(() => vi.fn(() => '/'))
 
@@ -102,9 +103,7 @@ describe('conversion events', () => {
     const user = userEvent.setup()
     renderMcAllen()
 
-    await user.click(
-      screen.getByRole('link', { name: /join founding membership/i })
-    )
+    await user.click(screen.getByTestId('hero-join'))
     await user.click(screen.getByTestId('header-cta'))
     await user.click(
       within(document.getElementById('pricing') as HTMLElement).getByRole(
@@ -112,7 +111,7 @@ describe('conversion events', () => {
         { name: /month to month/i }
       )
     )
-    await user.click(screen.getByRole('link', { name: CONTACT.phone }))
+    await user.click(screen.getByRole('link', { name: LOCATIONS.mcallen.phone }))
     await user.click(screen.getByTestId('mobile-menu-button'))
     await user.click(screen.getByTestId('mobile-join'))
 

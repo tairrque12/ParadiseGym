@@ -7,7 +7,9 @@ import {
   LOCATION_LIST,
   MCALLEN_JOIN_URL,
   MCALLEN_PATH,
+  MCALLEN_PHONE,
 } from '@/lib/locations'
+import { CONTACT, HOURS } from '@/lib/contact'
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 
 describe('locations data', () => {
@@ -33,6 +35,8 @@ describe('locations data', () => {
       name: 'Harlingen',
       status: 'open',
       address: '6201 FM 106 UNIT 16A, Harlingen, TX 78550',
+      phone: CONTACT.phone,
+      phoneHref: CONTACT.phoneHref,
       sqft: 7500,
       joinLink: HARLINGEN_JOIN_URL,
       ctaLabel: 'Join now',
@@ -47,24 +51,27 @@ describe('locations data', () => {
     expect(harlingen.grandOpeningNote).toBeUndefined()
   })
 
-  it('describes McAllen as a pre-sale location opening Nov 28', () => {
+  it('describes McAllen as an open location with posted hours and phone', () => {
     const mcallen = LOCATIONS.mcallen
 
     expect(mcallen).toMatchObject({
       id: 'mcallen',
       name: 'McAllen',
-      status: 'presale',
+      status: 'open',
       address: '1001 N. Jackson Road, McAllen, TX 78501',
+      phone: MCALLEN_PHONE,
+      phoneHref: 'tel:+19563285077',
       sqft: 20000,
-      hours: null,
+      hours: HOURS,
       joinLink: 'https://onlinejoin.abcfitness.com/signup/plan?club=32367',
-      ctaLabel: 'Join founding membership',
-      grandOpeningNote: 'Official Grand Opening: Nov 28',
+      ctaLabel: 'Join now',
     })
-    expect(mcallen.presaleNote).toMatch(/founding member pricing/i)
+    expect(mcallen.presaleNote).toBeUndefined()
+    expect(mcallen.grandOpeningNote).toBeUndefined()
+    expect(mcallen.phone).not.toBe(CONTACT.phone)
   })
 
-  it('offers only the three McAllen pre-sale membership options', () => {
+  it('offers only the three McAllen membership options', () => {
     expect(
       LOCATIONS.mcallen.membershipOptions.map((option) => [
         option.slug,

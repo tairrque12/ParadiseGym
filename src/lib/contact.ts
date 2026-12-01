@@ -1,6 +1,11 @@
+export function phoneHref(phone: string): string {
+  const digits = phone.replace(/\D/g, '')
+  return `tel:+1${digits}`
+}
+
 export const CONTACT = {
   phone: '956-990-5277',
-  phoneHref: 'tel:+19569905277',
+  phoneHref: phoneHref('956-990-5277'),
   address: '6201 FM 106 UNIT 16A, Harlingen, TX 78550',
   instagram: 'https://www.instagram.com/paradisegymrgv',
   tiktok: 'https://www.tiktok.com/@theparadisegymrgv',

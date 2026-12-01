@@ -1,4 +1,4 @@
-import { CONTACT, HOURS } from '@/lib/contact'
+import { CONTACT, HOURS, phoneHref } from '@/lib/contact'
 import {
   MEMBERSHIP_OPTIONS,
   type MembershipOption,
@@ -22,6 +22,8 @@ export type GymLocation = {
   status: LocationStatus
   href: string
   address: string
+  phone: string
+  phoneHref: string
   sqft: number
   hours: readonly LocationHours[] | null
   joinLink: string
@@ -30,6 +32,8 @@ export type GymLocation = {
   presaleNote?: string
   grandOpeningNote?: string
 }
+
+export const MCALLEN_PHONE = '956-328-5077'
 
 export const HARLINGEN_JOIN_URL =
   'https://onlinejoin.abcfitness.com/signup/plan?club=32265'
@@ -75,6 +79,8 @@ export const LOCATIONS: Record<LocationId, GymLocation> = {
     status: 'open',
     href: '/',
     address: CONTACT.address,
+    phone: CONTACT.phone,
+    phoneHref: CONTACT.phoneHref,
     sqft: 7500,
     hours: HOURS,
     joinLink: HARLINGEN_JOIN_URL,
@@ -84,21 +90,20 @@ export const LOCATIONS: Record<LocationId, GymLocation> = {
   mcallen: {
     id: 'mcallen',
     name: 'McAllen',
-    status: 'presale',
+    status: 'open',
     href: MCALLEN_PATH,
     address: '1001 N. Jackson Road, McAllen, TX 78501',
+    phone: MCALLEN_PHONE,
+    phoneHref: phoneHref(MCALLEN_PHONE),
     sqft: 20000,
-    hours: null,
+    hours: HOURS,
     joinLink: MCALLEN_JOIN_URL,
-    ctaLabel: 'Join founding membership',
+    ctaLabel: JOIN_NOW_LABEL,
     membershipOptions: optionsForSlugs([
       '1_year_paid_in_full',
       '12_month_contract',
       'month_to_month',
     ]),
-    presaleNote:
-      'Founding member pricing available now — grand opening Nov 28.',
-    grandOpeningNote: 'Official Grand Opening: Nov 28',
   },
 }
 

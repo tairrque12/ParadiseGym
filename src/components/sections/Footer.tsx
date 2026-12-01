@@ -64,12 +64,12 @@ export function Footer({
             <ul className="mt-4 space-y-2 text-sm text-text-2">
               <li>
                 <TrackedPhoneLink
-                  href={CONTACT.phoneHref}
+                  href={location.phoneHref}
                   location={location.id}
                   placement="footer"
                   className="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-neon motion-reduce:transition-none"
                 >
-                  {CONTACT.phone}
+                  {location.phone}
                 </TrackedPhoneLink>
               </li>
               <li className="leading-relaxed">

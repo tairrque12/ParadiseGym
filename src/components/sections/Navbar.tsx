@@ -40,7 +40,6 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { McallenOpeningBanner } from '@/components/mcallen-opening-banner'
-import { CONTACT } from '@/lib/contact'
 import { joinUrl, LOCATIONS, MCALLEN_PATH, type LocationId } from '@/lib/locations'
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 import { handleSectionNavClick, sectionHrefForPath } from '@/lib/section-nav'
@@ -252,14 +251,14 @@ export function Navbar() {
                 data-testid="header-phone"
                 aria-label="Call"
                 className="hidden size-11 items-center justify-center text-white/80 transition-colors duration-200 hover:bg-white/5 hover:text-white lg:inline-flex motion-reduce:transition-none"
-                render={<a href={CONTACT.phoneHref} />}
+                render={<a href={location.phoneHref} />}
               >
                 <Phone className="size-5" />
               </TooltipTrigger>
               <TooltipPortal>
                 <TooltipPositioner sideOffset={8}>
                   <TooltipPopup className="whitespace-nowrap tracking-normal">
-                    {CONTACT.phone}
+                    {location.phone}
                   </TooltipPopup>
                 </TooltipPositioner>
               </TooltipPortal>
@@ -306,7 +305,7 @@ export function Navbar() {
                   Paradise Gym locations, pages, and membership
                 </SheetDescription>
                 <a
-                  href={CONTACT.phoneHref}
+                  href={location.phoneHref}
                   aria-label="Call"
                   className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
                 >
@@ -327,7 +326,7 @@ export function Navbar() {
                   className="mt-6"
                 />
                 <p className="mt-4 text-[13px] font-medium text-text-2">
-                  McAllen pre-sale is open
+                  McAllen is now open
                 </p>
 
                 <nav aria-label="Mobile" className="mt-6">
@@ -377,7 +376,7 @@ export function Navbar() {
                   variant="ghost"
                   nativeButton={false}
                   className="h-11 w-full text-sm font-medium text-white hover:bg-white/5"
-                  render={<a href={CONTACT.phoneHref} />}
+                  render={<a href={location.phoneHref} />}
                 >
                   <Phone className="size-5" />
                   Call

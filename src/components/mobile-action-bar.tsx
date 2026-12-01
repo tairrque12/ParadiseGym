@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { CONTACT } from '@/lib/contact'
-import { joinUrl, MCALLEN_PATH, type LocationId } from '@/lib/locations'
+import { joinUrl, LOCATIONS, MCALLEN_PATH, type LocationId } from '@/lib/locations'
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 import { cn } from '@/lib/utils'
 
@@ -64,6 +63,7 @@ export function MobileActionBar() {
   const onRoute = Boolean(pathname && ROUTES.has(pathname))
   const show = onRoute && !heroInView && !menuOpen
   const locationId: LocationId = pathname === MCALLEN_PATH ? 'mcallen' : 'harlingen'
+  const location = LOCATIONS[locationId]
   const joinLabel = fromPrice ? `Join · ${fromPrice}` : 'Join'
 
   if (!onRoute) return null
@@ -87,7 +87,7 @@ export function MobileActionBar() {
           {joinLabel}
         </a>
         <a
-          href={CONTACT.phoneHref}
+          href={location.phoneHref}
           className="inline-flex h-11 w-full items-center justify-center text-sm font-medium text-white"
         >
           Call

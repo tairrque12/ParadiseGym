@@ -24,13 +24,16 @@ describe('Footer', () => {
     expect(screen.queryByText(/mailto:/i)).not.toBeInTheDocument()
   })
 
-  it('uses the McAllen address when that location is selected', () => {
+  it('uses the McAllen address and phone when that location is selected', () => {
     render(<Footer location={LOCATIONS.mcallen} />)
 
     expect(screen.getByText(LOCATIONS.mcallen.address)).toBeInTheDocument()
     expect(
       screen.queryByText(LOCATIONS.harlingen.address)
     ).not.toBeInTheDocument()
+    const phone = screen.getByRole('link', { name: LOCATIONS.mcallen.phone })
+    expect(phone).toHaveAttribute('href', LOCATIONS.mcallen.phoneHref)
+    expect(screen.queryByRole('link', { name: CONTACT.phone })).not.toBeInTheDocument()
     expect(screen.queryByText(/gmail\.com/i)).not.toBeInTheDocument()
   })
 })

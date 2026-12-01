@@ -12,7 +12,7 @@ describe('LocationSwitcher', () => {
     usePathname.mockReturnValue('/')
   })
 
-  it('renders both locations as links with a pre-sale badge on McAllen', () => {
+  it('renders both locations as links without a pre-sale badge', () => {
     render(<LocationSwitcher />)
 
     const harlingen = screen.getByRole('link', { name: /harlingen/i })
@@ -20,7 +20,7 @@ describe('LocationSwitcher', () => {
 
     expect(harlingen).toHaveAttribute('href', '/')
     expect(mcallen).toHaveAttribute('href', '/mcallen')
-    expect(mcallen).toHaveTextContent(/pre-sale/i)
+    expect(mcallen).not.toHaveTextContent(/pre-sale/i)
     expect(harlingen).not.toHaveTextContent(/pre-sale/i)
   })
 

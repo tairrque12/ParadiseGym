@@ -17,16 +17,18 @@ describe('HoursLocation', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows a coming soon state and McAllen address for the pre-sale location', () => {
+  it('shows posted McAllen hours and address', () => {
     render(<HoursLocation location={LOCATIONS.mcallen} />)
 
-    expect(screen.getByText(/hours coming soon/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/full schedule announced closer to the nov 28 opening/i)
-    ).toBeInTheDocument()
-    expect(screen.queryByText('Mon – Fri')).not.toBeInTheDocument()
+    expect(screen.getByText('Mon – Fri')).toBeInTheDocument()
+    expect(screen.getByText('5am – Midnight')).toBeInTheDocument()
+    expect(screen.getByText('Saturday')).toBeInTheDocument()
+    expect(screen.getByText('8am – 8pm')).toBeInTheDocument()
+    expect(screen.getByText('Sunday')).toBeInTheDocument()
+    expect(screen.getByText('9am – 5pm')).toBeInTheDocument()
+    expect(screen.queryByText(/hours coming soon/i)).not.toBeInTheDocument()
     expect(screen.getByText(LOCATIONS.mcallen.address)).toBeInTheDocument()
-    expect(screen.getByText(/20,000 sq ft, opens nov 28/i)).toBeInTheDocument()
+    expect(screen.getByText('McAllen')).toBeInTheDocument()
 
     const map = screen.getByTitle('Paradise Gym McAllen location map')
     expect(map).toHaveAttribute(

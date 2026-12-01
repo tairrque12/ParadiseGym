@@ -145,12 +145,12 @@ describe('page metadata', () => {
     )
   })
 
-  it('describes McAllen with the Nov 28 opening and without hours', () => {
+  it('describes McAllen with the posted address, hours, and phone', () => {
     expect(mcallenPageCopy().description).toBe(
-      'Paradise Gym at 1001 N. Jackson Road, McAllen, TX 78501. Opens Nov 28.'
+      'Paradise Gym at 1001 N. Jackson Road, McAllen, TX 78501. Hours: Mon – Fri 5am – Midnight; Saturday 8am – 8pm; Sunday 9am – 5pm. Phone 956-328-5077.'
     )
     expect(mcallenMetadata.openGraph?.description).toBe(mcallenPageCopy().description)
-    expect(mcallenPageCopy().description).not.toMatch(/5am|midnight|sq ft|shower/i)
+    expect(mcallenPageCopy().description).not.toMatch(/sq ft|shower|pre-?sale|opens nov/i)
   })
 })
 
@@ -203,9 +203,7 @@ describe('HealthClub JSON-LD', () => {
     })
   })
 
-  it('describes McAllen without hours, a photo of the other gym, or ratings', () => {
-    expect(LOCATIONS.mcallen.hours).toBeNull()
-
+  it('describes McAllen with its own phone and hours, without a Harlingen photo', () => {
     const data = healthClubJsonLd(LOCATIONS.mcallen)
 
     expect(data).toEqual({
@@ -213,7 +211,7 @@ describe('HealthClub JSON-LD', () => {
       '@type': 'HealthClub',
       name: 'Paradise Gym McAllen',
       url: 'https://www.paradisegymofficial.com/mcallen',
-      telephone: CONTACT.phone,
+      telephone: LOCATIONS.mcallen.phone,
       address: {
         '@type': 'PostalAddress',
         streetAddress: '1001 N. Jackson Road',
@@ -223,10 +221,36 @@ describe('HealthClub JSON-LD', () => {
         addressCountry: 'US',
       },
       sameAs: [CONTACT.instagram, CONTACT.tiktok],
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: [
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+          ],
+          opens: '05:00',
+          closes: '00:00',
+        },
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Saturday'],
+          opens: '08:00',
+          closes: '20:00',
+        },
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Sunday'],
+          opens: '09:00',
+          closes: '17:00',
+        },
+      ],
     })
-    expect(data).not.toHaveProperty('openingHoursSpecification')
     expect(data).not.toHaveProperty('image')
-    expect(JSON.stringify(data)).not.toMatch(/coming soon|grand opening/i)
+    expect(data.telephone).not.toBe(CONTACT.phone)
+    expect(JSON.stringify(data)).not.toMatch(/coming soon|grand opening|pre-?sale/i)
   })
 
   it('does not emit ratings, reviews, coordinates, or a Google profile', () => {

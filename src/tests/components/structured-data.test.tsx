@@ -39,7 +39,7 @@ describe('structured data on pages', () => {
     ).toBeInTheDocument()
   })
 
-  it('puts one McAllen HealthClub on the McAllen page without hours', () => {
+  it('puts one McAllen HealthClub on the McAllen page with hours', () => {
     renderPage(<McAllenPage />)
     const blocks = jsonLdBlocks()
 
@@ -47,9 +47,10 @@ describe('structured data on pages', () => {
     expect(blocks[0]).toMatchObject({
       '@type': 'HealthClub',
       name: 'Paradise Gym McAllen',
+      telephone: '956-328-5077',
       address: { streetAddress: '1001 N. Jackson Road' },
     })
-    expect(blocks[0]).not.toHaveProperty('openingHoursSpecification')
+    expect(blocks[0]).toHaveProperty('openingHoursSpecification')
     expect(JSON.stringify(blocks[0])).not.toMatch(
       /aggregateRating|reviewCount|latitude|longitude/i
     )

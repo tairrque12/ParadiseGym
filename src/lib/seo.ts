@@ -167,9 +167,9 @@ function toOpeningHours(
 
 /**
  * HealthClub for one location. Hours come only from that location's posted
- * `hours`. McAllen is omitted while `hours` is null. sameAs is the Instagram
- * and TikTok profiles already in CONTACT — there is no Google Business URL
- * on the site yet. No ratings, reviews, or coordinates.
+ * `hours`. sameAs is the Instagram and TikTok profiles already in CONTACT —
+ * there is no Google Business URL on the site yet. No ratings, reviews, or
+ * coordinates.
  */
 export function healthClubJsonLd(location: GymLocation): HealthClubJsonLd {
   const data: HealthClubJsonLd = {
@@ -177,7 +177,7 @@ export function healthClubJsonLd(location: GymLocation): HealthClubJsonLd {
     '@type': 'HealthClub',
     name: `${SITE_NAME} ${location.name}`,
     url: absoluteUrl(location.href),
-    telephone: CONTACT.phone,
+    telephone: location.phone,
     address: parseAddress(location.address),
     sameAs: [CONTACT.instagram, CONTACT.tiktok],
   }
@@ -207,25 +207,22 @@ function formatPostedHours(hours: readonly LocationHours[]): string {
   return hours.map((row) => `${row.days} ${row.time}`).join('; ')
 }
 
-export function harlingenPageCopy(): PageCopy {
-  const location = LOCATIONS.harlingen
+function locationPageCopy(location: GymLocation): PageCopy {
   const hours = location.hours ? formatPostedHours(location.hours) : ''
 
   return {
     title: `${SITE_NAME} ${location.name}`,
-    description: `${SITE_NAME} at ${location.address}. Hours: ${hours}. Phone ${CONTACT.phone}.`,
+    description: `${SITE_NAME} at ${location.address}. Hours: ${hours}. Phone ${location.phone}.`,
     path: location.href,
   }
 }
 
-export function mcallenPageCopy(): PageCopy {
-  const location = LOCATIONS.mcallen
+export function harlingenPageCopy(): PageCopy {
+  return locationPageCopy(LOCATIONS.harlingen)
+}
 
-  return {
-    title: `${SITE_NAME} ${location.name}`,
-    description: `${SITE_NAME} at ${location.address}. Opens Nov 28.`,
-    path: location.href,
-  }
+export function mcallenPageCopy(): PageCopy {
+  return locationPageCopy(LOCATIONS.mcallen)
 }
 
 export function galleryPageCopy(): PageCopy {

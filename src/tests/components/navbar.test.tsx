@@ -20,7 +20,7 @@ describe('Navbar', () => {
     usePathname.mockReturnValue('/')
   })
 
-  it('keeps the header to one row and moves the pre-sale note into the menu', async () => {
+  it('keeps the header to one row and moves the McAllen note into the menu', async () => {
     const user = userEvent.setup()
     render(
       <Providers>
@@ -34,9 +34,9 @@ describe('Navbar', () => {
     expect(banner).toHaveAttribute('href', '/mcallen')
     expect(banner).toHaveClass('w-full')
     expect(banner.className).not.toMatch(/justify-center/)
-    expect(banner).toHaveTextContent(
-      'McAllen Grand Opening Nov 28- Click Here to See The McAllen Location'
-    )
+    await waitFor(() => {
+      expect(banner).toHaveTextContent('McAllen now open')
+    })
     expect(screen.getByTestId('opening-banner-arrow')).toHaveClass(
       'bg-neon',
       'w-14',
@@ -46,7 +46,7 @@ describe('Navbar', () => {
     expect(within(header).queryByText('Call')).not.toBeInTheDocument()
 
     await user.click(screen.getByTestId('mobile-menu-button'))
-    expect(screen.getByText('McAllen pre-sale is open')).toBeInTheDocument()
+    expect(screen.getByText('McAllen is now open')).toBeInTheDocument()
   })
 
   it('points the primary CTA at the active location membership', () => {
@@ -159,7 +159,7 @@ describe('Navbar', () => {
     expect(
       within(dialog)
         .getAllByRole('link', { name: /^call$/i })
-        .some((link) => link.getAttribute('href') === 'tel:+19569905277')
+        .some((link) => link.getAttribute('href') === 'tel:+19563285077')
     ).toBe(true)
     expect(within(dialog).queryByTestId('mobile-tour')).not.toBeInTheDocument()
     const locationToggle = within(dialog).getByRole('group', { name: /gym locations/i })
