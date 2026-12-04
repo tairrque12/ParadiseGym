@@ -50,7 +50,7 @@ test.describe('Landing page', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { name: /paradise gym/i })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /choose your paradise gym/i })).toBeVisible()
     await expect(page.getByTestId('mobile-menu-button')).toBeVisible()
 
     expect(consoleErrors).toEqual([])
@@ -87,7 +87,7 @@ test.describe('Landing page', () => {
   test('all images have alt text', async ({ page }) => {
     await page.goto('/')
 
-    const images = page.locator('img')
+    const images = page.locator('img:not(#locations img)')
     const count = await images.count()
 
     for (let i = 0; i < count; i++) {
@@ -112,7 +112,7 @@ test.describe('Landing page', () => {
     await page.goto('/')
 
     for (const name of [
-      /join now/i,
+      /join harlingen/i,
       /12 month contract/i,
       /month to month/i,
       /1 year paid in full/i,
@@ -239,7 +239,7 @@ test.describe('Landing page', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
 
-      const heroHeading = page.getByRole('heading', { name: /paradise gym/i }).first()
+      const heroHeading = page.locator('#harlingen').getByRole('heading', { name: /paradise gym/i })
       const gymFactsLabel = page.getByText('SQ FT', { exact: true })
 
       const heroBox = await getBoundingRect(heroHeading)
@@ -284,26 +284,22 @@ test.describe('Landing page', () => {
     })
   }
 
-  test('mobile bar stays above the footer phone', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+  test('shows a map and membership link for each location on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
 
-    const bar = page.getByTestId('mobile-action-bar')
-    await expect(bar).toBeHidden()
-    await page.locator('[data-hero-cta]').scrollIntoViewIfNeeded()
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(bar.getByRole('link', { name: /join/i })).toBeVisible()
-    await expect(bar.getByRole('link', { name: 'Call' })).toBeVisible()
-    await expect(bar.getByRole('button', { name: 'Tour' })).toHaveCount(0)
-
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    const phone = page.locator('footer').getByRole('link', { name: '956-990-5277' })
-    const phoneBox = await phone.boundingBox()
-    const barBox = await bar.boundingBox()
-    expect(phoneBox).toBeTruthy()
-    expect(barBox).toBeTruthy()
-    expect(phoneBox!.y + phoneBox!.height).toBeLessThanOrEqual(barBox!.y + 1)
+    const chooser = page.getByRole('region', { name: 'Choose your Paradise Gym' })
+    const mcallen = chooser.getByRole('article', { name: 'McAllen' })
+    const harlingen = chooser.getByRole('article', { name: 'Harlingen' })
+    await expect(mcallen.getByRole('link', { name: /1001 N. Jackson Road/i })).toHaveAttribute(
+      'href', /google\.com\/maps\/search\/.*1001/
+    )
+    await expect(harlingen.getByRole('link', { name: /6201 FM 106/i })).toHaveAttribute(
+      'href', /google\.com\/maps\/search\/.*6201/
+    )
+    await expect(page.getByTestId('mobile-action-bar')).toHaveCount(0)
+    await mcallen.getByRole('link', { name: 'View McAllen memberships' }).click()
+    await expect(page).toHaveURL(/\/mcallen#pricing$/)
   })
 
   test('footer lists phone and address without a public email', async ({

@@ -42,10 +42,8 @@ test.describe('McAllen page', () => {
     await expect(page).toHaveURL(/\/mcallen$/)
 
     await locationLink(page, /harlingen/i).click()
-    await expect(page).toHaveURL(/\/$/)
-    await expect(
-      page.getByTestId('header-cta')
-    ).toBeVisible()
+    await expect(page).toHaveURL(/\/#harlingen$/)
+    await expect(page.getByTestId('hero-join')).toHaveText('Join Harlingen')
     await expect(page.getByText('Week Pass')).toBeVisible()
   })
 
@@ -135,7 +133,7 @@ test.describe('McAllen page', () => {
       await expect(card).toHaveAttribute('target', '_blank')
       await expect(card).toHaveAttribute('rel', 'noopener noreferrer')
       await expect(card).toContainText(price)
-      await expect(card).toContainText('Join Now')
+      await expect(card).toContainText('Join McAllen')
     }
   })
 

@@ -53,9 +53,7 @@ test.describe('Navbar', () => {
 
       const header = page.getByRole('banner')
       expect((await box(header)).y).toBe(0)
-      const banner = page.getByTestId('opening-banner')
-      const bannerBox = await box(banner)
-      expect(bannerBox.height).toBeGreaterThanOrEqual(44)
+      await expect(page.getByTestId('opening-banner')).toHaveCount(0)
 
       const row = page.getByTestId('nav-row')
       const rowBox = await box(row)
@@ -143,7 +141,7 @@ test.describe('Navbar', () => {
 
   test('hides the sticky bar while hero CTAs are on screen', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
+    await page.goto('/mcallen')
 
     const hero = page.locator('[data-hero-cta]')
     const bar = page.getByTestId('mobile-action-bar')
@@ -159,7 +157,7 @@ test.describe('Navbar', () => {
 
   test('header and menu controls are at least 44px and meet contrast', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
+    await page.goto('/mcallen')
 
     await assertAtLeast44(page.getByRole('banner').locator('a, button'))
     await openMenu(page)

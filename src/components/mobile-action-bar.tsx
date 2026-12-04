@@ -6,7 +6,7 @@ import { joinUrl, LOCATIONS, MCALLEN_PATH, type LocationId } from '@/lib/locatio
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 import { cn } from '@/lib/utils'
 
-const ROUTES = new Set(['/', MCALLEN_PATH, '/gallery'])
+const ROUTES = new Set([MCALLEN_PATH, '/gallery'])
 
 const fromPrice = MEMBERSHIP_OPTIONS.find(
   (option) => option.slug === '12_month_contract'
@@ -64,7 +64,9 @@ export function MobileActionBar() {
   const show = onRoute && !heroInView && !menuOpen
   const locationId: LocationId = pathname === MCALLEN_PATH ? 'mcallen' : 'harlingen'
   const location = LOCATIONS[locationId]
-  const joinLabel = fromPrice ? `Join · ${fromPrice}` : 'Join'
+  const joinLabel = locationId === 'harlingen' && fromPrice
+    ? `Join ${location.name} · ${fromPrice}`
+    : `Join ${location.name}`
 
   if (!onRoute) return null
 

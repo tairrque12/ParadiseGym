@@ -5,22 +5,17 @@ import userEvent from '@testing-library/user-event'
 import { Providers } from '@/components/providers'
 import { Navbar } from '@/components/sections/Navbar'
 import { joinUrl } from '@/lib/locations'
-import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 
 const usePathname = vi.hoisted(() => vi.fn(() => '/'))
 
 vi.mock('next/navigation', () => ({ usePathname }))
-
-const fromPrice = MEMBERSHIP_OPTIONS.find(
-  (option) => option.slug === '12_month_contract'
-)?.price
 
 describe('Navbar', () => {
   beforeEach(() => {
     usePathname.mockReturnValue('/')
   })
 
-  it('keeps the header to one row and moves the McAllen note into the menu', async () => {
+  it('keeps the header to one row and names the location in the menu', async () => {
     const user = userEvent.setup()
     render(
       <Providers>
@@ -46,7 +41,7 @@ describe('Navbar', () => {
     expect(within(header).queryByText('Call')).not.toBeInTheDocument()
 
     await user.click(screen.getByTestId('mobile-menu-button'))
-    expect(screen.getByText('McAllen is now open')).toBeInTheDocument()
+    expect(screen.getByText('Harlingen gym')).toBeInTheDocument()
   })
 
   it('points the primary CTA at the active location membership', () => {
@@ -57,7 +52,7 @@ describe('Navbar', () => {
     )
 
     const harlingenCta = screen.getByTestId('header-cta')
-    expect(harlingenCta).toHaveTextContent('Join today')
+    expect(harlingenCta).toHaveTextContent('Join Harlingen')
     expect(harlingenCta).toHaveClass('bg-neon')
     expect(harlingenCta).toHaveAttribute('href', joinUrl('harlingen', 'header'))
     expect(harlingenCta).toHaveAttribute('target', '_blank')
@@ -128,7 +123,7 @@ describe('Navbar', () => {
     )
   })
 
-  it('opens a modal menu with location-aware links and the membership price', async () => {
+  it('opens a modal menu with location-aware links and checkout', async () => {
     const user = userEvent.setup()
     usePathname.mockReturnValue('/mcallen')
     render(
@@ -155,7 +150,7 @@ describe('Navbar', () => {
 
     const join = within(dialog).getByTestId('mobile-join')
     expect(join).toHaveAttribute('href', joinUrl('mcallen', 'mobile_menu'))
-    expect(join).toHaveTextContent(`Join today · from ${fromPrice}`)
+    expect(join).toHaveTextContent('Join McAllen')
     expect(
       within(dialog)
         .getAllByRole('link', { name: /^call$/i })

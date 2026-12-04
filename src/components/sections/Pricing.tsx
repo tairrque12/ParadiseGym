@@ -78,7 +78,7 @@ function PricingRow({ option }: { option: MembershipOption }) {
             'lg:w-auto lg:min-w-[7.5rem]'
           )}
         >
-          Join now
+          Join Harlingen
           <ArrowUpRight className="size-4" aria-hidden />
         </span>
       </span>

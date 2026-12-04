@@ -2,6 +2,7 @@ import '@/tests/mocks/react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import Home from '@/app/page'
+import { getMapsUrl } from '@/lib/maps'
 import { SECTION_IDS } from '@/lib/sections'
 import { Providers } from '@/components/providers'
 import {
@@ -9,6 +10,7 @@ import {
   joinUrl,
   LOCATIONS,
   MCALLEN_PATH,
+  LOCATION_LIST,
 } from '@/lib/locations'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
@@ -49,7 +51,7 @@ describe('Landing page', () => {
     renderHome()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Join now')
+    expect(heroJoin).toHaveTextContent('Join Harlingen')
     expect(heroJoin).toHaveClass('bg-neon')
     expect(heroJoin).toHaveAttribute('href', joinUrl('harlingen', 'hero'))
     expect(heroJoin).toHaveAttribute('target', '_blank')
@@ -58,13 +60,10 @@ describe('Landing page', () => {
     expect(screen.getByText(/open today/i)).toBeInTheDocument()
     expect(screen.getAllByText(LOCATIONS.harlingen.address).length).toBeGreaterThan(0)
     expect(screen.getByText('From $39.99/mo')).toBeInTheDocument()
-    expect(screen.getByTestId('header-phone')).toHaveAttribute(
-      'href',
-      'tel:+19569905277'
-    )
+    expect(screen.queryByTestId('header-cta')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /request membership/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /book a free tour/i })).not.toBeInTheDocument()
-    expect(screen.getByTestId('opening-banner')).toHaveAttribute('href', '/mcallen')
+    expect(screen.queryByTestId('opening-banner')).not.toBeInTheDocument()
   })
 
   it('routes to the McAllen page from the header location toggle', () => {
@@ -78,13 +77,29 @@ describe('Landing page', () => {
       'href',
       MCALLEN_PATH
     )
-    expect(switcher.getByRole('button', { name: /harlingen/i })).toHaveAttribute(
-      'aria-current',
-      'page'
+    expect(switcher.getByRole('button', { name: /harlingen/i })).not.toHaveAttribute(
+      'aria-current'
     )
   })
 
-  it('keeps the homepage scoped to Harlingen content', () => {
+  it('shows a separate address and membership link for each gym', () => {
+    renderHome()
+
+    const chooser = within(screen.getByRole('region', { name: 'Choose your Paradise Gym' }))
+    for (const location of LOCATION_LIST) {
+      const card = within(chooser.getByRole('article', { name: location.name }))
+      expect(card.getByRole('link', { name: location.address })).toHaveAttribute(
+        'href',
+        getMapsUrl(location.address, 'desktop')
+      )
+      expect(card.getByRole('link', { name: `View ${location.name} memberships` })).toHaveAttribute(
+        'href',
+        `${location.href}#pricing`
+      )
+    }
+  })
+
+  it('preserves the Harlingen sections below the chooser', () => {
     renderHome()
 
     expect(screen.getByText('Recurring')).toBeInTheDocument()

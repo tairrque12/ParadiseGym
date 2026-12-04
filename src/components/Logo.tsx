@@ -28,9 +28,9 @@ export function Logo({ compact = false, className }: LogoProps) {
   )
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ as: Heading = 'h1', className }: { as?: 'h1' | 'h2'; className?: string }) {
   return (
-    <h1
+    <Heading
       className={cn(
         'font-heading text-[clamp(2.75rem,13vw,3.75rem)] font-medium leading-[0.94] tracking-[-0.03em] text-white md:text-[clamp(4.25rem,6.5vw,5.75rem)] md:leading-[0.9]',
         className
@@ -38,6 +38,6 @@ export function Wordmark({ className }: { className?: string }) {
     >
       <MaskedLine>Paradise</MaskedLine>
       <MaskedLine delay={0.12}>Gym</MaskedLine>
-    </h1>
+    </Heading>
   )
 }

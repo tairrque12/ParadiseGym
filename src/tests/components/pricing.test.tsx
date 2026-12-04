@@ -42,7 +42,7 @@ describe('Pricing', () => {
     expect(
       screen.queryByRole('button', { name: /book a free tour/i })
     ).not.toBeInTheDocument()
-    expect(screen.getByTestId('mobile-action-bar')).toBeInTheDocument()
+    expect(screen.queryByTestId('mobile-action-bar')).not.toBeInTheDocument()
     expect(screen.getByText(/discounts available/i)).toBeInTheDocument()
     expect(
       screen.getByText(/teachers, veterans, and first responders/i)

@@ -95,7 +95,7 @@ export function McAllenPricing() {
                         : 'border border-white/25 text-white group-hover:border-white/50'
                     )}
                   >
-                    Join Now
+                    Join McAllen
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </span>
                 </span>

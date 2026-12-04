@@ -11,9 +11,13 @@ import { cn } from '@/lib/utils'
 
 export function HeroFrame({
   children,
+  id,
+  showPhoto = true,
   className,
 }: {
   children: React.ReactNode
+  id?: string
+  showPhoto?: boolean
   className?: string
 }) {
   const reducedMotion = usePrefersReducedMotion()
@@ -23,31 +27,35 @@ export function HeroFrame({
   const y = useTransform(scrollY, [0, 800], ['0%', travel])
 
   return (
-    <section className="relative isolate min-h-[78svh] overflow-hidden bg-carbon md:min-h-[100svh]">
-      <motion.div
-        className="absolute inset-x-0 -top-[10%] -bottom-[10%] will-change-transform md:-top-[26%] md:-bottom-[26%]"
-        style={{ y }}
-      >
+    <section id={id} className="relative isolate scroll-mt-[var(--header-height,3.75rem)] min-h-[78svh] overflow-hidden bg-carbon md:min-h-[100svh]">
+      {showPhoto ? (
         <motion.div
-          className="absolute inset-0 origin-center"
-          initial={reducedMotion ? false : { scale: 1.15 }}
-          animate={{ scale: 1 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : { duration: 1.6, ease: [0.16, 1, 0.3, 1] }
-          }
+          className="absolute inset-x-0 -top-[10%] -bottom-[10%] will-change-transform md:-top-[26%] md:-bottom-[26%]"
+          style={{ y }}
         >
-          <Image
-            src="/images/hero-gym-floor.png"
-            alt="Paradise Gym training floor with neon green equipment and lighting"
-            fill
-            priority
-            className="object-cover object-[center_72%] md:object-[center_42%]"
-            sizes="100vw"
-          />
+          <motion.div
+            className="absolute inset-0 origin-center"
+            initial={reducedMotion ? false : { scale: 1.15 }}
+            animate={{ scale: 1 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { duration: 1.6, ease: [0.16, 1, 0.3, 1] }
+            }
+          >
+            <Image
+              src="/images/hero-gym-floor.png"
+              alt="Paradise Gym training floor with neon green equipment and lighting"
+              fill
+              priority
+              className="object-cover object-[center_72%] md:object-[center_42%]"
+              sizes="100vw"
+            />
+          </motion.div>
         </motion.div>
-      </motion.div>
+      ) : (
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(110deg,#0a0a0a_15%,#23451a)]" />
+      )}
 
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.78)_0%,rgba(10,10,10,0.46)_34%,rgba(10,10,10,0.22)_68%,rgba(10,10,10,0.4)_100%)] md:bg-[linear-gradient(180deg,rgba(10,10,10,0.72)_0%,rgba(10,10,10,0.16)_22%,rgba(10,10,10,0.08)_58%,rgba(10,10,10,0.9)_100%)]" />
       <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(10,10,10,0.88)_0%,rgba(10,10,10,0.5)_36%,rgba(10,10,10,0.12)_70%,rgba(10,10,10,0.04)_100%)] md:block" />

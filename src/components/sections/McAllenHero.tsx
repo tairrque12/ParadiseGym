@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { MapAddressLink } from '@/components/map-address-link'
 import { NeonButton } from '@/components/NeonButton'
 import { HeroFrame } from '@/components/hero-frame'
 import { MaskedLine, NeonRule, Rise } from '@/components/motion'
@@ -11,8 +13,11 @@ export function McAllenHero() {
   const mcallen = LOCATIONS.mcallen
 
   return (
-    <HeroFrame>
+    <HeroFrame showPhoto={false}>
       <div className="max-w-xl">
+        <Link href="/#locations" className="mb-4 block w-fit text-sm text-white/80 underline underline-offset-4 hover:text-neon">
+          Change location
+        </Link>
         <p
           data-testid="mcallen-opening"
           className="inline-flex items-center gap-2 text-[13px] font-medium text-white"
@@ -30,8 +35,9 @@ export function McAllenHero() {
         <Rise delay={0.28}>
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/80 sm:text-lg">
             {mcallen.sqft.toLocaleString('en-US')} sq ft of custom-built training
-            in {mcallen.address.split(',')[1]?.trim()}.
+            in {mcallen.name}.
           </p>
+          <MapAddressLink address={mcallen.address} />
         </Rise>
 
         <Rise delay={0.42}>
@@ -44,7 +50,7 @@ export function McAllenHero() {
               membership={{ location: 'mcallen', placement: 'hero' }}
               className="w-full bg-neon text-carbon sm:w-auto"
             >
-              {mcallen.ctaLabel}
+              Join {mcallen.name}
             </NeonButton>
             <a
               href={`#${SECTION_IDS.pricing}`}
@@ -53,9 +59,6 @@ export function McAllenHero() {
               View membership options
             </a>
             <p className="max-w-sm text-[13px] leading-relaxed text-white/70">{ABC_CHECKOUT_NOTE}</p>
-            <p className="text-[13px] leading-relaxed text-white/70" data-testid="hero-photo-caption">
-              Photo from our Harlingen gym. McAllen is now open.
-            </p>
           </div>
         </Rise>
       </div>

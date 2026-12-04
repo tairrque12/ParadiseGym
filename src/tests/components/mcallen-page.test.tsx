@@ -78,7 +78,7 @@ describe('McAllen page', () => {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       expect(link).toHaveTextContent(price)
-      expect(link).toHaveTextContent(/join now/i)
+      expect(link).toHaveTextContent(/join mcallen/i)
       if (slug === '12_month_contract') {
         expect(link).toHaveTextContent('Recommended')
         expect(link).toHaveTextContent('Amount due today $43.29')
@@ -97,7 +97,7 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Join now')
+    expect(heroJoin).toHaveTextContent('Join McAllen')
     expect(heroJoin).toHaveClass('bg-neon')
     expect(heroJoin).toHaveAttribute('href', joinUrl('mcallen', 'hero'))
     expect(heroJoin.getAttribute('href')).toContain('club=32367')
@@ -106,9 +106,7 @@ describe('McAllen page', () => {
     expect(screen.getByTestId('mcallen-opening')).toHaveTextContent('Now open')
     expect(screen.queryByRole('img', { name: /shower/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Showers' })).not.toBeInTheDocument()
-    expect(screen.getByTestId('hero-photo-caption')).toHaveTextContent(
-      'Photo from our Harlingen gym. McAllen is now open.'
-    )
+    expect(screen.getByRole('link', { name: 'Change location' })).toHaveAttribute('href', '/#locations')
     expect(heroJoin).not.toHaveTextContent(/due today/i)
   })
 

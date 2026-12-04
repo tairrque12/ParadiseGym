@@ -55,8 +55,6 @@ const fromPrice = MEMBERSHIP_OPTIONS.find(
   (option) => option.slug === '12_month_contract'
 )?.price
 
-const menuJoinLabel = fromPrice ? `Join today · from ${fromPrice}` : 'Join today'
-
 function useHeaderHeight(headerRef: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const header = headerRef.current
@@ -96,13 +94,13 @@ function LocationToggle({
   onNavigate,
   className,
 }: {
-  activeId: LocationId
+  activeId?: LocationId
   onNavigate?: () => void
   className?: string
 }) {
   return (
     <ToggleGroup
-      value={[activeId]}
+      value={activeId ? [activeId] : []}
       className={cn(
         'rounded-none border border-white/15 bg-transparent p-0.5',
         className
@@ -117,7 +115,7 @@ function LocationToggle({
           'rounded-none px-2.5 text-[13px] font-medium tracking-normal text-white/75 transition-colors duration-200 hover:text-white motion-reduce:transition-none',
           activeId === 'harlingen' && 'bg-white text-carbon hover:text-carbon'
         )}
-        render={<Link href="/" onClick={onNavigate} />}
+        render={<Link href="/#harlingen" onClick={onNavigate} />}
       >
         Harlingen
       </Toggle>
@@ -137,10 +135,13 @@ function LocationToggle({
   )
 }
 
-export function Navbar() {
+export function Navbar({ locationChooser = false }: { locationChooser?: boolean } = {}) {
   const pathname = usePathname()
   const headerRef = useRef<HTMLElement>(null)
   const location = LOCATIONS[activeLocationId(pathname)]
+  const menuJoinLabel = location.id === 'harlingen' && fromPrice
+    ? `Join ${location.name} · from ${fromPrice}`
+    : `Join ${location.name}`
   const [menuOpen, setMenuOpen] = useState(false)
   const [hash, setHash] = useState('')
   const [bannerCollapsed, setBannerCollapsed] = useState(false)
@@ -198,7 +199,7 @@ export function Navbar() {
       ref={headerRef}
       className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-carbon/85 text-white backdrop-blur-xl"
     >
-      <McallenOpeningBanner collapsed={bannerCollapsed} />
+      {!locationChooser && <McallenOpeningBanner collapsed={bannerCollapsed} />}
       <div
         data-testid="nav-row"
         className="mx-auto flex h-[60px] max-w-7xl flex-nowrap items-center gap-2 px-4 xl:h-[72px] xl:gap-3 xl:px-6"
@@ -241,46 +242,50 @@ export function Navbar() {
 
         <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
           <LocationToggle
-            activeId={location.id}
+            activeId={locationChooser ? undefined : location.id}
             className="hidden lg:inline-flex"
           />
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger
-                data-testid="header-phone"
-                aria-label="Call"
-                className="hidden size-11 items-center justify-center text-white/80 transition-colors duration-200 hover:bg-white/5 hover:text-white lg:inline-flex motion-reduce:transition-none"
-                render={<a href={location.phoneHref} />}
-              >
-                <Phone className="size-5" />
-              </TooltipTrigger>
-              <TooltipPortal>
-                <TooltipPositioner sideOffset={8}>
-                  <TooltipPopup className="whitespace-nowrap tracking-normal">
-                    {location.phone}
-                  </TooltipPopup>
-                </TooltipPositioner>
-              </TooltipPortal>
-            </Tooltip>
-          </TooltipProvider>
+          {!locationChooser && (
+            <>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger
+                    data-testid="header-phone"
+                    aria-label="Call"
+                    className="hidden size-11 items-center justify-center text-white/80 transition-colors duration-200 hover:bg-white/5 hover:text-white lg:inline-flex motion-reduce:transition-none"
+                    render={<a href={location.phoneHref} />}
+                  >
+                    <Phone className="size-5" />
+                  </TooltipTrigger>
+                  <TooltipPortal>
+                    <TooltipPositioner sideOffset={8}>
+                      <TooltipPopup className="whitespace-nowrap tracking-normal">
+                        {location.phone}
+                      </TooltipPopup>
+                    </TooltipPositioner>
+                  </TooltipPortal>
+                </Tooltip>
+              </TooltipProvider>
 
-          <Button
-            size="sm"
-            nativeButton={false}
-            data-testid="header-cta"
-            className="hidden h-11 bg-neon px-3.5 text-sm font-semibold tracking-normal text-carbon hover:bg-white lg:inline-flex"
-            render={
-              <a
-                href={joinUrl(location.id, 'header')}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-            onClick={() => trackJoin('header')}
-          >
-            Join today
-          </Button>
+              <Button
+                size="sm"
+                nativeButton={false}
+                data-testid="header-cta"
+                className="hidden h-11 bg-neon px-3.5 text-sm font-semibold tracking-normal text-carbon hover:bg-white lg:inline-flex"
+                render={
+                  <a
+                    href={joinUrl(location.id, 'header')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+                onClick={() => trackJoin('header')}
+              >
+                Join {location.name}
+              </Button>
+            </>
+          )}
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger
@@ -304,16 +309,18 @@ export function Navbar() {
                 <SheetDescription className="sr-only">
                   Paradise Gym locations, pages, and membership
                 </SheetDescription>
-                <a
-                  href={location.phoneHref}
-                  aria-label="Call"
-                  className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
-                >
-                  <Phone className="size-5" />
-                </a>
+                {!locationChooser && (
+                  <a
+                    href={location.phoneHref}
+                    aria-label="Call"
+                    className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
+                  >
+                    <Phone className="size-5" />
+                  </a>
+                )}
                 <SheetClose
                   aria-label="Close menu"
-                  className="inline-flex size-11 items-center justify-center rounded-md text-white hover:bg-white/5"
+                  className="ml-auto inline-flex size-11 items-center justify-center rounded-md text-white hover:bg-white/5"
                 >
                   <X className="size-5" />
                 </SheetClose>
@@ -321,70 +328,82 @@ export function Navbar() {
 
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-4">
                 <LocationToggle
-                  activeId={location.id}
+                  activeId={locationChooser ? undefined : location.id}
                   onNavigate={() => setMenuOpen(false)}
-                  className="mt-6"
+                  className="mt-6 [&_a]:min-h-11 [&_a]:flex-1"
                 />
-                <p className="mt-4 text-[13px] font-medium text-text-2">
-                  McAllen is now open
-                </p>
+                {!locationChooser && (
+                  <p className="mt-4 text-sm font-medium text-text-2">
+                    {location.name}{location.id === 'mcallen' ? ' is now open' : ' gym'}
+                  </p>
+                )}
 
-                <nav aria-label="Mobile" className="mt-6">
-                  <ul className="flex flex-col">
-                    {HEADER_LINKS.map((link, index) => {
-                      const href = sectionHrefForPath(link.href, pathname)
-                      const active = isLinkActive(href, pathname, hash)
-                      return (
-                        <li key={link.href}>
-                          {index > 0 ? <Separator className="bg-line" /> : null}
-                          <Link
-                            href={href}
-                            aria-current={active ? 'page' : undefined}
-                            onClick={(event) => onSectionClick(event, href)}
-                            className={cn(
-                              'flex h-[52px] items-center border-l px-4 text-base font-medium text-white transition-colors duration-200 motion-reduce:transition-none',
-                              active ? 'border-neon' : 'border-transparent'
-                            )}
-                          >
-                            {link.label}
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </nav>
+                {!locationChooser && (
+                  <nav aria-label="Mobile" className="mt-6">
+                    <ul className="flex flex-col">
+                      {HEADER_LINKS.map((link, index) => {
+                        const href = sectionHrefForPath(link.href, pathname)
+                        const active = isLinkActive(href, pathname, hash)
+                        return (
+                          <li key={link.href}>
+                            {index > 0 ? <Separator className="bg-line" /> : null}
+                            <Link
+                              href={href}
+                              aria-current={active ? 'page' : undefined}
+                              onClick={(event) => onSectionClick(event, href)}
+                              className={cn(
+                                'flex h-[52px] items-center border-l px-4 text-base font-medium text-white transition-colors duration-200 motion-reduce:transition-none',
+                                active ? 'border-neon' : 'border-transparent'
+                              )}
+                            >
+                              {link.label}
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </nav>
+                )}
               </div>
 
-              <SheetFooter className="gap-2 border-t border-white/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                <Button
-                  size="sm"
-                  nativeButton={false}
-                  data-testid="mobile-join"
-                  className="h-11 w-full bg-neon text-sm font-semibold text-carbon hover:bg-white"
-                  render={
-                    <a
-                      href={joinUrl(location.id, 'mobile_menu')}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
-                  }
-                  onClick={() => trackJoin('mobile_menu')}
-                >
-                  {menuJoinLabel}
-                </Button>
-                <Button
-                  variant="ghost"
-                  nativeButton={false}
-                  className="h-11 w-full text-sm font-medium text-white hover:bg-white/5"
-                  render={<a href={location.phoneHref} />}
-                >
-                  <Phone className="size-5" />
-                  Call
-                </Button>
-                <p className="text-center text-xs leading-relaxed text-text-2">
-                  Secure checkout by ABC Fitness
-                </p>
-              </SheetFooter>
+              {locationChooser ? (
+                <SheetFooter className="border-t border-white/10 px-5 py-3">
+                  <Link href="/#locations" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center justify-center bg-neon text-sm font-semibold text-carbon">
+                    Compare both locations
+                  </Link>
+                </SheetFooter>
+              ) : (
+                <SheetFooter className="gap-2 border-t border-white/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                  <Button
+                    size="sm"
+                    nativeButton={false}
+                    data-testid="mobile-join"
+                    className="h-11 w-full bg-neon text-sm font-semibold text-carbon hover:bg-white"
+                    render={
+                      <a
+                        href={joinUrl(location.id, 'mobile_menu')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                    onClick={() => trackJoin('mobile_menu')}
+                  >
+                    {menuJoinLabel}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    nativeButton={false}
+                    className="h-11 w-full text-sm font-medium text-white hover:bg-white/5"
+                    render={<a href={location.phoneHref} />}
+                  >
+                    <Phone className="size-5" />
+                    Call
+                  </Button>
+                  <p className="text-center text-xs leading-relaxed text-text-2">
+                    Secure checkout by ABC Fitness
+                  </p>
+                </SheetFooter>
+              )}
             </SheetContent>
           </Sheet>
         </div>

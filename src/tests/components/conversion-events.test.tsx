@@ -47,10 +47,9 @@ describe('conversion events', () => {
 
     await user.click(
       within(screen.getByRole('main')).getByRole('link', {
-        name: 'Join now',
+        name: 'Join Harlingen',
       })
     )
-    await user.click(screen.getByTestId('header-cta'))
     await user.click(
       within(document.getElementById('pricing') as HTMLElement).getByRole(
         'link',
@@ -59,20 +58,10 @@ describe('conversion events', () => {
     )
     await user.click(screen.getByRole('link', { name: CONTACT.phone }))
 
-    await user.click(screen.getByTestId('mobile-menu-button'))
-    await user.click(within(screen.getByRole('dialog')).getByTestId('mobile-join'))
 
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'harlingen',
       placement: 'hero',
-    })
-    expect(track).toHaveBeenCalledWith('join_online_click', {
-      location: 'harlingen',
-      placement: 'header',
-    })
-    expect(track).toHaveBeenCalledWith('join_online_click', {
-      location: 'harlingen',
-      placement: 'mobile_menu',
     })
     expect(track).toHaveBeenCalledWith('plan_click', {
       plan: '12 Month Contract',
@@ -82,21 +71,6 @@ describe('conversion events', () => {
       location: 'harlingen',
       placement: 'footer',
     })
-  })
-
-  it('records the McAllen announcement bar', async () => {
-    const user = userEvent.setup()
-    renderHome()
-
-    await user.click(screen.getByTestId('opening-banner'))
-
-    expect(track).toHaveBeenCalledWith('announcement_bar_click', {
-      location: 'mcallen',
-    })
-    expect(track).not.toHaveBeenCalledWith(
-      'tour_cta_click',
-      expect.anything()
-    )
   })
 
   it('records McAllen join clicks and the footer phone tap', async () => {

@@ -1,5 +1,6 @@
 import { JsonLd } from '@/components/json-ld'
 import { Navbar } from '@/components/sections/Navbar'
+import { ChooseLocation } from '@/components/sections/ChooseLocation'
 import { Hero } from '@/components/sections/Hero'
 import { GymFacts } from '@/components/sections/GymFacts'
 import { Amenities } from '@/components/sections/Amenities'
@@ -14,8 +15,9 @@ export default function Home() {
   return (
     <>
       <JsonLd data={healthClubJsonLd(LOCATIONS.harlingen)} />
-      <Navbar />
+      <Navbar locationChooser />
       <main className="bg-carbon text-white">
+        <ChooseLocation />
         <Hero />
         <GymFacts />
         <Amenities />
