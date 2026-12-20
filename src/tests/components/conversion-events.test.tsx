@@ -45,11 +45,7 @@ describe('conversion events', () => {
     const user = userEvent.setup()
     renderHome()
 
-    await user.click(
-      within(screen.getByRole('main')).getByRole('link', {
-        name: 'Join Harlingen',
-      })
-    )
+    await user.click(screen.getByTestId('hero-join'))
     await user.click(
       within(document.getElementById('pricing') as HTMLElement).getByRole(
         'link',

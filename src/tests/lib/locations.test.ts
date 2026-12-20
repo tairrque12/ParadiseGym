@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import {
+  CHECKOUT_NOTE,
   HARLINGEN_JOIN_URL,
+  joinCtaLabel,
   joinUrl,
+  JOIN_NOW_LABEL,
   LOCATIONS,
   LOCATION_IDS,
   LOCATION_LIST,
@@ -13,12 +16,16 @@ import { CONTACT, HOURS } from '@/lib/contact'
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 
 describe('locations data', () => {
-  it('exposes Harlingen and McAllen in display order', () => {
+  it('exposes Harlingen and McAllen in display order (no All-Club)', () => {
     expect(LOCATION_IDS).toEqual(['harlingen', 'mcallen'])
     expect(LOCATION_LIST.map((location) => location.name)).toEqual([
       'Harlingen',
       'McAllen',
     ])
+    expect(LOCATION_IDS).not.toContain('all_club')
+    expect(LOCATION_LIST.some((location) => /both|all.?club/i.test(location.name))).toBe(
+      false
+    )
   })
 
   it('gives each location its own page route', () => {
@@ -27,7 +34,7 @@ describe('locations data', () => {
     expect(MCALLEN_PATH).toBe('/mcallen')
   })
 
-  it('keeps Harlingen as the live source of truth', () => {
+  it('keeps Harlingen as the live source of truth without Day Pass', () => {
     const harlingen = LOCATIONS.harlingen
 
     expect(harlingen).toMatchObject({
@@ -39,10 +46,13 @@ describe('locations data', () => {
       phoneHref: CONTACT.phoneHref,
       sqft: 7500,
       joinLink: HARLINGEN_JOIN_URL,
-      ctaLabel: 'Join now',
+      ctaLabel: JOIN_NOW_LABEL,
     })
     expect(harlingen.membershipOptions).toEqual(MEMBERSHIP_OPTIONS)
-    expect(harlingen.membershipOptions).toHaveLength(6)
+    expect(harlingen.membershipOptions).toHaveLength(5)
+    expect(
+      harlingen.membershipOptions.some((option) => option.slug === 'day_pass')
+    ).toBe(false)
     expect(harlingen.hours).toEqual([
       { days: 'Mon – Fri', time: '5am – Midnight' },
       { days: 'Saturday', time: '8am – 8pm' },
@@ -64,7 +74,7 @@ describe('locations data', () => {
       sqft: 20000,
       hours: HOURS,
       joinLink: 'https://onlinejoin.abcfitness.com/signup/plan?club=32367',
-      ctaLabel: 'Join now',
+      ctaLabel: JOIN_NOW_LABEL,
     })
     expect(mcallen.presaleNote).toBeUndefined()
     expect(mcallen.grandOpeningNote).toBeUndefined()
@@ -86,7 +96,7 @@ describe('locations data', () => {
     ])
   })
 
-  it('points each location at its own live ABC Fitness club signup', () => {
+  it('keeps live registration URLs with club 32265 and 32367 under the hood', () => {
     expect(HARLINGEN_JOIN_URL).toBe(
       'https://onlinejoin.abcfitness.com/signup/plan?club=32265'
     )
@@ -103,7 +113,15 @@ describe('locations data', () => {
     }
   })
 
-  it('adds UTM params ABC kept through checkout', () => {
+  it('uses membership CTA labels without ABC Fitness jargon', () => {
+    expect(JOIN_NOW_LABEL).toBe('Get Membership →')
+    expect(joinCtaLabel('harlingen')).toBe('Join Harlingen')
+    expect(joinCtaLabel('mcallen')).toBe('Join McAllen')
+    expect(CHECKOUT_NOTE).not.toMatch(/abc fitness/i)
+    expect(CHECKOUT_NOTE).not.toMatch(/abcfitness/i)
+  })
+
+  it('adds UTM params kept through checkout', () => {
     const url = new URL(joinUrl('harlingen', '12_month_contract'))
     expect(url.origin + url.pathname).toBe(
       'https://onlinejoin.abcfitness.com/signup/plan'

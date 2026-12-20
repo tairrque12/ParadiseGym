@@ -41,14 +41,16 @@ export const HARLINGEN_JOIN_URL =
 export const MCALLEN_JOIN_URL =
   'https://onlinejoin.abcfitness.com/signup/plan?club=32367'
 
-export const JOIN_NOW_LABEL = 'Join now'
+export const JOIN_NOW_LABEL = 'Get Membership →'
 
 export const TOUR_FALLBACK_LABEL = 'Not ready? Book a free tour'
 
-export const ABC_CHECKOUT_NOTE =
-  'Opens ABC Fitness secure checkout in a new tab.'
+export const CHECKOUT_NOTE = 'Opens secure membership checkout in a new tab.'
 
-/** ABC kept these query params from the plan step through the profile step on 14 Nov 2026. */
+/** @deprecated Use CHECKOUT_NOTE — kept as alias for gradual migration. */
+export const ABC_CHECKOUT_NOTE = CHECKOUT_NOTE
+
+/** Registration links keep these query params through checkout. */
 export function joinUrl(locationId: LocationId, campaign: string): string {
   const base = locationId === 'mcallen' ? MCALLEN_JOIN_URL : HARLINGEN_JOIN_URL
   const url = new URL(base)
@@ -56,6 +58,10 @@ export function joinUrl(locationId: LocationId, campaign: string): string {
   url.searchParams.set('utm_medium', 'cta')
   url.searchParams.set('utm_campaign', `${locationId}-${campaign}`)
   return url.toString()
+}
+
+export function joinCtaLabel(locationId: LocationId): string {
+  return locationId === 'mcallen' ? 'Join McAllen' : 'Join Harlingen'
 }
 
 export const MCALLEN_PATH = '/mcallen'
@@ -110,4 +116,3 @@ export const LOCATIONS: Record<LocationId, GymLocation> = {
 export const LOCATION_LIST: readonly GymLocation[] = LOCATION_IDS.map(
   (id) => LOCATIONS[id]
 )
-

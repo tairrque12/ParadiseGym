@@ -32,7 +32,7 @@ export function Wordmark({ as: Heading = 'h1', className }: { as?: 'h1' | 'h2'; 
   return (
     <Heading
       className={cn(
-        'font-heading text-[clamp(2.75rem,13vw,3.75rem)] font-medium leading-[0.94] tracking-[-0.03em] text-white md:text-[clamp(4.25rem,6.5vw,5.75rem)] md:leading-[0.9]',
+        'font-heading text-[clamp(2.75rem,13vw,3.75rem)] font-light leading-[0.94] tracking-[-0.02em] text-alabaster md:text-[clamp(4.25rem,6.5vw,5.75rem)] md:leading-[0.9]',
         className
       )}
     >

@@ -12,7 +12,7 @@ describe('LocationSwitcher', () => {
     usePathname.mockReturnValue('/')
   })
 
-  it('renders both locations as links without a pre-sale badge', () => {
+  it('renders both locations as 44px architectural links without pills', () => {
     render(<LocationSwitcher />)
 
     const harlingen = screen.getByRole('link', { name: /harlingen/i })
@@ -20,6 +20,10 @@ describe('LocationSwitcher', () => {
 
     expect(harlingen).toHaveAttribute('href', '/')
     expect(mcallen).toHaveAttribute('href', '/mcallen')
+    expect(harlingen).toHaveClass('min-h-11')
+    expect(mcallen).toHaveClass('min-h-11')
+    expect(harlingen.className).not.toMatch(/rounded-full/)
+    expect(mcallen.className).not.toMatch(/rounded-full/)
     expect(mcallen).not.toHaveTextContent(/pre-sale/i)
     expect(harlingen).not.toHaveTextContent(/pre-sale/i)
   })

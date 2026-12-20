@@ -6,7 +6,7 @@ import { getMapsUrl } from '@/lib/maps'
 import { SECTION_IDS } from '@/lib/sections'
 import { Providers } from '@/components/providers'
 import {
-  ABC_CHECKOUT_NOTE,
+  CHECKOUT_NOTE,
   joinUrl,
   LOCATIONS,
   MCALLEN_PATH,
@@ -51,12 +51,13 @@ describe('Landing page', () => {
     renderHome()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Join Harlingen')
-    expect(heroJoin).toHaveClass('bg-neon')
+    expect(heroJoin).toHaveTextContent('Get Membership →')
+    expect(heroJoin).toHaveClass('bg-alabaster')
     expect(heroJoin).toHaveAttribute('href', joinUrl('harlingen', 'hero'))
     expect(heroJoin).toHaveAttribute('target', '_blank')
     expect(heroJoin).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(screen.getAllByText(ABC_CHECKOUT_NOTE).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(CHECKOUT_NOTE).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
     expect(screen.getByText(/open today/i)).toBeInTheDocument()
     expect(screen.getAllByText(LOCATIONS.harlingen.address).length).toBeGreaterThan(0)
     expect(screen.getByText('From $39.99/mo')).toBeInTheDocument()
@@ -71,13 +72,13 @@ describe('Landing page', () => {
 
     expect(screen.queryByTestId('location-announcement')).not.toBeInTheDocument()
     const switcher = within(
-      screen.getAllByRole('group', { name: /gym locations/i })[0]
+      screen.getAllByRole('navigation', { name: /gym locations/i })[0]
     )
-    expect(switcher.getByRole('button', { name: /mcallen/i })).toHaveAttribute(
+    expect(switcher.getByRole('link', { name: /mcallen/i })).toHaveAttribute(
       'href',
       MCALLEN_PATH
     )
-    expect(switcher.getByRole('button', { name: /harlingen/i })).not.toHaveAttribute(
+    expect(switcher.getByRole('link', { name: /harlingen/i })).not.toHaveAttribute(
       'aria-current'
     )
   })
@@ -104,6 +105,8 @@ describe('Landing page', () => {
 
     expect(screen.getByText('Recurring')).toBeInTheDocument()
     expect(screen.getByText('Week Pass')).toBeInTheDocument()
+    expect(screen.queryByText('Day Pass')).not.toBeInTheDocument()
+    expect(screen.queryByText('$17.99')).not.toBeInTheDocument()
     expect(screen.getAllByText('Mon – Fri').length).toBeGreaterThan(0)
     expect(
       within(document.getElementById('hours') as HTMLElement).getByText(

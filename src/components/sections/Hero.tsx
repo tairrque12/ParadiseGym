@@ -7,7 +7,7 @@ import { NeonButton } from '@/components/NeonButton'
 import { HeroFrame } from '@/components/hero-frame'
 import { NeonRule, Rise } from '@/components/motion'
 import { OpenTodayHours } from '@/components/open-today-hours'
-import { ABC_CHECKOUT_NOTE, joinUrl, LOCATIONS } from '@/lib/locations'
+import { CHECKOUT_NOTE, joinUrl, LOCATIONS } from '@/lib/locations'
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 
 export function Hero() {
@@ -19,17 +19,22 @@ export function Hero() {
   return (
     <HeroFrame id="harlingen">
       <div className="max-w-xl">
-        <Link href="/#locations" className="mb-4 block w-fit text-sm text-white/80 underline underline-offset-4 hover:text-neon">
+        <Link
+          href="/#locations"
+          className="mb-4 inline-flex min-h-11 items-center text-sm text-alabaster/80 underline underline-offset-4 hover:text-champagne"
+        >
           Change location
         </Link>
-        <p className="text-[13px] font-medium text-white/75">Harlingen</p>
+        <p className="text-[13px] font-medium uppercase tracking-[0.22em] text-champagne">
+          Harlingen
+        </p>
         <NeonRule className="mt-3" trigger="mount" />
         <Wordmark as="h2" className="mt-4" />
         <Rise delay={0.28}>
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/80 sm:text-lg">
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-alabaster/80 sm:text-lg">
             Where Strength Meets Aesthetics
           </p>
-          <ul className="mt-5 space-y-1 text-[15px] leading-relaxed text-white/75">
+          <ul className="mt-5 space-y-1 text-[15px] leading-relaxed text-alabaster/75">
             <li>
               <OpenTodayHours />
             </li>
@@ -47,9 +52,11 @@ export function Hero() {
               membership={{ location: 'harlingen', placement: 'hero' }}
               className="w-full sm:w-auto"
             >
-              Join {harlingen.name}
+              Get Membership →
             </NeonButton>
-            <p className="max-w-sm text-[13px] leading-relaxed text-white/70">{ABC_CHECKOUT_NOTE}</p>
+            <p className="max-w-sm text-[13px] leading-relaxed text-alabaster/70">
+              {CHECKOUT_NOTE}
+            </p>
           </div>
         </Rise>
       </div>

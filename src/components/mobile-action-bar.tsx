@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { joinUrl, LOCATIONS, MCALLEN_PATH, type LocationId } from '@/lib/locations'
+import {
+  joinUrl,
+  LOCATIONS,
+  MCALLEN_PATH,
+  type LocationId,
+} from '@/lib/locations'
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 import { cn } from '@/lib/utils'
 
@@ -41,6 +46,30 @@ function useHeroCtasInView(pathname: string) {
   return inView
 }
 
+function usePricingCtasInView(pathname: string) {
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const pricing = document.getElementById('pricing')
+    if (!pricing || typeof IntersectionObserver === 'undefined') {
+      setInView(false)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setInView(entries.some((entry) => entry.isIntersecting))
+      },
+      { threshold: 0.15 }
+    )
+
+    observer.observe(pricing)
+    return () => observer.disconnect()
+  }, [pathname])
+
+  return inView
+}
+
 function useMenuOpen() {
   const [open, setOpen] = useState(false)
 
@@ -59,14 +88,12 @@ function useMenuOpen() {
 export function MobileActionBar() {
   const pathname = usePathname()
   const heroInView = useHeroCtasInView(pathname ?? '')
+  const pricingInView = usePricingCtasInView(pathname ?? '')
   const menuOpen = useMenuOpen()
   const onRoute = Boolean(pathname && ROUTES.has(pathname))
-  const show = onRoute && !heroInView && !menuOpen
+  const show = onRoute && !heroInView && !pricingInView && !menuOpen
   const locationId: LocationId = pathname === MCALLEN_PATH ? 'mcallen' : 'harlingen'
   const location = LOCATIONS[locationId]
-  const joinLabel = locationId === 'harlingen' && fromPrice
-    ? `Join ${location.name} · ${fromPrice}`
-    : `Join ${location.name}`
 
   if (!onRoute) return null
 
@@ -74,25 +101,28 @@ export function MobileActionBar() {
     <div
       data-testid="mobile-action-bar"
       hidden={!show}
+      role="region"
+      aria-label="Quick membership bar"
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-carbon/95 px-4 pt-2 backdrop-blur-xl pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden',
+        'fixed inset-x-0 bottom-0 z-40 h-16 border-t border-white/10 bg-obsidian px-4 backdrop-blur-xl lg:hidden',
+        'pb-[env(safe-area-inset-bottom)]',
         show && 'motion-safe:animate-mobile-bar-in motion-reduce:animate-none'
       )}
     >
-      <div className="mx-auto flex max-w-lg flex-col gap-2">
+      <div className="mx-auto flex h-full max-w-lg items-center justify-between gap-3">
+        <div className="min-w-0 text-left text-xs leading-snug text-champagne-stone">
+          <strong className="block text-[13px] font-medium uppercase tracking-[0.1em] text-alabaster">
+            {location.name}
+          </strong>
+          {fromPrice ? <span>From {fromPrice} + tax</span> : null}
+        </div>
         <a
           href={joinUrl(locationId, 'mobile_bar')}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-12 w-full items-center justify-center bg-neon px-3 text-sm font-semibold text-carbon"
+          className="inline-flex h-11 shrink-0 items-center justify-center rounded-sm bg-alabaster px-5 text-[11px] font-medium uppercase tracking-[0.16em] text-jet"
         >
-          {joinLabel}
-        </a>
-        <a
-          href={location.phoneHref}
-          className="inline-flex h-11 w-full items-center justify-center text-sm font-medium text-white"
-        >
-          Call
+          Get Membership
         </a>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { NeonRule, SectionReveal } from '@/components/motion'
 import { SectionHeading } from '@/components/section-heading'
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
-import { ABC_CHECKOUT_NOTE, joinUrl, LOCATIONS } from '@/lib/locations'
+import { CHECKOUT_NOTE, joinUrl, LOCATIONS } from '@/lib/locations'
 import {
   feeDisclosureEnabled,
   planFeeSummary,
@@ -48,14 +48,14 @@ export function McAllenPricing() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  'group flex h-full min-w-0 flex-col border border-white/10 bg-surface p-5 transition-colors duration-200 hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon/70 sm:p-6 motion-reduce:transition-none',
-                  recommended && 'border-l-[3px] border-l-neon'
+                  'group flex h-full min-w-0 flex-col border border-white/10 bg-surface p-5 transition-colors duration-200 hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 sm:p-6 motion-reduce:transition-none',
+                  recommended && 'border-l-[3px] border-l-champagne'
                 )}
               >
                 <span className="block text-sm font-medium text-white">
                   {option.name}
                   {recommended ? (
-                    <span className="ml-2 inline-flex items-center border border-neon/50 px-2 py-0.5 align-middle text-xs font-semibold text-neon">
+                    <span className="ml-2 inline-flex items-center border border-champagne/50 px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-[0.12em] text-champagne">
                       Recommended
                     </span>
                   ) : null}
@@ -89,13 +89,13 @@ export function McAllenPricing() {
                 <span className="mt-auto block w-full pt-6">
                   <span
                     className={cn(
-                      'inline-flex h-11 w-full items-center justify-center gap-2 px-5 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none',
+                      'inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm px-5 text-[12px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 motion-reduce:transition-none',
                       recommended
-                        ? 'bg-neon text-carbon group-hover:bg-white'
-                        : 'border border-white/25 text-white group-hover:border-white/50'
+                        ? 'bg-alabaster text-jet group-hover:bg-stone'
+                        : 'border border-white/25 text-alabaster group-hover:border-white/50'
                     )}
                   >
-                    Join McAllen
+                    {recommended ? 'Get Membership →' : 'Start Membership →'}
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </span>
                 </span>
@@ -104,7 +104,7 @@ export function McAllenPricing() {
           })}
         </div>
 
-        <p className="mt-6 text-sm leading-relaxed text-text-2">{ABC_CHECKOUT_NOTE}</p>
+        <p className="mt-6 text-sm leading-relaxed text-text-2">{CHECKOUT_NOTE}</p>
 
         <div className="mt-10 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-[11rem_1fr] sm:gap-10">
           <p className="text-xs font-medium text-text-3">Discounts available</p>

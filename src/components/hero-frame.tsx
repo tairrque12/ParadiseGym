@@ -27,7 +27,7 @@ export function HeroFrame({
   const y = useTransform(scrollY, [0, 800], ['0%', travel])
 
   return (
-    <section id={id} className="relative isolate scroll-mt-[var(--header-height,3.75rem)] min-h-[78svh] overflow-hidden bg-carbon md:min-h-[100svh]">
+    <section id={id} className="relative isolate scroll-mt-[var(--header-height,4rem)] min-h-[78svh] overflow-hidden bg-obsidian md:min-h-[100svh]">
       {showPhoto ? (
         <motion.div
           className="absolute inset-x-0 -top-[10%] -bottom-[10%] will-change-transform md:-top-[26%] md:-bottom-[26%]"
@@ -45,20 +45,20 @@ export function HeroFrame({
           >
             <Image
               src="/images/hero-gym-floor.png"
-              alt="Paradise Gym training floor with neon green equipment and lighting"
+              alt="Paradise Gym training floor with custom equipment and lighting"
               fill
               priority
-              className="object-cover object-[center_72%] md:object-[center_42%]"
+              className="photo-luxury object-cover object-[center_72%] md:object-[center_42%]"
               sizes="100vw"
             />
           </motion.div>
         </motion.div>
       ) : (
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(110deg,#0a0a0a_15%,#23451a)]" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(110deg,#0B0B0C_15%,#1A1814_55%,#0B0B0C_100%)]" />
       )}
 
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.78)_0%,rgba(10,10,10,0.46)_34%,rgba(10,10,10,0.22)_68%,rgba(10,10,10,0.4)_100%)] md:bg-[linear-gradient(180deg,rgba(10,10,10,0.72)_0%,rgba(10,10,10,0.16)_22%,rgba(10,10,10,0.08)_58%,rgba(10,10,10,0.9)_100%)]" />
-      <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(10,10,10,0.88)_0%,rgba(10,10,10,0.5)_36%,rgba(10,10,10,0.12)_70%,rgba(10,10,10,0.04)_100%)] md:block" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.78)_0%,rgba(11,11,12,0.46)_34%,rgba(11,11,12,0.22)_68%,rgba(11,11,12,0.4)_100%)] md:bg-[linear-gradient(180deg,rgba(11,11,12,0.72)_0%,rgba(11,11,12,0.16)_22%,rgba(11,11,12,0.08)_58%,rgba(11,11,12,0.9)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(11,11,12,0.88)_0%,rgba(11,11,12,0.5)_36%,rgba(11,11,12,0.12)_70%,rgba(11,11,12,0.04)_100%)] md:block" />
       <GrainOverlay />
 
       <div

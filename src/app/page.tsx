@@ -16,7 +16,7 @@ export default function Home() {
     <>
       <JsonLd data={healthClubJsonLd(LOCATIONS.harlingen)} />
       <Navbar locationChooser />
-      <main className="bg-carbon text-white">
+      <main className="bg-obsidian text-alabaster">
         <ChooseLocation />
         <Hero />
         <GymFacts />

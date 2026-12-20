@@ -10,14 +10,26 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        carbon: '#0A0A0A',
-        neon: '#39FF14',
-        surface: '#141414',
-        'surface-2': '#1E1E1E',
-        line: '#2E2E2E',
-        'line-strong': '#4A4A4A',
-        'text-2': '#C7C7C7',
-        'text-3': '#9A9A9A',
+        /* Equinox / Maison Athletica */
+        obsidian: '#0B0B0C',
+        alabaster: '#F7F5F0',
+        stone: '#EDEAE2',
+        jet: '#0E0E10',
+        graphite: '#57544E',
+        'champagne-stone': '#B5AFA4',
+        champagne: '#C4A46B',
+        bronze: '#6E5629',
+
+        /* Legacy aliases → Equinox (keeps existing class names working) */
+        carbon: '#0B0B0C',
+        neon: '#C4A46B',
+        surface: '#141416',
+        'surface-2': '#1A1A1C',
+        line: 'rgba(247, 245, 240, 0.14)',
+        'line-strong': 'rgba(247, 245, 240, 0.28)',
+        'text-2': '#B5AFA4',
+        'text-3': '#57544E',
+
         background: 'var(--background)',
         foreground: 'var(--foreground)',
         card: {
@@ -53,32 +65,28 @@ const config: Config = {
         ring: 'var(--ring)',
       },
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        /* Sharp 0–2px architectural corners (status dots still use full) */
+        none: '0px',
+        sm: '1px',
+        DEFAULT: '1px',
+        md: '2px',
+        lg: '2px',
+        xl: '2px',
+        '2xl': '2px',
+        '3xl': '2px',
       },
       fontFamily: {
-        heading: ['var(--font-heading)', 'sans-serif'],
-        sans: ['var(--font-sans)', 'sans-serif'],
+        heading: ['var(--font-heading)', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'Helvetica', 'Arial', 'sans-serif'],
       },
       boxShadow: {
-        neon: '0 0 24px rgba(57, 255, 20, 0.35)',
-        'neon-sm': '0 0 12px rgba(57, 255, 20, 0.25)',
+        neon: 'none',
+        'neon-sm': 'none',
       },
       keyframes: {
         'mobile-bar-in': {
           from: { transform: 'translateY(100%)' },
           to: { transform: 'translateY(0)' },
-        },
-        'neon-pulse': {
-          '0%, 100%': {
-            opacity: '1',
-            textShadow: '0 0 14px rgba(57, 255, 20, 0.35)',
-          },
-          '50%': {
-            opacity: '0.82',
-            textShadow: '0 0 26px rgba(57, 255, 20, 0.75)',
-          },
         },
         'banner-nudge': {
           '0%, 100%': { transform: 'translateX(0)' },
@@ -87,7 +95,6 @@ const config: Config = {
       },
       animation: {
         'mobile-bar-in': 'mobile-bar-in 180ms ease-out',
-        'neon-pulse': 'neon-pulse 2.8s ease-in-out infinite',
         'banner-nudge': 'banner-nudge 1.15s ease-in-out infinite',
       },
     },

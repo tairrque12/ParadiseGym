@@ -78,7 +78,9 @@ describe('McAllen page', () => {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       expect(link).toHaveTextContent(price)
-      expect(link).toHaveTextContent(/join mcallen/i)
+      expect(link).toHaveTextContent(
+        slug === '12_month_contract' ? /get membership →/i : /start membership →/i
+      )
       if (slug === '12_month_contract') {
         expect(link).toHaveTextContent('Recommended')
         expect(link).toHaveTextContent('Amount due today $43.29')
@@ -97,8 +99,8 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Join McAllen')
-    expect(heroJoin).toHaveClass('bg-neon')
+    expect(heroJoin).toHaveTextContent('Get Membership →')
+    expect(heroJoin).toHaveClass('bg-alabaster')
     expect(heroJoin).toHaveAttribute('href', joinUrl('mcallen', 'hero'))
     expect(heroJoin.getAttribute('href')).toContain('club=32367')
     expect(heroJoin).toHaveAttribute('target', '_blank')
@@ -107,6 +109,8 @@ describe('McAllen page', () => {
     expect(screen.queryByRole('img', { name: /shower/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Showers' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Change location' })).toHaveAttribute('href', '/#locations')
+    expect(screen.getByRole('link', { name: 'Change location' })).toHaveClass('min-h-11')
+    expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
     expect(heroJoin).not.toHaveTextContent(/due today/i)
   })
 
@@ -140,14 +144,14 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     const switcher = within(
-      screen.getAllByRole('group', { name: /gym locations/i })[0]
+      screen.getAllByRole('navigation', { name: /gym locations/i })[0]
     )
-    expect(switcher.getByRole('button', { name: /mcallen/i })).toHaveAttribute(
+    expect(switcher.getByRole('link', { name: /mcallen/i })).toHaveAttribute(
       'aria-current',
       'page'
     )
     expect(
-      switcher.getByRole('button', { name: /harlingen/i })
+      switcher.getByRole('link', { name: /harlingen/i })
     ).not.toHaveAttribute('aria-current')
   })
 

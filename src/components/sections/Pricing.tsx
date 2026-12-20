@@ -7,7 +7,7 @@ import {
   PRICING_FOOTER_NOTE,
   type MembershipOption,
 } from '@/lib/membership-options'
-import { ABC_CHECKOUT_NOTE, joinUrl, LOCATIONS } from '@/lib/locations'
+import { CHECKOUT_NOTE, joinUrl, LOCATIONS } from '@/lib/locations'
 import {
   feeDisclosureEnabled,
   planFeeSummary,
@@ -32,15 +32,17 @@ function PricingRow({ option }: { option: MembershipOption }) {
       rel="noopener noreferrer"
       className={cn(
         'group flex flex-col gap-4 border border-white/10 bg-surface px-5 py-5 text-left transition-colors duration-200',
-        'hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon/70 motion-reduce:transition-none',
+        'hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 motion-reduce:transition-none',
         'lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-8 lg:px-6 lg:py-6',
-        recommended && 'border-l-[3px] border-l-neon'
+        recommended && 'border-l-[3px] border-l-champagne'
       )}
     >
       <span className="min-w-0">
         {recommended ? (
           <span className="mb-3 block">
-            <span className="block text-xs font-semibold text-neon">Recommended</span>
+            <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-champagne">
+              Recommended
+            </span>
             <NeonRule className="mt-2" />
           </span>
         ) : null}
@@ -71,14 +73,14 @@ function PricingRow({ option }: { option: MembershipOption }) {
         </span>
         <span
           className={cn(
-            'inline-flex h-11 w-full items-center justify-center gap-1.5 px-4 text-sm font-semibold',
+            'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-sm px-4 text-[12px] font-medium uppercase tracking-[0.14em]',
             recommended
-              ? 'bg-neon text-carbon'
-              : 'border border-white/25 text-white',
+              ? 'bg-alabaster text-jet'
+              : 'border border-white/25 text-alabaster',
             'lg:w-auto lg:min-w-[7.5rem]'
           )}
         >
-          Join Harlingen
+          {recommended ? 'Get Membership →' : 'Start Membership →'}
           <ArrowUpRight className="size-4" aria-hidden />
         </span>
       </span>
@@ -134,7 +136,7 @@ export function Pricing() {
           <p className="text-xs font-medium text-text-3">Discounts available</p>
           <div className="space-y-4">
             <p className="max-w-xl text-base leading-relaxed text-text-2">{PRICING_DISCOUNT_NOTE}</p>
-            <p className="text-sm leading-relaxed text-text-2">{ABC_CHECKOUT_NOTE}</p>
+            <p className="text-sm leading-relaxed text-text-2">{CHECKOUT_NOTE}</p>
             <p className="text-sm leading-relaxed text-text-3">{PRICING_FOOTER_NOTE}</p>
           </div>
         </div>
