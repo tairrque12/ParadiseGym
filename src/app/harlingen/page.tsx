@@ -1,10 +1,8 @@
 import { JsonLd } from '@/components/json-ld'
 import { Navbar } from '@/components/sections/Navbar'
-import { Hero } from '@/components/sections/Hero'
-import { GymFacts } from '@/components/sections/GymFacts'
+import { ClubHero } from '@/components/sections/ClubHero'
 import { Amenities } from '@/components/sections/Amenities'
 import { Pricing } from '@/components/sections/Pricing'
-import { Reviews } from '@/components/sections/Reviews'
 import { HoursLocation } from '@/components/sections/HoursLocation'
 import { Footer } from '@/components/sections/Footer'
 import { LOCATIONS } from '@/lib/locations'
@@ -20,12 +18,10 @@ export default function HarlingenPage() {
       <JsonLd data={healthClubJsonLd(harlingen)} />
       <Navbar />
       <main className="bg-obsidian text-alabaster">
-        <Hero />
-        <GymFacts />
-        <Amenities />
-        <Pricing />
-        <Reviews />
-        <HoursLocation />
+        <ClubHero locationId="harlingen" />
+        <Amenities locationId="harlingen" />
+        <Pricing locationId="harlingen" />
+        <HoursLocation location={harlingen} />
       </main>
       <Footer location={harlingen} />
     </>

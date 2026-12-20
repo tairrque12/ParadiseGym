@@ -25,7 +25,6 @@ async function getBoundingRect(locator: Locator) {
 const NAV_SECTIONS = [
   { link: 'Amenities', id: 'amenities' },
   { link: 'Pricing', id: 'pricing' },
-  { link: 'Reviews', id: 'reviews' },
   { link: 'Hours', id: 'hours' },
 ] as const
 
@@ -135,41 +134,33 @@ test.describe('Harlingen club page', () => {
     }
   })
 
-  test('respects prefers-reduced-motion for stat counters', async ({
+  test('hero specs remain visible under prefers-reduced-motion', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/harlingen')
 
-    await expect(page.getByText('7,500', { exact: true })).toBeVisible()
-    await expect(page.getByText('70+', { exact: true })).toBeVisible()
+    await expect(page.getByText('7,500 Sq Ft', { exact: true })).toBeVisible()
+    await expect(page.locator('#amenities img').first()).toBeVisible()
   })
 
   test('membership CTAs link to Harlingen club registration', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/harlingen')
 
-    for (const name of [
-      /get membership →/i,
-      /12 month contract/i,
-      /month to month/i,
-      /1 year paid in full/i,
-      /one month/i,
-      /week pass/i,
-    ]) {
-      const links = page.getByRole('link', { name })
-      expect(await links.count()).toBeGreaterThan(0)
-      const count = await links.count()
-      for (let index = 0; index < count; index++) {
-        const link = links.nth(index)
-        const href = await link.getAttribute('href')
-        expect(href).toContain('club=32265')
-        expect(href).toContain('utm_source=website')
-        expect(href).toContain('utm_medium=cta')
-        expect(href).toContain('utm_campaign=harlingen-')
-        await expect(link).toHaveAttribute('target', '_blank')
-        await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-      }
+    const pricingLinks = page.locator('#pricing a')
+    await expect(pricingLinks).toHaveCount(5)
+
+    const count = await pricingLinks.count()
+    for (let index = 0; index < count; index++) {
+      const link = pricingLinks.nth(index)
+      const href = await link.getAttribute('href')
+      expect(href).toContain('club=32265')
+      expect(href).toContain('utm_source=website')
+      expect(href).toContain('utm_medium=cta')
+      expect(href).toContain('utm_campaign=harlingen-')
+      await expect(link).toHaveAttribute('target', '_blank')
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     }
 
     await expect(page.getByText('Day Pass')).toHaveCount(0)
@@ -214,7 +205,7 @@ test.describe('Harlingen club page', () => {
     await expect(page.getByText('12 Month Contract')).toBeVisible()
     await expect(page.getByText('Day Pass')).toHaveCount(0)
     await expect(page.getByText('$17.99')).toHaveCount(0)
-    await expect(page.getByText(/discounts available/i)).toBeVisible()
+    await expect(page.getByText(/\$30 enrollment fee/i).first()).toBeVisible()
   })
 
   for (const width of [375, 768, 1440] as const) {
@@ -232,7 +223,7 @@ test.describe('Harlingen club page', () => {
       const heading = page.getByRole('heading', { name: /membership options/i })
       const recurringBadge = page.getByText('Recurring', { exact: true })
       const singlePaymentBadge = page.getByText('Single Payment', { exact: true })
-      const firstRecurringPrice = pricing.getByText('$39.99/mo')
+      const firstRecurringPrice = pricing.getByText('$39.99').first()
       const firstSinglePaymentPrice = pricing.getByText('$499.99')
 
       await expect(heading).toBeVisible()
@@ -258,7 +249,7 @@ test.describe('Harlingen club page', () => {
         recurringPriceBox!.y + 2
       )
 
-      if (width < 1024) {
+      if (width < 900) {
         expect(recurringPriceBox!.y + recurringPriceBox!.height).toBeLessThanOrEqual(
           singlePaymentBox!.y + 2
         )
@@ -266,62 +257,27 @@ test.describe('Harlingen club page', () => {
           singlePaymentPriceBox!.y + 2
         )
       } else {
-        expect(Math.abs(recurringBox!.y - singlePaymentBox!.y)).toBeLessThanOrEqual(4)
-        expect(Math.abs(recurringPriceBox!.y - singlePaymentPriceBox!.y)).toBeLessThanOrEqual(
-          120
-        )
+        expect(singlePaymentBox!.y).toBeGreaterThan(recurringPriceBox!.y)
       }
     })
   }
 
   for (const width of [375, 768, 1440] as const) {
-    test(`hero and gym facts stay separated at ${width}px`, async ({ page }) => {
+    test(`hero photo and amenities stay separated at ${width}px`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/harlingen')
 
       const heroHeading = page.locator('#harlingen').getByRole('heading', { name: /paradise gym/i })
-      const gymFactsLabel = page.getByText('SQ FT', { exact: true })
+      const amenities = page.locator('#amenities')
 
       const heroBox = await getBoundingRect(heroHeading)
-      const gymFactsBox = await getBoundingRect(gymFactsLabel)
+      const amenitiesBox = await getBoundingRect(amenities)
 
       expect(heroBox).toBeTruthy()
-      expect(gymFactsBox).toBeTruthy()
-      expect(heroBox!.y + heroBox!.height).toBeLessThanOrEqual(gymFactsBox!.y + 2)
-    })
-  }
-
-  for (const width of [375, 768, 1440] as const) {
-    test(`reviews heading stays clear of quote accents at ${width}px`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto('/harlingen')
-
-      const reviews = page.locator('#reviews')
-      await scrollToSelector(page, '#reviews')
-
-      const heading = page.getByRole('heading', { name: /what our members say/i })
-      const firstQuote = page.locator('#reviews blockquote').first()
-
-      await expect(heading).toBeVisible()
-      await expect(firstQuote).toBeVisible()
-
-      const headingBox = await getBoundingRect(heading)
-      const quoteBox = await getBoundingRect(firstQuote)
-
-      expect(headingBox).toBeTruthy()
-      expect(quoteBox).toBeTruthy()
-
-      if (width < 1024) {
-        expect(headingBox!.y + headingBox!.height).toBeLessThanOrEqual(
-          quoteBox!.y + 2
-        )
-      } else {
-        expect(headingBox!.x + headingBox!.width).toBeLessThanOrEqual(quoteBox!.x + 2)
-      }
+      expect(amenitiesBox).toBeTruthy()
+      expect(heroBox!.y + heroBox!.height).toBeLessThanOrEqual(amenitiesBox!.y + 2)
+      await expect(page.locator('#harlingen img.photo-luxury')).toBeVisible()
     })
   }
 
@@ -334,7 +290,7 @@ test.describe('Harlingen club page', () => {
     const footer = page.locator('footer')
     await expect(footer.getByRole('link', { name: '956-990-5277' })).toBeVisible()
     await expect(
-      footer.getByText('6201 FM 106 UNIT 16A, Harlingen, TX 78550')
+      footer.getByText(/6201 FM 106 UNIT 16A, Harlingen, TX 78550/)
     ).toBeVisible()
     await expect(footer.getByText(/gmail\.com/i)).toHaveCount(0)
     await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0)

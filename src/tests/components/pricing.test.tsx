@@ -8,7 +8,7 @@ import { joinUrl } from '@/lib/locations'
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
 
 describe('Pricing', () => {
-  it('renders recurring and single payment columns without Day Pass', () => {
+  it('renders architectural membership cards without Day Pass', () => {
     render(
       <Providers>
         <Pricing />
@@ -19,36 +19,25 @@ describe('Pricing', () => {
     expect(screen.getByText('Single Payment')).toBeInTheDocument()
     expect(screen.getByText('12 Month Contract')).toBeInTheDocument()
     expect(screen.getByText('Recommended')).toBeInTheDocument()
-    expect(screen.getByText('$39.99/mo')).toBeInTheDocument()
-    expect(screen.getByText('Amount due today $75.76')).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /month to month/i })
-    ).not.toHaveTextContent(/due today/i)
-    expect(screen.queryByText(/maintenance fee/i)).not.toBeInTheDocument()
-    expect(screen.queryByText(/\$30\.00 enrollment/i)).not.toBeInTheDocument()
+    expect(screen.getByText('$39.99')).toBeInTheDocument()
+    expect(screen.getAllByText(/\$30 enrollment fee/i).length).toBeGreaterThan(0)
     expect(screen.queryByText('Day Pass')).not.toBeInTheDocument()
     expect(screen.queryByText('$17.99')).not.toBeInTheDocument()
     expect(screen.getByText('Month to Month')).toBeInTheDocument()
-    expect(screen.getByText('No contract')).toBeInTheDocument()
+    expect(screen.getByText('No Contract')).toBeInTheDocument()
     expect(screen.getByText('1 Year Paid in Full')).toBeInTheDocument()
     expect(screen.getByText('$499.99')).toBeInTheDocument()
     expect(screen.getByText('Week Pass')).toBeInTheDocument()
-    expect(screen.getByText('$49.99')).toBeInTheDocument()
+    expect(screen.getAllByText('$49.99').length).toBeGreaterThan(0)
     expect(screen.queryByText('6 Months Paid in Full')).not.toBeInTheDocument()
     expect(screen.getByText(/get membership →/i)).toBeInTheDocument()
     expect(screen.getAllByText(/start membership →/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/join harlingen/i).length).toBe(3)
     expect(
       screen.queryByRole('button', { name: /book a free tour/i })
     ).not.toBeInTheDocument()
-    expect(screen.queryByTestId('mobile-action-bar')).not.toBeInTheDocument()
-    expect(screen.getByText(/discounts available/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/teachers, veterans, and first responders/i)
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(/please see front desk for current enrollment details/i)
-    ).toBeInTheDocument()
     expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/all-?club|both gyms/i)).not.toBeInTheDocument()
   })
 
   it('links every Harlingen membership option to the Harlingen club signup', () => {
@@ -61,17 +50,25 @@ describe('Pricing', () => {
     const pricing = within(document.getElementById('pricing') as HTMLElement)
     expect(pricing.getAllByRole('link')).toHaveLength(5)
 
-    for (const [name, slug] of [
-      [/12 month contract/i, '12_month_contract'],
-      [/month to month/i, 'month_to_month'],
-      [/1 year paid in full/i, '1_year_paid_in_full'],
-      [/one month/i, 'one_month'],
-      [/week pass/i, 'week_pass'],
-    ] as const) {
-      const link = pricing.getByRole('link', { name })
-      expect(link).toHaveAttribute('href', joinUrl('harlingen', slug))
+    expect(
+      pricing.getByRole('link', { name: /get membership →/i })
+    ).toHaveAttribute('href', joinUrl('harlingen', '12_month_contract'))
+    expect(
+      pricing.getByRole('link', { name: /start membership →/i })
+    ).toHaveAttribute('href', joinUrl('harlingen', 'month_to_month'))
+
+    for (const slug of ['1_year_paid_in_full', 'one_month', 'week_pass'] as const) {
+      expect(
+        pricing
+          .getAllByRole('link', { name: /join harlingen/i })
+          .some((link) => link.getAttribute('href') === joinUrl('harlingen', slug))
+      ).toBe(true)
+    }
+
+    for (const link of pricing.getAllByRole('link')) {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(link.getAttribute('href')).toContain('club=32265')
     }
   })
 

@@ -83,19 +83,12 @@ describe('locations data', () => {
     expect(mcallen.phone).not.toBe(CONTACT.phone)
   })
 
-  it('offers only the three McAllen membership options', () => {
+  it('offers the same single-club membership options as Harlingen (no Day Pass)', () => {
+    expect(LOCATIONS.mcallen.membershipOptions).toEqual(MEMBERSHIP_OPTIONS)
+    expect(LOCATIONS.mcallen.membershipOptions).toHaveLength(5)
     expect(
-      LOCATIONS.mcallen.membershipOptions.map((option) => [
-        option.slug,
-        option.name,
-        option.price,
-        option.priceNote,
-      ])
-    ).toEqual([
-      ['1_year_paid_in_full', '1 Year Paid in Full', '$499.99', '+ tax'],
-      ['12_month_contract', '12 Month Contract', '$39.99/mo', '+ tax'],
-      ['month_to_month', 'Month to Month', '$49.99/mo', '+ tax'],
-    ])
+      LOCATIONS.mcallen.membershipOptions.some((option) => option.slug === 'day_pass')
+    ).toBe(false)
   })
 
   it('keeps live registration URLs with club 32265 and 32367 under the hood', () => {

@@ -4,11 +4,7 @@ import { render, screen, within } from '@testing-library/react'
 import HarlingenPage from '@/app/harlingen/page'
 import { SECTION_IDS } from '@/lib/sections'
 import { Providers } from '@/components/providers'
-import {
-  CHECKOUT_NOTE,
-  joinUrl,
-  LOCATIONS,
-} from '@/lib/locations'
+import { joinUrl, LOCATIONS } from '@/lib/locations'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/harlingen' }))
 
@@ -21,14 +17,13 @@ function renderHarlingen() {
 }
 
 describe('Harlingen club page', () => {
-  it('renders all section anchors on the Harlingen page', () => {
+  it('renders Equinox club section anchors', () => {
     renderHarlingen()
 
-    for (const id of Object.values(SECTION_IDS)) {
-      if (id === SECTION_IDS.tour) continue
-      expect(document.getElementById(id)).toBeInTheDocument()
-    }
-    expect(document.getElementById(SECTION_IDS.tour)).not.toBeInTheDocument()
+    expect(document.getElementById(SECTION_IDS.amenities)).toBeInTheDocument()
+    expect(document.getElementById(SECTION_IDS.pricing)).toBeInTheDocument()
+    expect(document.getElementById(SECTION_IDS.hours)).toBeInTheDocument()
+    expect(document.getElementById(SECTION_IDS.reviews)).not.toBeInTheDocument()
     expect(document.getElementById('gallery')).not.toBeInTheDocument()
   })
 
@@ -36,49 +31,77 @@ describe('Harlingen club page', () => {
     renderHarlingen()
 
     const amenities = within(document.getElementById('amenities') as HTMLElement)
-    expect(amenities.getAllByText(/^\d{2}$/).map((node) => node.textContent)).toEqual([
-      '01',
-      '02',
-      '03',
-    ])
+    expect(
+      amenities.getAllByText(/0\d \/ /).map((node) => node.textContent)
+    ).toEqual(['01 / RECOVERY', '02 / THERMAL', '03 / CRAFT'])
   })
 
-  it('links membership externally and does not offer a tour', () => {
+  it('leads with a photographic hero and membership CTA', () => {
     renderHarlingen()
 
     const heroJoin = screen.getByTestId('hero-join')
     expect(heroJoin).toHaveTextContent('Get Membership →')
-    expect(heroJoin).toHaveClass('bg-alabaster')
-    expect(heroJoin).toHaveAttribute('href', joinUrl('harlingen', 'hero'))
-    expect(heroJoin).toHaveAttribute('target', '_blank')
-    expect(heroJoin).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(screen.getAllByText(CHECKOUT_NOTE).length).toBeGreaterThan(0)
+    expect(heroJoin).toHaveAttribute('href', `#${SECTION_IDS.pricing}`)
+    expect(heroJoin).toHaveClass('opacity-100')
+    expect(screen.getByRole('img', { name: /harlingen training floor/i })).toHaveClass(
+      'photo-luxury'
+    )
+    expect(screen.getByRole('link', { name: /change location/i })).toHaveAttribute(
+      'href',
+      '/'
+    )
     expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
-    expect(screen.getByText(/open today/i)).toBeInTheDocument()
-    expect(screen.getAllByText(LOCATIONS.harlingen.address).length).toBeGreaterThan(0)
-    expect(screen.getByText('From $39.99/mo')).toBeInTheDocument()
-    expect(screen.getByTestId('header-cta')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /request membership/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /book a free tour/i })).not.toBeInTheDocument()
-    expect(screen.queryByTestId('opening-banner')).not.toBeInTheDocument()
   })
 
   it('preserves Harlingen membership and hours content', () => {
     renderHarlingen()
 
-    expect(screen.getByText('Recurring')).toBeInTheDocument()
-    expect(screen.getByText('Week Pass')).toBeInTheDocument()
-    expect(screen.queryByText('Day Pass')).not.toBeInTheDocument()
-    expect(screen.queryByText('$17.99')).not.toBeInTheDocument()
+    const pricing = within(document.getElementById('pricing') as HTMLElement)
+    expect(pricing.getByText('Recurring')).toBeInTheDocument()
+    expect(pricing.getByText('Week Pass')).toBeInTheDocument()
+    expect(pricing.queryByText('Day Pass')).not.toBeInTheDocument()
+    expect(pricing.queryByText('$17.99')).not.toBeInTheDocument()
+    expect(pricing.getByText('Recommended')).toBeInTheDocument()
+
+    expect(pricing.getByRole('link', { name: /get membership →/i })).toHaveAttribute(
+      'href',
+      joinUrl('harlingen', '12_month_contract')
+    )
+    expect(pricing.getByRole('link', { name: /start membership →/i })).toHaveAttribute(
+      'href',
+      joinUrl('harlingen', 'month_to_month')
+    )
+    expect(pricing.getAllByRole('link', { name: /join harlingen/i })).toHaveLength(3)
+
+    expect(
+      pricing.getAllByRole('link').every((link) =>
+        (link.getAttribute('href') || '').includes('club=32265')
+      )
+    ).toBe(true)
+
     expect(screen.getAllByText('Mon – Fri').length).toBeGreaterThan(0)
     expect(
       within(document.getElementById('hours') as HTMLElement).getByText(
         LOCATIONS.harlingen.address
       )
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /change location/i })).toHaveAttribute(
+  })
+
+  it('keeps footer and switcher Harlingen-specific', () => {
+    renderHarlingen()
+
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/Paradise Gym\s*Harlingen/i)
+    expect(screen.queryByText(LOCATIONS.mcallen.address)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /switch to mcallen/i })).toHaveAttribute(
       'href',
-      '/'
+      '/mcallen'
     )
+
+    expect(
+      within(document.getElementById('pricing') as HTMLElement).getByRole('link', {
+        name: /get membership →/i,
+      })
+    ).toHaveAttribute('href', joinUrl('harlingen', '12_month_contract'))
   })
 })

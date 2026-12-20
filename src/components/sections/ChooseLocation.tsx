@@ -32,10 +32,10 @@ const DOORS = [
 
 export function ChooseLocation() {
   return (
-    <div className="flex min-h-[calc(100svh-var(--header-height,4rem))] flex-col">
+    <div className="flex min-h-svh flex-col pt-[var(--header-height,4rem)]">
       <section
         aria-labelledby="choose-location-heading"
-        className="chooser-intro border-b border-[var(--rule-dark)] px-[22px] py-9 text-center lg:px-12 lg:py-[30px]"
+        className="chooser-intro border-b border-[var(--rule-dark)] px-[22px] pb-9 pt-6 text-center lg:px-12 lg:pb-[30px] lg:pt-8"
       >
         <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
           Two Clubs · 5am – Midnight
@@ -46,7 +46,7 @@ export function ChooseLocation() {
         >
           Choose your <em className="font-normal italic">Paradise Gym</em>
         </h1>
-        <p className="mx-auto max-w-[460px] text-sm text-champagne-stone">
+        <p className="mx-auto max-w-[540px] text-sm text-champagne-stone">
           Select your location to explore amenities, hours, and membership options.
         </p>
       </section>

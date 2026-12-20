@@ -28,6 +28,6 @@ describe('section navigation', () => {
 
   it('includes amenities, gallery, pricing, reviews, and hours nav links', () => {
     const labels = NAV_LINKS.map((link) => link.label)
-    expect(labels).toEqual(['Amenities', 'Gallery', 'Pricing', 'Reviews', 'Hours'])
+    expect(labels).toEqual(['Amenities', 'Gallery', 'Pricing', 'Hours'])
   })
 })

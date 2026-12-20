@@ -186,17 +186,22 @@ export function Rise({
   children,
   className,
   delay = 0,
+  fade = true,
 }: {
   children: React.ReactNode
   className?: string
   delay?: number
+  /** When false, only translates — keeps CTAs at full opacity during entrance. */
+  fade?: boolean
 }) {
   const reducedMotion = usePrefersReducedMotion()
 
   return (
     <motion.div
       className={className}
-      initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+      initial={
+        reducedMotion ? false : fade ? { opacity: 0, y: 40 } : { opacity: 1, y: 40 }
+      }
       animate={{ opacity: 1, y: 0 }}
       transition={enter(reducedMotion, delay, 0.8)}
     >
@@ -241,27 +246,9 @@ export function ImageWipe({
   children: React.ReactNode
   className?: string
 }) {
-  const reducedMotion = usePrefersReducedMotion()
-
-  return (
-    <motion.div
-      className={cn('overflow-hidden', className)}
-      initial={reducedMotion ? false : { clipPath: 'inset(100% 0 0 0)' }}
-      whileInView={{ clipPath: 'inset(0% 0 0 0)' }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={enter(reducedMotion, 0, 0.8)}
-    >
-      <motion.div
-        className="absolute inset-0"
-        initial={reducedMotion ? false : { scale: 1.12 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true, margin: '-40px' }}
-        transition={enter(reducedMotion, 0, 0.8)}
-      >
-        {children}
-      </motion.div>
-    </motion.div>
-  )
+  // Always render photos fully visible. The old clip-path inset(100%) reveal
+  // left blank amenity panels on mobile and under prefers-reduced-motion.
+  return <div className={cn('overflow-hidden', className)}>{children}</div>
 }
 
 export function GrainOverlay({ className }: { className?: string }) {

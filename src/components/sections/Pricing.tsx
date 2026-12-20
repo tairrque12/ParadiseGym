@@ -1,144 +1,247 @@
-import { ArrowUpRight } from 'lucide-react'
-import { NeonRule, SectionReveal } from '@/components/motion'
-import { SectionHeading } from '@/components/section-heading'
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
 import {
-  PRICING_DISCOUNT_NOTE,
-  PRICING_FOOTER_NOTE,
-  type MembershipOption,
-} from '@/lib/membership-options'
-import { CHECKOUT_NOTE, joinUrl, LOCATIONS } from '@/lib/locations'
-import {
-  feeDisclosureEnabled,
-  planFeeSummary,
-  publicDueTodayLabel,
-} from '@/lib/plan-fees'
+  joinCtaLabel,
+  joinUrl,
+  LOCATIONS,
+  type LocationId,
+} from '@/lib/locations'
+import type { MembershipOption } from '@/lib/membership-options'
 import { SECTION_IDS } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 
-function PricingRow({ option }: { option: MembershipOption }) {
-  const feeSummary = feeDisclosureEnabled()
-    ? planFeeSummary('harlingen', option.slug)
-    : null
-  const dueToday = feeSummary ? null : publicDueTodayLabel('harlingen', option.slug)
+const ENROLLMENT_FEE_LINE =
+  '$30 enrollment fee · $39.99 annual fee billed 90 days after join'
+
+function recurringBullets(locationId: LocationId, option: MembershipOption) {
+  const club = locationId === 'mcallen' ? 'McAllen' : 'Harlingen'
+  const included =
+    locationId === 'mcallen'
+      ? 'Infrared sauna & posing room included'
+      : 'Showers, infrared sauna & posing room included'
+
+  if (option.slug === '12_month_contract') {
+    return [
+      `Full ${club} access (5am – Midnight)`,
+      included,
+      '12-month commitment',
+    ]
+  }
+
+  return [
+    `Full ${club} access (5am – Midnight)`,
+    included,
+    'Flexible monthly — no long-term commitment',
+  ]
+}
+
+function singlePaymentCopy(locationId: LocationId, option: MembershipOption) {
+  const club = locationId === 'mcallen' ? 'McAllen' : 'Harlingen'
+  switch (option.slug) {
+    case '1_year_paid_in_full':
+      return `12 months of full ${club} access. No annual maintenance fee.`
+    case 'one_month':
+      return `30 days of full ${club} access paid upfront. No contract.`
+    case 'week_pass':
+      return `7 days of full ${club} access paid in full.`
+    default:
+      return `Full ${club} access.`
+  }
+}
+
+function priceParts(price: string) {
+  const match = price.match(/^(\$[\d.]+)(.*)$/)
+  if (!match) return { amount: price, suffix: '' }
+  return { amount: match[1], suffix: match[2] }
+}
+
+function RecurringCard({
+  locationId,
+  option,
+}: {
+  locationId: LocationId
+  option: MembershipOption
+}) {
   const recommended = option.slug === '12_month_contract'
+  const { amount, suffix } = priceParts(option.price)
+  const ctaLabel = recommended ? 'Get Membership →' : 'Start Membership →'
 
   return (
-    <TrackedPlanLink
-      href={joinUrl('harlingen', option.slug)}
-      location="harlingen"
-      plan={option.name}
-      target="_blank"
-      rel="noopener noreferrer"
+    <article
       className={cn(
-        'group flex flex-col gap-4 border border-white/10 bg-surface px-5 py-5 text-left transition-colors duration-200',
-        'hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 motion-reduce:transition-none',
-        'lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-8 lg:px-6 lg:py-6',
-        recommended && 'border-l-[3px] border-l-champagne'
+        'flex flex-col justify-between gap-7 border border-[var(--rule-light)] p-8 lg:p-11',
+        recommended
+          ? 'bg-obsidian text-alabaster border-obsidian'
+          : 'bg-alabaster text-jet'
       )}
     >
-      <span className="min-w-0">
-        {recommended ? (
-          <span className="mb-3 block">
-            <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-champagne">
-              Recommended
-            </span>
-            <NeonRule className="mt-2" />
-          </span>
-        ) : null}
-        <span className="block text-base font-medium text-white">{option.name}</span>
-        {option.subLabel ? (
-          <span className="mt-1 block text-sm text-text-2">{option.subLabel}</span>
-        ) : null}
-      </span>
-
-      <span className="flex flex-col gap-3 lg:items-end">
-        <span>
-          <span className="block font-sans text-[2rem] font-medium leading-none tracking-tight text-white tabular-nums lg:text-[2.25rem]">
-            {option.price}
-          </span>
-          {option.priceNote ? (
-            <span className="mt-1.5 block text-sm text-text-2">{option.priceNote}</span>
-          ) : null}
-          {dueToday ? (
-            <span className="mt-2 block max-w-[16rem] text-sm leading-snug text-white lg:text-right">
-              {dueToday}
-            </span>
-          ) : null}
-          {feeSummary ? (
-            <span className="mt-2 block max-w-[16rem] text-sm leading-snug text-text-2 lg:text-right">
-              {feeSummary}
-            </span>
-          ) : null}
-        </span>
-        <span
+      <div>
+        <p
           className={cn(
-            'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-sm px-4 text-[12px] font-medium uppercase tracking-[0.14em]',
-            recommended
-              ? 'bg-alabaster text-jet'
-              : 'border border-white/25 text-alabaster',
-            'lg:w-auto lg:min-w-[7.5rem]'
+            'mb-3 text-[11px] font-medium uppercase tracking-[0.2em]',
+            recommended ? 'text-champagne' : 'text-bronze'
           )}
         >
-          {recommended ? 'Get Membership →' : 'Start Membership →'}
-          <ArrowUpRight className="size-4" aria-hidden />
-        </span>
-      </span>
-    </TrackedPlanLink>
-  )
-}
-
-function PricingColumn({
-  label,
-  options,
-}: {
-  label: string
-  options: readonly MembershipOption[]
-}) {
-  return (
-    <div>
-      <h3 className="text-sm font-medium text-text-2">{label}</h3>
-      <div className="mt-3 flex flex-col gap-3">
-        {options.map((option) => (
-          <PricingRow key={option.slug} option={option} />
-        ))}
+          {recommended ? 'Recommended' : 'No Contract'}
+        </p>
+        <h3 className="mb-2.5 font-heading text-[38px] font-normal leading-[1.08]">
+          {option.name}
+        </h3>
+        <div className="mb-[22px] text-[38px] font-light tracking-[-0.02em] tabular-nums">
+          {amount}
+          <small
+            className={cn(
+              'text-sm font-normal',
+              recommended ? 'text-champagne-stone' : 'text-graphite'
+            )}
+          >
+            {suffix || ''} {option.priceNote}
+          </small>
+        </div>
+        <ul
+          className={cn(
+            'grid gap-2.5 border-t pt-5 text-sm',
+            recommended
+              ? 'border-[var(--rule-dark)] text-champagne-stone'
+              : 'border-[var(--rule-light)] text-graphite'
+          )}
+        >
+          {recurringBullets(locationId, option).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p
+          className={cn(
+            'mt-4 text-[13px]',
+            recommended ? 'text-champagne-stone' : 'text-graphite'
+          )}
+        >
+          {ENROLLMENT_FEE_LINE}
+        </p>
       </div>
-    </div>
+      <TrackedPlanLink
+        href={joinUrl(locationId, option.slug)}
+        location={locationId}
+        plan={option.name}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(
+          'inline-flex min-h-12 items-center justify-center rounded-sm px-7 text-[12px] font-medium uppercase tracking-[0.16em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne',
+          recommended
+            ? 'bg-[#F7F5F0] text-jet opacity-100'
+            : 'bg-jet text-alabaster'
+        )}
+      >
+        {ctaLabel}
+      </TrackedPlanLink>
+    </article>
   )
 }
 
-export function Pricing() {
-  const options = LOCATIONS.harlingen.membershipOptions
+function SingleCell({
+  locationId,
+  option,
+}: {
+  locationId: LocationId
+  option: MembershipOption
+}) {
+  const { amount } = priceParts(option.price)
+
+  return (
+    <article className="flex flex-col justify-between gap-5 bg-alabaster p-7 lg:p-9">
+      <div>
+        <h3 className="mb-1.5 font-heading text-[28px] font-normal text-jet">
+          {option.name}
+        </h3>
+        <div className="mb-2 text-[26px] font-light tabular-nums text-jet">
+          {amount}{' '}
+          <small className="text-[13px] font-normal text-graphite">
+            {option.priceNote}
+          </small>
+        </div>
+        <p className="text-sm text-graphite">
+          {singlePaymentCopy(locationId, option)}
+        </p>
+      </div>
+      <TrackedPlanLink
+        href={joinUrl(locationId, option.slug)}
+        location={locationId}
+        plan={option.name}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-12 items-center justify-center rounded-sm border border-jet bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-jet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+      >
+        {joinCtaLabel(locationId)}
+      </TrackedPlanLink>
+    </article>
+  )
+}
+
+export function Pricing({
+  locationId = 'harlingen',
+}: {
+  locationId?: LocationId
+}) {
+  const location = LOCATIONS[locationId]
+  const options = location.membershipOptions
   const recurring = options.filter((option) => option.category === 'recurring')
-  const singlePayment = options.filter((option) => option.category === 'single_payment')
+  const singlePayment = options.filter(
+    (option) => option.category === 'single_payment'
+  )
+
+  // Recommended 12 Month first, then Month to Month
+  const orderedRecurring = [...recurring].sort((a, b) => {
+    if (a.slug === '12_month_contract') return -1
+    if (b.slug === '12_month_contract') return 1
+    return 0
+  })
 
   return (
     <section
       id={SECTION_IDS.pricing}
-      className="relative scroll-mt-24 bg-carbon py-16 sm:py-20 lg:py-28"
+      className="relative scroll-mt-24 border-b border-[var(--rule-light)] bg-stone py-[72px] text-jet lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <SectionReveal>
-          <SectionHeading
+      <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
+        <div className="mb-11 flex max-w-[680px] flex-col gap-3.5 lg:mb-16">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-bronze">
+            Membership · {location.name}
+          </p>
+          <h2
             id="pricing-heading"
-            eyebrow="Harlingen"
-            title="Membership options"
-            description="Monthly plans, or pay once and walk in."
-          />
-        </SectionReveal>
-
-        <div className="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-2 lg:gap-16">
-          <PricingColumn label="Recurring" options={recurring} />
-          <PricingColumn label="Single Payment" options={singlePayment} />
+            className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] lg:text-[62px]"
+          >
+            {locationId === 'mcallen' ? 'Membership Options' : 'Membership options'}
+          </h2>
+          <p className="max-w-[520px] text-[15px] text-graphite">
+            {locationId === 'mcallen'
+              ? '20,000 sq ft — join Paradise Gym McAllen. Choose your term and begin training today.'
+              : 'Transparent plans for Paradise Gym Harlingen. Choose your term and begin training today.'}
+          </p>
         </div>
 
-        <div className="mt-10 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-[11rem_1fr] sm:gap-10">
-          <p className="text-xs font-medium text-text-3">Discounts available</p>
-          <div className="space-y-4">
-            <p className="max-w-xl text-base leading-relaxed text-text-2">{PRICING_DISCOUNT_NOTE}</p>
-            <p className="text-sm leading-relaxed text-text-2">{CHECKOUT_NOTE}</p>
-            <p className="text-sm leading-relaxed text-text-3">{PRICING_FOOTER_NOTE}</p>
-          </div>
+        <p className="mb-6 border-b border-[var(--rule-light)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-graphite">
+          Recurring
+        </p>
+        <div className="mb-14 grid grid-cols-1 gap-6 min-[900px]:grid-cols-[1.06fr_0.94fr] min-[900px]:gap-7">
+          {orderedRecurring.map((option) => (
+            <RecurringCard
+              key={option.slug}
+              locationId={locationId}
+              option={option}
+            />
+          ))}
+        </div>
+
+        <p className="mb-6 border-b border-[var(--rule-light)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-graphite">
+          Single Payment
+        </p>
+        <div className="grid grid-cols-1 gap-px border border-[var(--rule-light)] bg-[var(--rule-light)] min-[900px]:grid-cols-3">
+          {singlePayment.map((option) => (
+            <SingleCell
+              key={option.slug}
+              locationId={locationId}
+              option={option}
+            />
+          ))}
         </div>
       </div>
     </section>

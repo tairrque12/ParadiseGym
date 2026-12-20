@@ -1,9 +1,8 @@
 import { JsonLd } from '@/components/json-ld'
 import { Navbar } from '@/components/sections/Navbar'
-import { McAllenHero } from '@/components/sections/McAllenHero'
-import { McAllenPricing } from '@/components/sections/McAllenPricing'
+import { ClubHero } from '@/components/sections/ClubHero'
 import { Amenities } from '@/components/sections/Amenities'
-import { Reviews } from '@/components/sections/Reviews'
+import { Pricing } from '@/components/sections/Pricing'
 import { HoursLocation } from '@/components/sections/HoursLocation'
 import { Footer } from '@/components/sections/Footer'
 import { LOCATIONS } from '@/lib/locations'
@@ -19,10 +18,9 @@ export default function McAllenPage() {
       <JsonLd data={healthClubJsonLd(mcallen)} />
       <Navbar />
       <main className="bg-obsidian text-alabaster">
-        <McAllenHero />
-        <McAllenPricing />
-        <Amenities includeShowers={false} />
-        <Reviews />
+        <ClubHero locationId="mcallen" />
+        <Amenities locationId="mcallen" includeShowers={false} />
+        <Pricing locationId="mcallen" />
         <HoursLocation location={mcallen} />
       </main>
       <Footer location={mcallen} />
