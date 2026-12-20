@@ -8,6 +8,7 @@ import {
   LOCATIONS,
   LOCATION_IDS,
   LOCATION_LIST,
+  HARLINGEN_PATH,
   MCALLEN_JOIN_URL,
   MCALLEN_PATH,
   MCALLEN_PHONE,
@@ -29,8 +30,9 @@ describe('locations data', () => {
   })
 
   it('gives each location its own page route', () => {
-    expect(LOCATIONS.harlingen.href).toBe('/')
+    expect(LOCATIONS.harlingen.href).toBe(HARLINGEN_PATH)
     expect(LOCATIONS.mcallen.href).toBe(MCALLEN_PATH)
+    expect(HARLINGEN_PATH).toBe('/harlingen')
     expect(MCALLEN_PATH).toBe('/mcallen')
   })
 

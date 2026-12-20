@@ -2,7 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LOCATION_LIST, MCALLEN_PATH, type LocationStatus } from '@/lib/locations'
+import {
+  HARLINGEN_PATH,
+  LOCATION_LIST,
+  MCALLEN_PATH,
+  type LocationId,
+  type LocationStatus,
+} from '@/lib/locations'
 import { cn } from '@/lib/utils'
 
 const STATUS_LABEL: Record<LocationStatus, string | null> = {
@@ -10,10 +16,15 @@ const STATUS_LABEL: Record<LocationStatus, string | null> = {
   presale: 'Pre-sale',
 }
 
+function activeLocationId(pathname: string): LocationId | null {
+  if (pathname === MCALLEN_PATH) return 'mcallen'
+  if (pathname === HARLINGEN_PATH || pathname === '/gallery') return 'harlingen'
+  return null
+}
+
 export function LocationSwitcher({ className }: { className?: string }) {
   const pathname = usePathname()
-  // Gallery and other shared pages belong to the operating Harlingen site.
-  const activeId = pathname === MCALLEN_PATH ? 'mcallen' : 'harlingen'
+  const activeId = activeLocationId(pathname ?? '/')
 
   return (
     <nav

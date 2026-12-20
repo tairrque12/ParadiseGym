@@ -43,7 +43,7 @@ test.describe('McAllen page', () => {
     await expect(page).toHaveURL(/\/mcallen$/)
 
     await locationLink(page, /harlingen/i).click()
-    await expect(page).toHaveURL(/\/#harlingen$/)
+    await expect(page).toHaveURL(/\/harlingen$/)
     await expect(page.getByTestId('hero-join')).toHaveText('Get Membership →')
     await expect(page.getByText('Week Pass')).toBeVisible()
   })

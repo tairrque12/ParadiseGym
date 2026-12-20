@@ -1,10 +1,10 @@
 import type { MouseEvent } from 'react'
-import { MCALLEN_PATH } from '@/lib/locations'
+import { HARLINGEN_PATH, MCALLEN_PATH } from '@/lib/locations'
 
 export function sectionHrefForPath(href: string, pathname: string): string {
   if (!href.startsWith('/#')) return href
   if (pathname === MCALLEN_PATH) return `${MCALLEN_PATH}${href.slice(1)}`
-  return href
+  return `${HARLINGEN_PATH}${href.slice(1)}`
 }
 
 export function getSectionIdFromNavHref(href: string): string | null {

@@ -18,7 +18,7 @@ describe('LocationSwitcher', () => {
     const harlingen = screen.getByRole('link', { name: /harlingen/i })
     const mcallen = screen.getByRole('link', { name: /mcallen/i })
 
-    expect(harlingen).toHaveAttribute('href', '/')
+    expect(harlingen).toHaveAttribute('href', '/harlingen')
     expect(mcallen).toHaveAttribute('href', '/mcallen')
     expect(harlingen).toHaveClass('min-h-11')
     expect(mcallen).toHaveClass('min-h-11')
@@ -28,7 +28,19 @@ describe('LocationSwitcher', () => {
     expect(harlingen).not.toHaveTextContent(/pre-sale/i)
   })
 
-  it('marks Harlingen as the current page on the main site', () => {
+  it('marks no location current on the chooser home', () => {
+    render(<LocationSwitcher />)
+
+    expect(screen.getByRole('link', { name: /harlingen/i })).not.toHaveAttribute(
+      'aria-current'
+    )
+    expect(
+      screen.getByRole('link', { name: /mcallen/i })
+    ).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks Harlingen as the current page on the Harlingen club route', () => {
+    usePathname.mockReturnValue('/harlingen')
     render(<LocationSwitcher />)
 
     expect(screen.getByRole('link', { name: /harlingen/i })).toHaveAttribute(

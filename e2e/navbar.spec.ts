@@ -92,7 +92,8 @@ test.describe('Navbar', () => {
 
   test('menu is modal, covers the header, and restores focus', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
+    // Use a club page so the sheet has enough focusable controls for the tab loop.
+    await page.goto('/mcallen')
 
     const menuButton = page.getByTestId('mobile-menu-button')
     await menuButton.click()

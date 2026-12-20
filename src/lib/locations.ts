@@ -64,6 +64,7 @@ export function joinCtaLabel(locationId: LocationId): string {
   return locationId === 'mcallen' ? 'Join McAllen' : 'Join Harlingen'
 }
 
+export const HARLINGEN_PATH = '/harlingen'
 export const MCALLEN_PATH = '/mcallen'
 
 function optionsForSlugs(
@@ -83,7 +84,7 @@ export const LOCATIONS: Record<LocationId, GymLocation> = {
     id: 'harlingen',
     name: 'Harlingen',
     status: 'open',
-    href: '/',
+    href: HARLINGEN_PATH,
     address: CONTACT.address,
     phone: CONTACT.phone,
     phoneHref: CONTACT.phoneHref,

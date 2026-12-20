@@ -33,4 +33,16 @@ describe('MobileActionBar', () => {
     const { container } = render(<MobileActionBar />)
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('renders on the Harlingen club route', () => {
+    usePathname.mockReturnValue('/harlingen')
+    render(<MobileActionBar />)
+
+    expect(screen.getByTestId('mobile-action-bar')).toBeInTheDocument()
+    expect(screen.getByText('Harlingen')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /get membership/i })).toHaveAttribute(
+      'href',
+      joinUrl('harlingen', 'mobile_bar')
+    )
+  })
 })

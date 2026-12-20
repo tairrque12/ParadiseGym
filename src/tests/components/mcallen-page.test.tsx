@@ -108,7 +108,7 @@ describe('McAllen page', () => {
     expect(screen.getByTestId('mcallen-opening')).toHaveTextContent('Now open')
     expect(screen.queryByRole('img', { name: /shower/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Showers' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Change location' })).toHaveAttribute('href', '/#locations')
+    expect(screen.getByRole('link', { name: 'Change location' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'Change location' })).toHaveClass('min-h-11')
     expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
     expect(heroJoin).not.toHaveTextContent(/due today/i)

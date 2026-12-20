@@ -1,64 +1,110 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { MapAddressLink } from '@/components/map-address-link'
-import { LOCATIONS } from '@/lib/locations'
-import { SECTION_IDS } from '@/lib/sections'
+import { HARLINGEN_PATH, MCALLEN_PATH } from '@/lib/locations'
+import { cn } from '@/lib/utils'
+
+const DOORS = [
+  {
+    id: 'harlingen',
+    href: HARLINGEN_PATH,
+    eyebrow: '01 / 7,500 Sq Ft',
+    status: 'Original Club',
+    city: 'Harlingen',
+    address: '6201 FM 106, Unit 16A, Harlingen, TX 78550',
+    meta: '5am – Midnight · Showers · Infrared Sauna · Posing Room',
+    cta: 'Choose Harlingen →',
+    image: '/images/gallery/gym-floor.png',
+    imageAlt: 'Paradise Gym Harlingen floor',
+  },
+  {
+    id: 'mcallen',
+    href: MCALLEN_PATH,
+    eyebrow: '02 / 20,000 Sq Ft',
+    status: 'Now Open',
+    city: 'McAllen',
+    address: '1001 N. Jackson Road, McAllen, TX 78501',
+    meta: '5am – Midnight · Infrared Sauna · Posing Room',
+    cta: 'Choose McAllen →',
+    image: '/images/gallery/dumbbell-rack.png',
+    imageAlt: 'Paradise Gym McAllen floor',
+  },
+] as const
 
 export function ChooseLocation() {
   return (
-    <section
-      id="locations"
-      aria-labelledby="choose-location-heading"
-      className="mx-auto max-w-7xl px-5 pb-10 pt-[calc(var(--header-height,3.75rem)+1.75rem)] sm:px-8 sm:pb-16 md:pt-[calc(var(--header-height,4.5rem)+3.5rem)] lg:px-10"
-    >
-      <h1 id="choose-location-heading" className="max-w-[14ch] text-[clamp(2.6rem,8vw,6rem)] font-bold uppercase leading-[0.94] tracking-[-0.06em]">
-        Choose your Paradise Gym
-      </h1>
-      <p className="mt-4 text-base text-text-2">Pick your location to see membership options.</p>
-      <div className="mt-6 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-4">
-        {[LOCATIONS.mcallen, LOCATIONS.harlingen].map((location) => (
+    <div className="flex min-h-[calc(100svh-var(--header-height,4rem))] flex-col">
+      <section
+        aria-labelledby="choose-location-heading"
+        className="chooser-intro border-b border-[var(--rule-dark)] px-[22px] py-9 text-center lg:px-12 lg:py-[30px]"
+      >
+        <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
+          Two Clubs · 5am – Midnight
+        </p>
+        <h1
+          id="choose-location-heading"
+          className="mx-auto mb-2.5 max-w-[720px] font-heading text-[42px] font-light leading-[1.04] tracking-[-0.02em] text-alabaster lg:mb-2 lg:text-[64px]"
+        >
+          Choose your <em className="font-normal italic">Paradise Gym</em>
+        </h1>
+        <p className="mx-auto max-w-[460px] text-sm text-champagne-stone">
+          Select your location to explore amenities, hours, and membership options.
+        </p>
+      </section>
+
+      <main
+        id="locations"
+        className="grid flex-1 grid-cols-1 md:grid-cols-2"
+      >
+        {DOORS.map((door, index) => (
           <article
-            key={location.id}
-            aria-labelledby={`${location.id}-location-card`}
-            className="relative isolate flex min-h-48 flex-col items-start justify-end overflow-hidden border border-white/15 bg-obsidian p-4 md:min-h-80 md:p-6"
+            key={door.id}
+            aria-labelledby={`${door.id}-location-card`}
+            className={cn(
+              'relative flex min-h-[360px] flex-col justify-between overflow-hidden px-6 py-7 md:min-h-[600px] md:px-14 md:pb-[52px] md:pt-10',
+              index === 0
+                ? 'border-b border-[var(--rule-dark)] md:border-b-0 md:border-r'
+                : 'border-b border-[var(--rule-dark)] md:border-b-0'
+            )}
           >
-            {location.id === 'harlingen' ? (
-              <>
-                <Image
-                  src="/images/hero-gym-floor.png"
-                  alt=""
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="photo-luxury -z-20 object-cover object-center"
-                />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-obsidian via-obsidian/85 to-obsidian/30" />
-              </>
-            ) : (
-              <div className="absolute inset-0 -z-10 bg-[repeating-linear-gradient(130deg,transparent_0_35px,#C4A46B14_36px_37px,transparent_38px_68px)] [mask-image:linear-gradient(to_left,black,transparent)]" />
-            )}
-            {location.id === 'mcallen' && (
-              <p className="mb-2 flex items-center gap-2 text-sm text-white">
-                <span className="size-1.5 rounded-full bg-champagne" aria-hidden />
-                Now open
+            <Image
+              src={door.image}
+              alt={door.imageAlt}
+              fill
+              priority
+              sizes="(min-width: 900px) 50vw, 100vw"
+              className="photo-luxury object-cover object-[center_76%]"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.74)_0%,rgba(11,11,12,0.36)_28%,rgba(11,11,12,0.52)_55%,rgba(11,11,12,0.93)_100%)]"
+            />
+
+            <div className="relative z-[2] flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.2em] text-alabaster">
+              <span>{door.eyebrow}</span>
+              <span className="text-champagne">{door.status}</span>
+            </div>
+
+            <div className="relative z-[2]">
+              <h2
+                id={`${door.id}-location-card`}
+                className="mb-3 font-heading text-[50px] font-light leading-none tracking-[-0.02em] text-alabaster lg:mb-3.5 lg:text-[76px]"
+              >
+                {door.city}
+              </h2>
+              <p className="mb-1 text-sm text-alabaster">{door.address}</p>
+              <p className="mb-6 text-xs uppercase tracking-[0.08em] text-champagne-stone lg:mb-[30px]">
+                {door.meta}
               </p>
-            )}
-            <h2 id={`${location.id}-location-card`} className="text-[clamp(2.25rem,6vw,4.5rem)] font-bold uppercase leading-none tracking-[-0.055em]">
-              {location.name}
-            </h2>
-            <p className="mt-2 text-sm text-white/80">
-              {location.sqft.toLocaleString('en-US')} sq ft
-              {location.id === 'harlingen' ? ' · 70+ custom machines' : ' of custom-built training'}
-            </p>
-            <MapAddressLink address={location.address} />
-            <Link
-              href={`${location.href}#${SECTION_IDS.pricing}`}
-              className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-alabaster px-3 py-2 text-center text-sm font-medium uppercase tracking-[0.12em] text-jet hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
-            >
-              View {location.name} memberships
-            </Link>
+              <Link
+                href={door.href}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-alabaster px-7 text-center text-[12px] font-medium uppercase tracking-[0.16em] text-jet transition-opacity duration-300 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne lg:w-auto lg:min-w-[240px]"
+              >
+                {door.cta}
+              </Link>
+            </div>
           </article>
         ))}
-      </div>
-    </section>
+      </main>
+    </div>
   )
 }

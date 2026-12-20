@@ -29,17 +29,7 @@ const NAV_SECTIONS = [
   { link: 'Hours', id: 'hours' },
 ] as const
 
-test.describe('Landing page', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route('**/api/tour-request', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true }),
-      })
-    })
-  })
-
+test.describe('Location chooser home', () => {
   test('renders at 375px mobile viewport without console errors', async ({
     page,
   }) => {
@@ -53,27 +43,14 @@ test.describe('Landing page', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: /choose your paradise gym/i })).toBeVisible()
     await expect(page.getByTestId('mobile-menu-button')).toBeVisible()
+    await expect(page.getByTestId('mobile-action-bar')).toHaveCount(0)
 
     expect(consoleErrors).toEqual([])
   })
 
-  test('navbar links scroll to correct sections', async ({ page }) => {
+  test('navbar gallery link opens the gallery page from the footer', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
-
-    for (const { link, id } of NAV_SECTIONS) {
-      await page.getByRole('navigation', { name: 'Main' }).getByRole('link', {
-        name: link,
-        exact: true,
-      }).click()
-
-      await expect(page.locator(`#${id}`)).toBeInViewport()
-    }
-  })
-
-  test('navbar gallery link opens the gallery page', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/harlingen')
 
     await page
       .getByRole('navigation', { name: 'Footer' })
@@ -85,10 +62,70 @@ test.describe('Landing page', () => {
     await expect(page.locator('#gallery')).toHaveCount(0)
   })
 
-  test('all images have alt text', async ({ page }) => {
+  test('door CTAs navigate to club routes', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
 
-    const images = page.locator('img:not(#locations img)')
+    await expect(locationLink(page, /harlingen/i)).toHaveAttribute('href', '/harlingen')
+    await expect(locationLink(page, /mcallen/i)).toHaveAttribute('href', '/mcallen')
+    await expect(locationLink(page, /harlingen/i)).not.toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+
+    await page.getByRole('link', { name: /choose harlingen/i }).click()
+    await expect(page).toHaveURL(/\/harlingen$/)
+    await expect(page.getByTestId('hero-join')).toBeVisible()
+
+    await page.goto('/')
+    await page.getByRole('link', { name: /choose mcallen/i }).click()
+    await expect(page).toHaveURL(/\/mcallen$/)
+  })
+
+  test('shows photographic doors without pricing clutter on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+
+    const harlingen = page.getByRole('article', { name: 'Harlingen' })
+    const mcallen = page.getByRole('article', { name: 'McAllen' })
+    await expect(harlingen.getByRole('img')).toBeVisible()
+    await expect(mcallen.getByRole('img')).toBeVisible()
+    await expect(page.getByTestId('mobile-action-bar')).toHaveCount(0)
+    await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText(/abc fitness/i)).toHaveCount(0)
+    await expect(page.getByText(/all-club|both gyms/i)).toHaveCount(0)
+  })
+})
+
+test.describe('Harlingen club page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/tour-request', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      })
+    })
+  })
+
+  test('navbar links scroll to correct sections', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/harlingen')
+
+    for (const { link, id } of NAV_SECTIONS) {
+      await page.getByRole('navigation', { name: 'Main' }).getByRole('link', {
+        name: link,
+        exact: true,
+      }).click()
+
+      await expect(page.locator(`#${id}`)).toBeInViewport()
+    }
+  })
+
+  test('all images have alt text', async ({ page }) => {
+    await page.goto('/harlingen')
+
+    const images = page.locator('img')
     const count = await images.count()
 
     for (let i = 0; i < count; i++) {
@@ -102,7 +139,7 @@ test.describe('Landing page', () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
+    await page.goto('/harlingen')
 
     await expect(page.getByText('7,500', { exact: true })).toBeVisible()
     await expect(page.getByText('70+', { exact: true })).toBeVisible()
@@ -110,7 +147,7 @@ test.describe('Landing page', () => {
 
   test('membership CTAs link to Harlingen club registration', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/harlingen')
 
     for (const name of [
       /get membership →/i,
@@ -140,15 +177,14 @@ test.describe('Landing page', () => {
     await expect(page.getByText(/abc fitness/i)).toHaveCount(0)
   })
 
-  test('homepage stays scoped to Harlingen and links out to McAllen', async ({
+  test('Harlingen page keeps club hours and links out to McAllen', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/harlingen')
 
-    // Location chooser chrome leaves both gyms unselected until a club page.
-    await expect(locationLink(page, /harlingen/i)).not.toHaveAttribute(
+    await expect(locationLink(page, /harlingen/i)).toHaveAttribute(
       'aria-current',
       'page'
     )
@@ -169,7 +205,7 @@ test.describe('Landing page', () => {
   test('pricing section stacks cleanly on mobile viewport', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 375, height: 812 })
-    await page.goto('/')
+    await page.goto('/harlingen')
 
     await scrollToSelector(page, '#pricing')
 
@@ -187,7 +223,7 @@ test.describe('Landing page', () => {
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
-      await page.goto('/')
+      await page.goto('/harlingen')
 
       const pricing = page.locator('#pricing')
       await expect(pricing).toBeVisible()
@@ -242,7 +278,7 @@ test.describe('Landing page', () => {
     test(`hero and gym facts stay separated at ${width}px`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
-      await page.goto('/')
+      await page.goto('/harlingen')
 
       const heroHeading = page.locator('#harlingen').getByRole('heading', { name: /paradise gym/i })
       const gymFactsLabel = page.getByText('SQ FT', { exact: true })
@@ -262,7 +298,7 @@ test.describe('Landing page', () => {
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
-      await page.goto('/')
+      await page.goto('/harlingen')
 
       const reviews = page.locator('#reviews')
       await scrollToSelector(page, '#reviews')
@@ -289,29 +325,11 @@ test.describe('Landing page', () => {
     })
   }
 
-  test('shows a map and membership link for each location on mobile', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
-
-    const chooser = page.getByRole('region', { name: 'Choose your Paradise Gym' })
-    const mcallen = chooser.getByRole('article', { name: 'McAllen' })
-    const harlingen = chooser.getByRole('article', { name: 'Harlingen' })
-    await expect(mcallen.getByRole('link', { name: /1001 N. Jackson Road/i })).toHaveAttribute(
-      'href', /google\.com\/maps\/search\/.*1001/
-    )
-    await expect(harlingen.getByRole('link', { name: /6201 FM 106/i })).toHaveAttribute(
-      'href', /google\.com\/maps\/search\/.*6201/
-    )
-    await expect(page.getByTestId('mobile-action-bar')).toHaveCount(0)
-    await mcallen.getByRole('link', { name: 'View McAllen memberships' }).click()
-    await expect(page).toHaveURL(/\/mcallen#pricing$/)
-  })
-
   test('footer lists phone and address without a public email', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/harlingen')
 
     const footer = page.locator('footer')
     await expect(footer.getByRole('link', { name: '956-990-5277' })).toBeVisible()

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import {
+  HARLINGEN_PATH,
   joinUrl,
   LOCATIONS,
   MCALLEN_PATH,
@@ -11,7 +12,7 @@ import {
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 import { cn } from '@/lib/utils'
 
-const ROUTES = new Set([MCALLEN_PATH, '/gallery'])
+const ROUTES = new Set([HARLINGEN_PATH, MCALLEN_PATH, '/gallery'])
 
 const fromPrice = MEMBERSHIP_OPTIONS.find(
   (option) => option.slug === '12_month_contract'
@@ -92,7 +93,8 @@ export function MobileActionBar() {
   const menuOpen = useMenuOpen()
   const onRoute = Boolean(pathname && ROUTES.has(pathname))
   const show = onRoute && !heroInView && !pricingInView && !menuOpen
-  const locationId: LocationId = pathname === MCALLEN_PATH ? 'mcallen' : 'harlingen'
+  const locationId: LocationId =
+    pathname === MCALLEN_PATH ? 'mcallen' : 'harlingen'
   const location = LOCATIONS[locationId]
 
   if (!onRoute) return null
