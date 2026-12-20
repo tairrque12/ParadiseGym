@@ -93,4 +93,39 @@ describe('Location chooser home', () => {
       'Paradise Gym McAllen floor'
     )
   })
+
+  it('exposes Equinox hover/focus classes without nested door links', () => {
+    renderHome()
+
+    const locations = document.getElementById('locations')
+    expect(locations?.className).toContain('group/doors')
+
+    for (const id of ['harlingen', 'mcallen'] as const) {
+      const door = screen.getByTestId(`chooser-door-${id}`)
+      expect(door.className).toContain('group/door')
+
+      const link = screen.getByTestId(`chooser-door-link-${id}`)
+      expect(link.tagName).toBe('A')
+      expect(link).toHaveAttribute(
+        'href',
+        id === 'harlingen' ? HARLINGEN_PATH : MCALLEN_PATH
+      )
+      expect(link.querySelectorAll('a')).toHaveLength(0)
+      expect(door.querySelectorAll('a')).toHaveLength(1)
+
+      const photo = door.querySelector('img')
+      expect(photo?.className).toContain('group-hover/door:scale-[1.06]')
+      expect(photo?.className).toContain('motion-reduce:transform-none')
+
+      const frame = within(door).getByTestId('chooser-door-champagne-frame')
+      expect(frame.className).toContain('group-hover/door:border-[#C4A46B]')
+      expect(frame.className).toContain('motion-reduce:transition-none')
+
+      const dimmer = within(door).getByTestId('chooser-door-dimmer')
+      expect(dimmer.className).toContain(
+        'md:group-hover/doors:bg-[rgba(11,11,12,0.45)]'
+      )
+      expect(dimmer.className).toContain('md:group-hover/door:bg-transparent')
+    }
+  })
 })

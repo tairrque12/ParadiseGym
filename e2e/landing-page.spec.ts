@@ -94,6 +94,28 @@ test.describe('Location chooser home', () => {
     await expect(page.getByText(/abc fitness/i)).toHaveCount(0)
     await expect(page.getByText(/all-club|both gyms/i)).toHaveCount(0)
   })
+
+  test('door hover/focus uses a single accessible link per club', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+
+    for (const id of ['harlingen', 'mcallen'] as const) {
+      const door = page.getByTestId(`chooser-door-${id}`)
+      await expect(door).toBeVisible()
+      await expect(door.locator('a')).toHaveCount(1)
+      await expect(page.getByTestId(`chooser-door-link-${id}`)).toHaveAttribute(
+        'href',
+        id === 'harlingen' ? '/harlingen' : '/mcallen'
+      )
+    }
+
+    const harlingen = page.getByTestId('chooser-door-harlingen')
+    await harlingen.hover()
+    await expect(harlingen.locator('img')).toHaveClass(/scale-\[1\.06\]/)
+    await expect(harlingen.getByTestId('chooser-door-champagne-frame')).toHaveClass(
+      /group-hover\/door:border-\[#C4A46B\]/
+    )
+  })
 })
 
 test.describe('Harlingen club page', () => {

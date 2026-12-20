@@ -5,6 +5,8 @@ import path from 'node:path'
 const SCREENSHOT_DIR =
   '/cursor/stores/bot/paradise-gym-equinox/slice3-v2-screenshots'
 
+const HOVER_QA_DIR = '/opt/cursor/artifacts/slice3-hover-qa'
+
 const FORBIDDEN = [
   'All-Club',
   'Both Gyms',
@@ -232,6 +234,7 @@ async function runClubChecks(
 test.describe('Equinox Slice 3 — club pages', () => {
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true })
+    fs.mkdirSync(HOVER_QA_DIR, { recursive: true })
   })
 
   for (const width of [390, 1440] as const) {
@@ -360,6 +363,94 @@ test.describe('Equinox Slice 3 — club pages', () => {
         fullPage: false,
       })
       expect(fs.existsSync(path.join(SCREENSHOT_DIR, file))).toBe(true)
+    }
+  })
+
+  test('captures Location Chooser hover polish evidence screenshots', async ({
+    page,
+  }) => {
+    // Prefer motion so photo zoom / arrow slide are visible in captures
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await waitForSettled(page)
+
+    await page.screenshot({
+      path: path.join(HOVER_QA_DIR, 'chooser-default-1440.png'),
+      fullPage: false,
+    })
+
+    const harlingen = page.getByTestId('chooser-door-harlingen')
+    const mcallen = page.getByTestId('chooser-door-mcallen')
+    await expect(harlingen.locator('a')).toHaveCount(1)
+    await expect(mcallen.locator('a')).toHaveCount(1)
+
+    await harlingen.hover()
+    await page.waitForTimeout(550)
+    const harlingenHover = await harlingen.evaluate((el) => {
+      const frame = el.querySelector('[data-testid="chooser-door-champagne-frame"]')
+      const img = el.querySelector('img')
+      const siblingDimmer = el.parentElement
+        ?.querySelector('[data-testid="chooser-door-mcallen"]')
+        ?.querySelector('[data-testid="chooser-door-dimmer"]')
+      return {
+        frameBorder: frame ? getComputedStyle(frame).borderTopColor : null,
+        imgTransform: img ? getComputedStyle(img).transform : null,
+        siblingDimmerBg: siblingDimmer
+          ? getComputedStyle(siblingDimmer).backgroundColor
+          : null,
+      }
+    })
+    expect(harlingenHover.frameBorder).toMatch(/196,\s*164,\s*107/)
+    expect(harlingenHover.imgTransform).toContain('matrix')
+    expect(harlingenHover.imgTransform).not.toBe('none')
+    expect(harlingenHover.siblingDimmerBg).toMatch(/rgba?\(11,\s*11,\s*12/)
+    await page.screenshot({
+      path: path.join(HOVER_QA_DIR, 'chooser-hover-harlingen-1440.png'),
+      fullPage: false,
+    })
+
+    await mcallen.hover()
+    await page.waitForTimeout(550)
+    const mcallenHover = await mcallen.evaluate((el) => {
+      const frame = el.querySelector('[data-testid="chooser-door-champagne-frame"]')
+      const siblingDimmer = el.parentElement
+        ?.querySelector('[data-testid="chooser-door-harlingen"]')
+        ?.querySelector('[data-testid="chooser-door-dimmer"]')
+      return {
+        frameBorder: frame ? getComputedStyle(frame).borderTopColor : null,
+        siblingDimmerBg: siblingDimmer
+          ? getComputedStyle(siblingDimmer).backgroundColor
+          : null,
+      }
+    })
+    expect(mcallenHover.frameBorder).toMatch(/196,\s*164,\s*107/)
+    expect(mcallenHover.siblingDimmerBg).toMatch(/rgba?\(11,\s*11,\s*12/)
+    await page.screenshot({
+      path: path.join(HOVER_QA_DIR, 'chooser-hover-mcallen-1440.png'),
+      fullPage: false,
+    })
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await waitForSettled(page)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    )
+    expect(overflow).toBeLessThanOrEqual(1)
+    await page.screenshot({
+      path: path.join(HOVER_QA_DIR, 'chooser-390.png'),
+      fullPage: true,
+    })
+
+    for (const file of [
+      'chooser-default-1440.png',
+      'chooser-hover-harlingen-1440.png',
+      'chooser-hover-mcallen-1440.png',
+      'chooser-390.png',
+    ]) {
+      expect(fs.existsSync(path.join(HOVER_QA_DIR, file))).toBe(true)
     }
   })
 })

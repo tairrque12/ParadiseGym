@@ -12,7 +12,7 @@ const DOORS = [
     city: 'Harlingen',
     address: '6201 FM 106, Unit 16A, Harlingen, TX 78550',
     meta: '5am – Midnight · Showers · Infrared Sauna · Posing Room',
-    cta: 'Choose Harlingen →',
+    cta: 'Choose Harlingen',
     image: '/images/gallery/gym-floor.png',
     imageAlt: 'Paradise Gym Harlingen floor',
   },
@@ -24,7 +24,7 @@ const DOORS = [
     city: 'McAllen',
     address: '1001 N. Jackson Road, McAllen, TX 78501',
     meta: '5am – Midnight · Infrared Sauna · Posing Room',
-    cta: 'Choose McAllen →',
+    cta: 'Choose McAllen',
     image: '/images/gallery/dumbbell-rack.png',
     imageAlt: 'Paradise Gym McAllen floor',
   },
@@ -53,30 +53,51 @@ export function ChooseLocation() {
 
       <main
         id="locations"
-        className="grid flex-1 grid-cols-1 md:grid-cols-2"
+        className="group/doors grid flex-1 grid-cols-1 md:grid-cols-2"
       >
         {DOORS.map((door, index) => (
           <article
             key={door.id}
             aria-labelledby={`${door.id}-location-card`}
+            data-testid={`chooser-door-${door.id}`}
             className={cn(
-              'relative flex min-h-[360px] flex-col justify-between overflow-hidden px-6 py-7 md:min-h-[600px] md:px-14 md:pb-[52px] md:pt-10',
+              'group/door relative flex min-h-[360px] flex-col justify-between overflow-hidden px-6 py-7 md:min-h-[600px] md:px-14 md:pb-[52px] md:pt-10',
               index === 0
                 ? 'border-b border-[var(--rule-dark)] md:border-b-0 md:border-r'
                 : 'border-b border-[var(--rule-dark)] md:border-b-0'
             )}
           >
+            {/* Single accessible link for the whole door — no nested anchors */}
+            <Link
+              href={door.href}
+              aria-label={`${door.cta} →`}
+              data-testid={`chooser-door-link-${door.id}`}
+              className="absolute inset-0 z-[3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-champagne"
+            />
+
             <Image
               src={door.image}
               alt={door.imageAlt}
               fill
               priority
               sizes="(min-width: 900px) 50vw, 100vw"
-              className="photo-luxury object-cover object-[center_76%]"
+              className="photo-luxury object-cover object-[center_76%] transition-transform duration-500 ease-out motion-reduce:transform-none motion-reduce:transition-none group-hover/door:scale-[1.06] group-focus-within/door:scale-[1.06]"
             />
             <div
               aria-hidden
-              className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.74)_0%,rgba(11,11,12,0.36)_28%,rgba(11,11,12,0.52)_55%,rgba(11,11,12,0.93)_100%)]"
+              className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.74)_0%,rgba(11,11,12,0.36)_28%,rgba(11,11,12,0.52)_55%,rgba(11,11,12,0.93)_100%)] transition-opacity duration-500 ease-out motion-reduce:transition-none group-hover/door:opacity-55 group-focus-within/door:opacity-55"
+            />
+            {/* Sibling dimmer: darkens non-active doors on desktop when either door is hovered/focused */}
+            <div
+              aria-hidden
+              data-testid="chooser-door-dimmer"
+              className="pointer-events-none absolute inset-0 z-[1] bg-transparent transition-colors duration-500 ease-out motion-reduce:transition-none md:group-hover/doors:bg-[rgba(11,11,12,0.45)] md:group-focus-within/doors:bg-[rgba(11,11,12,0.45)] md:group-hover/door:bg-transparent md:group-focus-within/door:bg-transparent"
+            />
+            {/* Inset champagne hairline — lives inside overflow:hidden so it stays visible */}
+            <div
+              aria-hidden
+              data-testid="chooser-door-champagne-frame"
+              className="pointer-events-none absolute inset-0 z-[4] border-2 border-transparent transition-colors duration-500 ease-out motion-reduce:transition-none group-hover/door:border-[#C4A46B] group-focus-within/door:border-[#C4A46B]"
             />
 
             <div className="relative z-[2] flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.2em] text-alabaster">
@@ -95,12 +116,21 @@ export function ChooseLocation() {
               <p className="mb-6 text-xs uppercase tracking-[0.08em] text-champagne-stone lg:mb-[30px]">
                 {door.meta}
               </p>
-              <Link
-                href={door.href}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-alabaster px-7 text-center text-[12px] font-medium uppercase tracking-[0.16em] text-jet transition-opacity duration-300 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne lg:w-auto lg:min-w-[240px]"
+              {/* Visual CTA — decorative; the door Link above is the sole interactive target */}
+              <span
+                aria-hidden
+                className={cn(
+                  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm px-7 text-center text-[12px] font-medium uppercase tracking-[0.16em] lg:w-auto lg:min-w-[240px]',
+                  'bg-[#F7F5F0] text-[#0B0B0C] transition-colors duration-300 ease-out motion-reduce:transition-none',
+                  'group-hover/door:bg-[#C4A46B] group-hover/door:text-[#0B0B0C]',
+                  'group-focus-within/door:bg-[#C4A46B] group-focus-within/door:text-[#0B0B0C]'
+                )}
               >
                 {door.cta}
-              </Link>
+                <span className="inline-block transition-transform duration-300 ease-out motion-reduce:transform-none motion-reduce:transition-none group-hover/door:translate-x-1 group-focus-within/door:translate-x-1">
+                  →
+                </span>
+              </span>
             </div>
           </article>
         ))}
