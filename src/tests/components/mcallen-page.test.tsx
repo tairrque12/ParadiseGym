@@ -100,7 +100,7 @@ describe('McAllen page', () => {
 
     const heroJoin = screen.getByTestId('hero-join')
     expect(heroJoin).toHaveTextContent('Get Membership →')
-    expect(heroJoin).toHaveClass('bg-alabaster')
+    expect(heroJoin).toHaveClass('bg-[#F7F5F0]')
     expect(heroJoin).toHaveAttribute('href', joinUrl('mcallen', 'hero'))
     expect(heroJoin.getAttribute('href')).toContain('club=32367')
     expect(heroJoin).toHaveAttribute('target', '_blank')
@@ -110,6 +110,8 @@ describe('McAllen page', () => {
     expect(screen.queryByRole('heading', { name: 'Showers' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Change location' })).toHaveAttribute('href', '/#locations')
     expect(screen.getByRole('link', { name: 'Change location' })).toHaveClass('min-h-11')
+    expect(screen.getByTestId('mcallen-opening').parentElement).toHaveClass('gap-3')
+    expect(heroJoin).toHaveClass('opacity-100')
     expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
     expect(heroJoin).not.toHaveTextContent(/due today/i)
   })

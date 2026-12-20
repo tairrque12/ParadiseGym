@@ -188,6 +188,30 @@ test.describe('Equinox Slice 1 QA', () => {
     for (const shot of shots) {
       await page.setViewportSize(shot.size)
       await page.goto(shot.pathName, { waitUntil: 'networkidle' })
+
+      const heroJoin = page.getByTestId('hero-join')
+      if ((await heroJoin.count()) > 0) {
+        await expect(heroJoin).toBeVisible()
+        await expect
+          .poll(async () =>
+            heroJoin.evaluate((el) => {
+              const style = getComputedStyle(el)
+              const parent = el.parentElement
+                ? getComputedStyle(el.parentElement)
+                : style
+              return {
+                self: Number.parseFloat(style.opacity),
+                parent: Number.parseFloat(parent.opacity),
+                bg: style.backgroundColor,
+              }
+            })
+          )
+          .toMatchObject({
+            self: 1,
+            parent: 1,
+          })
+      }
+
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, shot.file),
         fullPage: false,

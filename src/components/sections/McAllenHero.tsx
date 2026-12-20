@@ -15,19 +15,21 @@ export function McAllenHero() {
   return (
     <HeroFrame showPhoto={false}>
       <div className="max-w-xl">
-        <Link
-          href="/#locations"
-          className="mb-4 inline-flex min-h-11 items-center text-sm text-alabaster/80 underline underline-offset-4 hover:text-champagne"
-        >
-          Change location
-        </Link>
-        <p
-          data-testid="mcallen-opening"
-          className="inline-flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.22em] text-champagne"
-        >
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-champagne" />
-          {MCALLEN_NOW_OPEN_LABEL}
-        </p>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Link
+            href="/#locations"
+            className="inline-flex min-h-11 items-center text-sm text-alabaster/80 underline underline-offset-4 hover:text-champagne"
+          >
+            Change location
+          </Link>
+          <p
+            data-testid="mcallen-opening"
+            className="inline-flex min-h-11 items-center gap-2 text-[13px] font-medium uppercase tracking-[0.22em] text-champagne"
+          >
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-champagne" />
+            {MCALLEN_NOW_OPEN_LABEL}
+          </p>
+        </div>
         <NeonRule className="mt-3" trigger="mount" />
 
         <h1 className="mt-4 font-heading text-[clamp(2.75rem,11vw,3.5rem)] font-light leading-[1.04] tracking-[-0.02em] text-alabaster md:text-[clamp(3.5rem,5vw,4.5rem)]">
@@ -45,7 +47,7 @@ export function McAllenHero() {
           <MapAddressLink address={mcallen.address} />
         </Rise>
 
-        <Rise delay={0.42}>
+        <Rise delay={0.42} fade={false}>
           <div data-hero-cta="" className="mt-6 flex flex-col items-stretch gap-3 sm:items-start">
             <NeonButton
               href={joinUrl('mcallen', 'hero')}
@@ -53,7 +55,7 @@ export function McAllenHero() {
               rel="noopener noreferrer"
               testId="hero-join"
               membership={{ location: 'mcallen', placement: 'hero' }}
-              className="w-full sm:w-auto"
+              className="w-full opacity-100 sm:w-auto"
             >
               Get Membership →
             </NeonButton>

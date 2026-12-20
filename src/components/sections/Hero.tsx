@@ -19,15 +19,17 @@ export function Hero() {
   return (
     <HeroFrame id="harlingen">
       <div className="max-w-xl">
-        <Link
-          href="/#locations"
-          className="mb-4 inline-flex min-h-11 items-center text-sm text-alabaster/80 underline underline-offset-4 hover:text-champagne"
-        >
-          Change location
-        </Link>
-        <p className="text-[13px] font-medium uppercase tracking-[0.22em] text-champagne">
-          Harlingen
-        </p>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Link
+            href="/#locations"
+            className="inline-flex min-h-11 items-center text-sm text-alabaster/80 underline underline-offset-4 hover:text-champagne"
+          >
+            Change location
+          </Link>
+          <p className="inline-flex min-h-11 items-center text-[13px] font-medium uppercase tracking-[0.22em] text-champagne">
+            Harlingen
+          </p>
+        </div>
         <NeonRule className="mt-3" trigger="mount" />
         <Wordmark as="h2" className="mt-4" />
         <Rise delay={0.28}>
@@ -42,7 +44,7 @@ export function Hero() {
             {fromPrice ? <li>From {fromPrice}</li> : null}
           </ul>
         </Rise>
-        <Rise delay={0.42}>
+        <Rise delay={0.42} fade={false}>
           <div data-hero-cta="" className="mt-6 flex flex-col items-stretch gap-3 sm:items-start">
             <NeonButton
               href={joinUrl('harlingen', 'hero')}
@@ -50,7 +52,7 @@ export function Hero() {
               rel="noopener noreferrer"
               testId="hero-join"
               membership={{ location: 'harlingen', placement: 'hero' }}
-              className="w-full sm:w-auto"
+              className="w-full opacity-100 sm:w-auto"
             >
               Get Membership →
             </NeonButton>

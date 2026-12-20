@@ -186,17 +186,22 @@ export function Rise({
   children,
   className,
   delay = 0,
+  fade = true,
 }: {
   children: React.ReactNode
   className?: string
   delay?: number
+  /** When false, only translates — keeps CTAs at full opacity during entrance. */
+  fade?: boolean
 }) {
   const reducedMotion = usePrefersReducedMotion()
 
   return (
     <motion.div
       className={className}
-      initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+      initial={
+        reducedMotion ? false : fade ? { opacity: 0, y: 40 } : { opacity: 1, y: 40 }
+      }
       animate={{ opacity: 1, y: 0 }}
       transition={enter(reducedMotion, delay, 0.8)}
     >

@@ -52,7 +52,7 @@ describe('Landing page', () => {
 
     const heroJoin = screen.getByTestId('hero-join')
     expect(heroJoin).toHaveTextContent('Get Membership →')
-    expect(heroJoin).toHaveClass('bg-alabaster')
+    expect(heroJoin).toHaveClass('bg-[#F7F5F0]', 'opacity-100')
     expect(heroJoin).toHaveAttribute('href', joinUrl('harlingen', 'hero'))
     expect(heroJoin).toHaveAttribute('target', '_blank')
     expect(heroJoin).toHaveAttribute('rel', 'noopener noreferrer')
