@@ -2,7 +2,6 @@ import { CONTACT, HOURS, phoneHref } from '@/lib/contact'
 import {
   MEMBERSHIP_OPTIONS,
   type MembershipOption,
-  type MembershipType,
 } from '@/lib/membership-options'
 
 export const LOCATION_IDS = ['harlingen', 'mcallen'] as const
@@ -67,18 +66,6 @@ export function joinCtaLabel(locationId: LocationId): string {
 export const HARLINGEN_PATH = '/harlingen'
 export const MCALLEN_PATH = '/mcallen'
 
-function optionsForSlugs(
-  slugs: readonly MembershipType[]
-): readonly MembershipOption[] {
-  return slugs.map((slug) => {
-    const option = MEMBERSHIP_OPTIONS.find((entry) => entry.slug === slug)
-    if (!option) {
-      throw new Error(`Unknown membership option slug: ${slug}`)
-    }
-    return option
-  })
-}
-
 export const LOCATIONS: Record<LocationId, GymLocation> = {
   harlingen: {
     id: 'harlingen',
@@ -106,11 +93,8 @@ export const LOCATIONS: Record<LocationId, GymLocation> = {
     hours: HOURS,
     joinLink: MCALLEN_JOIN_URL,
     ctaLabel: JOIN_NOW_LABEL,
-    membershipOptions: optionsForSlugs([
-      '1_year_paid_in_full',
-      '12_month_contract',
-      'month_to_month',
-    ]),
+    // Same single-club plan set as Harlingen (no Day Pass / All-Club).
+    membershipOptions: MEMBERSHIP_OPTIONS,
   },
 }
 

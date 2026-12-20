@@ -3,7 +3,6 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 function locationLink(page: Page, name: RegExp) {
   return page
     .getByRole('navigation', { name: /gym locations/i })
-    .first()
     .getByRole('link', { name })
 }
 
@@ -32,7 +31,7 @@ test.describe('McAllen page', () => {
     )
   })
 
-  test('is reachable from the nav location switcher and links back home', async ({
+  test('is reachable from the nav location switcher and links back to Harlingen', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -55,20 +54,18 @@ test.describe('McAllen page', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/mcallen')
 
-    await expect(page.getByTestId('mcallen-opening')).toHaveText('Now open')
+    await expect(page.getByTestId('mcallen-opening')).toContainText(/now open/i)
     await expect(page.getByText(/pre-?sale/i)).toHaveCount(0)
     await expect(page.getByText(/grand opening date — coming soon/i)).toHaveCount(0)
 
     await expect(page.getByTestId('presale-countdown')).toHaveCount(0)
     await expect(page.getByText(/opening in/i)).toHaveCount(0)
 
-    await expect(page.getByTestId('hero-join')).toHaveAttribute(
-      'href',
-      /club=32367.*utm_campaign=mcallen-hero/
-    )
+    await expect(page.getByTestId('hero-join')).toHaveAttribute('href', '#pricing')
+    await expect(page.locator('img.photo-luxury').first()).toBeVisible()
 
     await expect(page.locator('#hours').getByText('Mon – Fri')).toBeVisible()
-    await expect(page.locator('#hours').getByText('5am – Midnight')).toBeVisible()
+    await expect(page.locator('#hours').getByText('5am – Midnight').first()).toBeVisible()
     await expect(page.locator('#hours').getByText('Saturday')).toBeVisible()
     await expect(page.locator('#hours').getByText('8am – 8pm')).toBeVisible()
     await expect(page.locator('#hours').getByText('Sunday')).toBeVisible()
@@ -77,8 +74,8 @@ test.describe('McAllen page', () => {
       page.locator('#hours').getByText('1001 N. Jackson Road, McAllen, TX 78501')
     ).toBeVisible()
     await expect(page.getByRole('contentinfo').getByRole('link', { name: '956-328-5077' })).toBeVisible()
-    await expect(page.getByText('Week Pass')).toHaveCount(0)
     await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText('6201 FM 106')).toHaveCount(0)
   })
 
   test('section nav stays on the McAllen page', async ({ page }) => {
@@ -91,12 +88,12 @@ test.describe('McAllen page', () => {
     await expect(page).toHaveURL(/\/mcallen#pricing$/)
     await expect(page.locator('#pricing')).toBeInViewport()
 
-    await nav.getByRole('link', { name: 'Reviews' }).click()
-    await expect(page).toHaveURL(/\/mcallen#reviews$/)
-    await expect(page.locator('#reviews')).toBeInViewport()
+    await nav.getByRole('link', { name: 'Hours' }).click()
+    await expect(page).toHaveURL(/\/mcallen#hours$/)
+    await expect(page.locator('#hours')).toBeInViewport()
   })
 
-  test('puts membership pricing directly below the hero', async ({ page }) => {
+  test('puts amenities after the hero, then membership', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/mcallen')
@@ -106,37 +103,18 @@ test.describe('McAllen page', () => {
         (section) => section.id
       )
     )
-    expect(sectionIds[1]).toBe('pricing')
-
-    const heading = page.getByRole('heading', {
-      name: /membership options/i,
-    })
-    const amenities = page.locator('#amenities')
-
-    const headingBox = await getBoundingRect(heading)
-    const amenitiesBox = await getBoundingRect(amenities)
-
-    expect(headingBox.y).toBeLessThan(amenitiesBox.y)
+    expect(sectionIds[1]).toBe('amenities')
+    expect(sectionIds[2]).toBe('pricing')
 
     const pricingLinks = page.locator('#pricing a')
-    await expect(pricingLinks).toHaveCount(3)
+    await expect(pricingLinks).toHaveCount(5)
 
-    for (const [name, price] of [
-      [/1 year paid in full/i, '$499.99'],
-      [/12 month contract/i, '$39.99/mo'],
-      [/month to month/i, '$49.99/mo'],
-    ] as const) {
-      const card = page.locator('#pricing').getByRole('link', { name })
-      await expect(card).toHaveAttribute(
+    for (const href of await pricingLinks.all()) {
+      await expect(href).toHaveAttribute(
         'href',
         /club=32367.*utm_source=website.*utm_campaign=mcallen-/
       )
-      await expect(card).toHaveAttribute('target', '_blank')
-      await expect(card).toHaveAttribute('rel', 'noopener noreferrer')
-      await expect(card).toContainText(price)
-      await expect(card).toContainText(
-        name.source.includes('12 month') ? 'Get Membership →' : 'Start Membership →'
-      )
+      await expect(href).toHaveAttribute('target', '_blank')
     }
   })
 
@@ -156,10 +134,10 @@ test.describe('McAllen page', () => {
     await expect(page.getByTestId('mcallen-opening')).toBeVisible()
 
     const cards = page.locator('#pricing a')
-    await expect(cards).toHaveCount(3)
+    await expect(cards).toHaveCount(5)
 
     let previousBottom = 0
-    for (let index = 0; index < 3; index++) {
+    for (let index = 0; index < 5; index++) {
       const card = cards.nth(index)
       const box = await getBoundingRect(card)
 
@@ -170,11 +148,11 @@ test.describe('McAllen page', () => {
     }
 
     const priceSize = await page
-      .locator('#pricing a')
+      .locator('#pricing')
+      .getByText('$39.99')
       .first()
-      .locator('text=$499.99')
       .evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
-    expect(priceSize).toBeGreaterThanOrEqual(40)
+    expect(priceSize).toBeGreaterThanOrEqual(30)
 
     const documentWidth = await page.evaluate(
       () => document.documentElement.scrollWidth

@@ -109,26 +109,34 @@ describe('page metadata', () => {
     for (const page of pages) {
       expect(page.metadata.description).toBe(page.copy.description)
       expect(page.metadata.alternates?.canonical).toBe(absoluteUrl(page.copy.path))
+      const expectedImage =
+        page.name === 'mcallen'
+          ? {
+              url: 'https://www.paradisegymofficial.com/images/gallery/dumbbell-rack.png',
+              alt: 'Paradise Gym McAllen training floor',
+            }
+          : page.name === 'harlingen'
+            ? {
+                url: 'https://www.paradisegymofficial.com/images/gallery/gym-floor.png',
+                alt: 'Paradise Gym Harlingen training floor',
+              }
+            : {
+                url: 'https://www.paradisegymofficial.com/images/gallery/gym-floor.png',
+                alt: OG_IMAGE_ALT,
+              }
       expect(page.metadata.openGraph).toMatchObject({
         title: page.copy.title,
         description: page.copy.description,
         url: absoluteUrl(page.copy.path),
         siteName: 'Paradise Gym',
         type: 'website',
-        images: [
-          {
-            url: 'https://www.paradisegymofficial.com/images/gallery/gym-floor.png',
-            alt: OG_IMAGE_ALT,
-          },
-        ],
+        images: [expectedImage],
       })
       expect(page.metadata.twitter).toMatchObject({
         card: 'summary_large_image',
         title: page.copy.title,
         description: page.copy.description,
-        images: [
-          'https://www.paradisegymofficial.com/images/gallery/gym-floor.png',
-        ],
+        images: [expectedImage.url],
       })
       expect(metadataText(page.metadata).toLowerCase()).not.toContain('open gym')
       for (const claim of UNCONFIRMED_CLAIMS) {
@@ -218,7 +226,7 @@ describe('HealthClub JSON-LD', () => {
     })
   })
 
-  it('describes McAllen with its own phone and hours, without a Harlingen photo', () => {
+  it('describes McAllen with its own phone, hours, and club photo', () => {
     const data = healthClubJsonLd(LOCATIONS.mcallen)
 
     expect(data).toEqual({
@@ -227,6 +235,7 @@ describe('HealthClub JSON-LD', () => {
       name: 'Paradise Gym McAllen',
       url: 'https://www.paradisegymofficial.com/mcallen',
       telephone: LOCATIONS.mcallen.phone,
+      image: 'https://www.paradisegymofficial.com/images/gallery/dumbbell-rack.png',
       address: {
         '@type': 'PostalAddress',
         streetAddress: '1001 N. Jackson Road',
@@ -263,7 +272,9 @@ describe('HealthClub JSON-LD', () => {
         },
       ],
     })
-    expect(data).not.toHaveProperty('image')
+    expect(data.image).toBe(
+      'https://www.paradisegymofficial.com/images/gallery/dumbbell-rack.png'
+    )
     expect(data.telephone).not.toBe(CONTACT.phone)
     expect(JSON.stringify(data)).not.toMatch(/coming soon|grand opening|pre-?sale/i)
   })

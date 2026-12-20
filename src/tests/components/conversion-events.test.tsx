@@ -45,19 +45,18 @@ describe('conversion events', () => {
     const user = userEvent.setup()
     renderHarlingen()
 
-    await user.click(screen.getByTestId('hero-join'))
+    await user.click(screen.getByTestId('header-cta'))
     await user.click(
       within(document.getElementById('pricing') as HTMLElement).getByRole(
         'link',
-        { name: /12 month contract/i }
+        { name: /get membership →/i }
       )
     )
     await user.click(screen.getByRole('link', { name: CONTACT.phone }))
 
-
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'harlingen',
-      placement: 'hero',
+      placement: 'header',
     })
     expect(track).toHaveBeenCalledWith('plan_click', {
       plan: '12 Month Contract',
@@ -73,22 +72,17 @@ describe('conversion events', () => {
     const user = userEvent.setup()
     renderMcAllen()
 
-    await user.click(screen.getByTestId('hero-join'))
     await user.click(screen.getByTestId('header-cta'))
     await user.click(
       within(document.getElementById('pricing') as HTMLElement).getByRole(
         'link',
-        { name: /month to month/i }
+        { name: /start membership →/i }
       )
     )
     await user.click(screen.getByRole('link', { name: LOCATIONS.mcallen.phone }))
     await user.click(screen.getByTestId('mobile-menu-button'))
     await user.click(screen.getByTestId('mobile-join'))
 
-    expect(track).toHaveBeenCalledWith('join_online_click', {
-      location: 'mcallen',
-      placement: 'hero',
-    })
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'mcallen',
       placement: 'header',

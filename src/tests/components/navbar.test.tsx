@@ -82,10 +82,7 @@ describe('Navbar', () => {
       'href',
       '/mcallen#pricing'
     )
-    expect(desktop.getByRole('link', { name: 'Reviews' })).toHaveAttribute(
-      'href',
-      '/mcallen#reviews'
-    )
+    expect(desktop.queryByRole('link', { name: 'Reviews' })).not.toBeInTheDocument()
     expect(desktop.getByRole('link', { name: 'Hours' })).toHaveAttribute(
       'href',
       '/mcallen#hours'
@@ -132,10 +129,7 @@ describe('Navbar', () => {
       'href',
       '/mcallen#pricing'
     )
-    expect(within(mobileNav).getByRole('link', { name: 'Reviews' })).toHaveAttribute(
-      'href',
-      '/mcallen#reviews'
-    )
+    expect(within(mobileNav).queryByRole('link', { name: 'Reviews' })).not.toBeInTheDocument()
     expect(within(mobileNav).queryByRole('link', { name: 'Gallery' })).not.toBeInTheDocument()
 
     const join = within(dialog).getByTestId('mobile-join')

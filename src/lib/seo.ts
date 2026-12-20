@@ -5,9 +5,13 @@ import { LOCATIONS, type GymLocation, type LocationHours } from '@/lib/locations
 export const SITE_NAME = 'Paradise Gym'
 export const SITE_ORIGIN = 'https://www.paradisegymofficial.com'
 
-/** Real Harlingen floor photo. Portrait JPEG served from its existing path. */
+/** Real club floor photos. Portrait JPEGs served from existing gallery paths. */
 export const OG_IMAGE_PATH = '/images/gallery/gym-floor.png'
 export const OG_IMAGE_ALT = 'Paradise Gym training floor in the Rio Grande Valley'
+export const HARLINGEN_OG_IMAGE_PATH = '/images/gallery/gym-floor.png'
+export const HARLINGEN_OG_IMAGE_ALT = 'Paradise Gym Harlingen training floor'
+export const MCALLEN_OG_IMAGE_PATH = '/images/gallery/dumbbell-rack.png'
+export const MCALLEN_OG_IMAGE_ALT = 'Paradise Gym McAllen training floor'
 
 export const INDEXABLE_PATHS = ['/', '/harlingen', '/mcallen', '/gallery'] as const
 
@@ -182,9 +186,9 @@ export function healthClubJsonLd(location: GymLocation): HealthClubJsonLd {
     sameAs: [CONTACT.instagram, CONTACT.tiktok],
   }
 
-  if (location.id === 'harlingen') {
-    data.image = absoluteUrl(OG_IMAGE_PATH)
-  }
+  data.image = absoluteUrl(
+    location.id === 'mcallen' ? MCALLEN_OG_IMAGE_PATH : HARLINGEN_OG_IMAGE_PATH
+  )
 
   if (location.hours && location.hours.length > 0) {
     data.openingHoursSpecification = toOpeningHours(location.hours)
@@ -241,9 +245,15 @@ export function galleryPageCopy(): PageCopy {
   }
 }
 
-function pageMetadata(copy: PageCopy): Metadata {
+function pageMetadata(
+  copy: PageCopy,
+  image: { path: string; alt: string } = {
+    path: OG_IMAGE_PATH,
+    alt: OG_IMAGE_ALT,
+  }
+): Metadata {
   const url = absoluteUrl(copy.path)
-  const imageUrl = absoluteUrl(OG_IMAGE_PATH)
+  const imageUrl = absoluteUrl(image.path)
 
   return {
     title: copy.title,
@@ -256,7 +266,7 @@ function pageMetadata(copy: PageCopy): Metadata {
       siteName: SITE_NAME,
       locale: 'en_US',
       type: 'website',
-      images: [{ url: imageUrl, alt: OG_IMAGE_ALT }],
+      images: [{ url: imageUrl, alt: image.alt }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -272,9 +282,15 @@ export const rootMetadata: Metadata = {
   ...pageMetadata(homePageCopy()),
 }
 
-export const harlingenMetadata: Metadata = pageMetadata(harlingenPageCopy())
+export const harlingenMetadata: Metadata = pageMetadata(harlingenPageCopy(), {
+  path: HARLINGEN_OG_IMAGE_PATH,
+  alt: HARLINGEN_OG_IMAGE_ALT,
+})
 
-export const mcallenMetadata: Metadata = pageMetadata(mcallenPageCopy())
+export const mcallenMetadata: Metadata = pageMetadata(mcallenPageCopy(), {
+  path: MCALLEN_OG_IMAGE_PATH,
+  alt: MCALLEN_OG_IMAGE_ALT,
+})
 
 export const galleryMetadata: Metadata = pageMetadata(galleryPageCopy())
 

@@ -133,11 +133,11 @@ test.describe('Navbar', () => {
     for (const [name, href] of [
       ['Amenities', '/mcallen#amenities'],
       ['Pricing', '/mcallen#pricing'],
-      ['Reviews', '/mcallen#reviews'],
       ['Hours', '/mcallen#hours'],
     ] as const) {
       await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
     }
+    await expect(nav.getByRole('link', { name: 'Reviews', exact: true })).toHaveCount(0)
   })
 
   test('hides the sticky bar while hero CTAs are on screen', async ({ page }) => {

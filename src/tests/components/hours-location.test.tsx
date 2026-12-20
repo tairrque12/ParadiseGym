@@ -9,31 +9,24 @@ describe('HoursLocation', () => {
     render(<HoursLocation />)
 
     expect(screen.getByText('Mon – Fri')).toBeInTheDocument()
-    expect(screen.getByText('5am – Midnight')).toBeInTheDocument()
+    expect(screen.getAllByText('5am – Midnight').length).toBeGreaterThan(0)
     expect(screen.getByText(LOCATIONS.harlingen.address)).toBeInTheDocument()
     expect(screen.queryByText(/hours coming soon/i)).not.toBeInTheDocument()
-    expect(
-      screen.getByTitle('Paradise Gym Harlingen location map')
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /get directions/i })).toBeInTheDocument()
   })
 
   it('shows posted McAllen hours and address', () => {
     render(<HoursLocation location={LOCATIONS.mcallen} />)
 
     expect(screen.getByText('Mon – Fri')).toBeInTheDocument()
-    expect(screen.getByText('5am – Midnight')).toBeInTheDocument()
+    expect(screen.getAllByText('5am – Midnight').length).toBeGreaterThan(0)
     expect(screen.getByText('Saturday')).toBeInTheDocument()
     expect(screen.getByText('8am – 8pm')).toBeInTheDocument()
     expect(screen.getByText('Sunday')).toBeInTheDocument()
     expect(screen.getByText('9am – 5pm')).toBeInTheDocument()
     expect(screen.queryByText(/hours coming soon/i)).not.toBeInTheDocument()
     expect(screen.getByText(LOCATIONS.mcallen.address)).toBeInTheDocument()
-    expect(screen.getByText('McAllen')).toBeInTheDocument()
-
-    const map = screen.getByTitle('Paradise Gym McAllen location map')
-    expect(map).toHaveAttribute(
-      'src',
-      `https://maps.google.com/maps?q=${encodeURIComponent(LOCATIONS.mcallen.address)}&output=embed`
-    )
+    expect(screen.getByText(/Call the McAllen front desk/i)).toBeInTheDocument()
+    expect(screen.queryByText(LOCATIONS.harlingen.address)).not.toBeInTheDocument()
   })
 })

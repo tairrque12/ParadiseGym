@@ -14,6 +14,5 @@ export const NAV_LINKS = [
   { label: 'Amenities', href: `/#${SECTION_IDS.amenities}` },
   { label: 'Gallery', href: GALLERY_PATH },
   { label: 'Pricing', href: `/#${SECTION_IDS.pricing}` },
-  { label: 'Reviews', href: `/#${SECTION_IDS.reviews}` },
   { label: 'Hours', href: `/#${SECTION_IDS.hours}` },
 ] as const
