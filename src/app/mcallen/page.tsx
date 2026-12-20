@@ -18,7 +18,7 @@ export default function McAllenPage() {
     <>
       <JsonLd data={healthClubJsonLd(mcallen)} />
       <Navbar />
-      <main className="bg-carbon text-white">
+      <main className="bg-obsidian text-alabaster">
         <McAllenHero />
         <McAllenPricing />
         <Amenities includeShowers={false} />

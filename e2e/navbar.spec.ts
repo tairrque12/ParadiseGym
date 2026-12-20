@@ -151,8 +151,10 @@ test.describe('Navbar', () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await expect(hero).not.toBeInViewport()
     await expect(bar).toBeVisible()
-    await expect(bar.getByRole('link', { name: /join/i })).toBeVisible()
+    await expect(bar.getByRole('link', { name: /get membership/i })).toBeVisible()
     await expect(bar.getByRole('button', { name: 'Tour' })).toHaveCount(0)
+    const barBox = await box(bar)
+    expect(barBox.height).toBeLessThanOrEqual(72)
   })
 
   test('header and menu controls are at least 44px and meet contrast', async ({ page }) => {

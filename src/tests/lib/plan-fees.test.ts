@@ -24,7 +24,7 @@ describe('plan fee disclosure', () => {
     }
   })
 
-  it('publishes only the due-today amounts re-read from ABC', () => {
+  it('publishes only the due-today amounts re-read from checkout', () => {
     expect(publicDueTodayLabel('harlingen', '12_month_contract')).toBe(
       'Amount due today $75.76'
     )
@@ -33,7 +33,6 @@ describe('plan fee disclosure', () => {
     )
     expect(publicDueTodayLabel('harlingen', 'month_to_month')).toBeNull()
     expect(publicDueTodayLabel('mcallen', 'month_to_month')).toBeNull()
-    expect(publicDueTodayLabel('harlingen', 'day_pass')).toBeNull()
   })
 
   it('uses the Harlingen 12-month checkout summary', () => {
@@ -54,10 +53,6 @@ describe('plan fee disclosure', () => {
     )
   })
 
-  it('renders nothing for the Harlingen day pass until ABC lists it', () => {
-    expect(planFeeSummary('harlingen', 'day_pass')).toBeNull()
-  })
-
   it('uses the McAllen checkout summary and does not invent an enrollment fee', () => {
     expect(planFeeSummary('mcallen', '12_month_contract')).toBe(
       'Due today $43.29 · Maintenance fee $43.29'
@@ -69,6 +64,5 @@ describe('plan fee disclosure', () => {
       'Due today $541.24 · Upcoming fees $0.00'
     )
     expect(planFeeSummary('mcallen', '12_month_contract')).not.toMatch(/enrollment/i)
-    expect(planFeeSummary('mcallen', 'day_pass')).toBeNull()
   })
 })

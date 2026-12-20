@@ -20,7 +20,7 @@ export function ChooseLocation() {
           <article
             key={location.id}
             aria-labelledby={`${location.id}-location-card`}
-            className="relative isolate flex min-h-48 flex-col items-start justify-end overflow-hidden border border-white/15 bg-[#10200f] p-4 md:min-h-80 md:p-6"
+            className="relative isolate flex min-h-48 flex-col items-start justify-end overflow-hidden border border-white/15 bg-obsidian p-4 md:min-h-80 md:p-6"
           >
             {location.id === 'harlingen' ? (
               <>
@@ -29,16 +29,16 @@ export function ChooseLocation() {
                   alt=""
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  className="-z-20 object-cover object-center"
+                  className="photo-luxury -z-20 object-cover object-center"
                 />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-carbon via-carbon/85 to-carbon/30" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-obsidian via-obsidian/85 to-obsidian/30" />
               </>
             ) : (
-              <div className="absolute inset-0 -z-10 bg-[repeating-linear-gradient(130deg,transparent_0_35px,#6eff3f14_36px_37px,transparent_38px_68px)] [mask-image:linear-gradient(to_left,black,transparent)]" />
+              <div className="absolute inset-0 -z-10 bg-[repeating-linear-gradient(130deg,transparent_0_35px,#C4A46B14_36px_37px,transparent_38px_68px)] [mask-image:linear-gradient(to_left,black,transparent)]" />
             )}
             {location.id === 'mcallen' && (
               <p className="mb-2 flex items-center gap-2 text-sm text-white">
-                <span className="size-1.5 rounded-full bg-neon" aria-hidden />
+                <span className="size-1.5 rounded-full bg-champagne" aria-hidden />
                 Now open
               </p>
             )}
@@ -52,7 +52,7 @@ export function ChooseLocation() {
             <MapAddressLink address={location.address} />
             <Link
               href={`${location.href}#${SECTION_IDS.pricing}`}
-              className="mt-2 inline-flex min-h-11 w-full items-center justify-center bg-neon px-3 py-2 text-center text-sm font-semibold text-carbon hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-alabaster px-3 py-2 text-center text-sm font-medium uppercase tracking-[0.12em] text-jet hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
             >
               View {location.name} memberships
             </Link>

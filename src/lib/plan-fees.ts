@@ -2,7 +2,7 @@ import type { LocationId } from '@/lib/locations'
 import type { MembershipType } from '@/lib/membership-options'
 
 /**
- * Figures from the ABC Fitness checkout summary (the profile step) on
+ * Figures from the checkout summary (the profile step) on
  * 14 Nov 2026. Harlingen club 32265, McAllen club 32367.
  * No personal information was entered and nothing was submitted.
  *
@@ -48,14 +48,6 @@ export const PLAN_FEES: Record<
       maintenanceFee: null,
       upcomingFees: '$0.00',
     },
-    // TODO(owner): Day Pass ($17.99) was not in the Harlingen club 32265
-    // plan list on 14 Nov 2026, so checkout had no due-today, maintenance,
-    // or upcoming-fee figures to show.
-    day_pass: {
-      dueToday: null,
-      maintenanceFee: null,
-      upcomingFees: null,
-    },
   },
   mcallen: {
     '1_year_paid_in_full': {
@@ -82,7 +74,7 @@ export function feeDisclosureEnabled(): boolean {
 }
 
 /**
- * Due-today amounts re-read from the ABC profile summary on 14 Nov 2026.
+ * Due-today amounts re-read from the profile summary on 14 Nov 2026.
  * Other plans stay behind the disclosure flag.
  */
 const PUBLIC_DUE_TODAY: Record<LocationId, readonly MembershipType[]> = {

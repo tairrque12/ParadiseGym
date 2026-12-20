@@ -69,7 +69,6 @@ describe('membershipRequestSchema', () => {
       '1_year_paid_in_full',
       'one_month',
       'week_pass',
-      'day_pass',
     ] as const) {
       expect(
         membershipRequestSchema.safeParse({
@@ -78,6 +77,13 @@ describe('membershipRequestSchema', () => {
         }).success
       ).toBe(true)
     }
+
+    expect(
+      membershipRequestSchema.safeParse({
+        ...validPayload,
+        membership_type: 'day_pass',
+      }).success
+    ).toBe(false)
 
     expect(
       membershipRequestSchema.safeParse({

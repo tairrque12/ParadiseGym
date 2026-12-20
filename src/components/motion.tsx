@@ -226,7 +226,7 @@ export function NeonRule({
   return (
     <motion.span
       aria-hidden
-      className={cn('block h-0.5 w-16 origin-left bg-neon', className)}
+      className={cn('block h-px w-16 origin-left bg-champagne', className)}
       initial={reducedMotion ? false : { scaleX: 0 }}
       transition={enter(reducedMotion, delay, 0.6)}
       {...playback}

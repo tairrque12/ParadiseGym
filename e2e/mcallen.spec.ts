@@ -2,8 +2,9 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 
 function locationLink(page: Page, name: RegExp) {
   return page
-    .getByRole('group', { name: /gym locations/i })
-    .getByRole('button', { name })
+    .getByRole('navigation', { name: /gym locations/i })
+    .first()
+    .getByRole('link', { name })
 }
 
 async function getBoundingRect(locator: Locator) {
@@ -43,7 +44,7 @@ test.describe('McAllen page', () => {
 
     await locationLink(page, /harlingen/i).click()
     await expect(page).toHaveURL(/\/#harlingen$/)
-    await expect(page.getByTestId('hero-join')).toHaveText('Join Harlingen')
+    await expect(page.getByTestId('hero-join')).toHaveText('Get Membership →')
     await expect(page.getByText('Week Pass')).toBeVisible()
   })
 
@@ -133,7 +134,9 @@ test.describe('McAllen page', () => {
       await expect(card).toHaveAttribute('target', '_blank')
       await expect(card).toHaveAttribute('rel', 'noopener noreferrer')
       await expect(card).toContainText(price)
-      await expect(card).toContainText('Join McAllen')
+      await expect(card).toContainText(
+        name.source.includes('12 month') ? 'Get Membership →' : 'Start Membership →'
+      )
     }
   })
 

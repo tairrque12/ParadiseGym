@@ -8,7 +8,7 @@ import { joinUrl } from '@/lib/locations'
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
 
 describe('Pricing', () => {
-  it('renders recurring and single payment columns with real Harlingen pricing', () => {
+  it('renders recurring and single payment columns without Day Pass', () => {
     render(
       <Providers>
         <Pricing />
@@ -26,10 +26,8 @@ describe('Pricing', () => {
     ).not.toHaveTextContent(/due today/i)
     expect(screen.queryByText(/maintenance fee/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/\$30\.00 enrollment/i)).not.toBeInTheDocument()
-    const dayPass = screen.getByRole('link', { name: /day pass/i })
-    expect(dayPass).toHaveTextContent('$17.99')
-    expect(dayPass).not.toHaveTextContent('Due today')
-    expect(dayPass).not.toHaveTextContent('enrollment')
+    expect(screen.queryByText('Day Pass')).not.toBeInTheDocument()
+    expect(screen.queryByText('$17.99')).not.toBeInTheDocument()
     expect(screen.getByText('Month to Month')).toBeInTheDocument()
     expect(screen.getByText('No contract')).toBeInTheDocument()
     expect(screen.getByText('1 Year Paid in Full')).toBeInTheDocument()
@@ -37,8 +35,8 @@ describe('Pricing', () => {
     expect(screen.getByText('Week Pass')).toBeInTheDocument()
     expect(screen.getByText('$49.99')).toBeInTheDocument()
     expect(screen.queryByText('6 Months Paid in Full')).not.toBeInTheDocument()
-    expect(screen.getByText('Day Pass')).toBeInTheDocument()
-    expect(screen.getByText('$17.99')).toBeInTheDocument()
+    expect(screen.getByText(/get membership →/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/start membership →/i).length).toBeGreaterThan(0)
     expect(
       screen.queryByRole('button', { name: /book a free tour/i })
     ).not.toBeInTheDocument()
@@ -50,6 +48,7 @@ describe('Pricing', () => {
     expect(
       screen.getByText(/please see front desk for current enrollment details/i)
     ).toBeInTheDocument()
+    expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
   })
 
   it('links every Harlingen membership option to the Harlingen club signup', () => {
@@ -60,7 +59,7 @@ describe('Pricing', () => {
     )
 
     const pricing = within(document.getElementById('pricing') as HTMLElement)
-    expect(pricing.getAllByRole('link')).toHaveLength(6)
+    expect(pricing.getAllByRole('link')).toHaveLength(5)
 
     for (const [name, slug] of [
       [/12 month contract/i, '12_month_contract'],
@@ -68,7 +67,6 @@ describe('Pricing', () => {
       [/1 year paid in full/i, '1_year_paid_in_full'],
       [/one month/i, 'one_month'],
       [/week pass/i, 'week_pass'],
-      [/day pass/i, 'day_pass'],
     ] as const) {
       const link = pricing.getByRole('link', { name })
       expect(link).toHaveAttribute('href', joinUrl('harlingen', slug))

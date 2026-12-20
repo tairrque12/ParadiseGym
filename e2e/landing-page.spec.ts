@@ -1,10 +1,11 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
 
-// The "Get Directions" button also carries the city name, so scope to the switcher.
+// Scope to the location switcher so address links are not matched.
 function locationLink(page: Page, name: RegExp) {
   return page
-    .getByRole('group', { name: /gym locations/i })
-    .getByRole('button', { name })
+    .getByRole('navigation', { name: /gym locations/i })
+    .first()
+    .getByRole('link', { name })
 }
 
 async function scrollToSelector(page: Page, selector: string) {
@@ -103,22 +104,21 @@ test.describe('Landing page', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
 
-    await expect(page.getByText('7,500')).toBeVisible()
-    await expect(page.getByText('70+')).toBeVisible()
+    await expect(page.getByText('7,500', { exact: true })).toBeVisible()
+    await expect(page.getByText('70+', { exact: true })).toBeVisible()
   })
 
-  test('membership CTAs link directly to ABC Fitness', async ({ page }) => {
+  test('membership CTAs link to Harlingen club registration', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
 
     for (const name of [
-      /join harlingen/i,
+      /get membership →/i,
       /12 month contract/i,
       /month to month/i,
       /1 year paid in full/i,
       /one month/i,
       /week pass/i,
-      /day pass/i,
     ]) {
       const links = page.getByRole('link', { name })
       expect(await links.count()).toBeGreaterThan(0)
@@ -134,6 +134,10 @@ test.describe('Landing page', () => {
         await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       }
     }
+
+    await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText('$17.99')).toHaveCount(0)
+    await expect(page.getByText(/abc fitness/i)).toHaveCount(0)
   })
 
   test('homepage stays scoped to Harlingen and links out to McAllen', async ({
@@ -143,7 +147,8 @@ test.describe('Landing page', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
 
-    await expect(locationLink(page, /harlingen/i)).toHaveAttribute(
+    // Location chooser chrome leaves both gyms unselected until a club page.
+    await expect(locationLink(page, /harlingen/i)).not.toHaveAttribute(
       'aria-current',
       'page'
     )
@@ -171,8 +176,8 @@ test.describe('Landing page', () => {
     await expect(page.getByText('Recurring', { exact: true })).toBeVisible()
     await expect(page.getByText('Single Payment', { exact: true })).toBeVisible()
     await expect(page.getByText('12 Month Contract')).toBeVisible()
-    await expect(page.getByText('Day Pass')).toBeVisible()
-    await expect(page.getByText('$17.99')).toBeVisible()
+    await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText('$17.99')).toHaveCount(0)
     await expect(page.getByText(/discounts available/i)).toBeVisible()
   })
 

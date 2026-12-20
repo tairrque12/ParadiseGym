@@ -9,7 +9,7 @@ export default function GalleryPage() {
   return (
     <>
       <Navbar />
-      <main className="bg-carbon text-white">
+      <main className="bg-obsidian text-alabaster">
         <Gallery />
       </main>
       <Footer />

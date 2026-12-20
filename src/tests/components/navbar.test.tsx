@@ -15,7 +15,7 @@ describe('Navbar', () => {
     usePathname.mockReturnValue('/')
   })
 
-  it('keeps the header to one row and names the location in the menu', async () => {
+  it('keeps a minimal architectural header with Paradise wordmark', async () => {
     const user = userEvent.setup()
     render(
       <Providers>
@@ -24,19 +24,9 @@ describe('Navbar', () => {
     )
 
     const header = screen.getByRole('banner')
-    expect(within(header).getByTestId('nav-row')).toHaveClass('h-[60px]')
-    const banner = screen.getByTestId('opening-banner')
-    expect(banner).toHaveAttribute('href', '/mcallen')
-    expect(banner).toHaveClass('w-full')
-    expect(banner.className).not.toMatch(/justify-center/)
-    await waitFor(() => {
-      expect(banner).toHaveTextContent('McAllen now open')
-    })
-    expect(screen.getByTestId('opening-banner-arrow')).toHaveClass(
-      'bg-neon',
-      'w-14',
-      'lg:size-9'
-    )
+    expect(within(header).getByTestId('nav-row')).toHaveClass('h-16')
+    expect(within(header).getByTestId('wordmark')).toHaveTextContent('Paradise')
+    expect(screen.queryByTestId('opening-banner')).not.toBeInTheDocument()
     expect(screen.queryByTestId('location-announcement')).not.toBeInTheDocument()
     expect(within(header).queryByText('Call')).not.toBeInTheDocument()
 
@@ -52,8 +42,8 @@ describe('Navbar', () => {
     )
 
     const harlingenCta = screen.getByTestId('header-cta')
-    expect(harlingenCta).toHaveTextContent('Join Harlingen')
-    expect(harlingenCta).toHaveClass('bg-neon')
+    expect(harlingenCta).toHaveTextContent('Join')
+    expect(harlingenCta).toHaveClass('bg-alabaster')
     expect(harlingenCta).toHaveAttribute('href', joinUrl('harlingen', 'header'))
     expect(harlingenCta).toHaveAttribute('target', '_blank')
     expect(harlingenCta).toHaveAttribute('rel', 'noopener noreferrer')
@@ -123,7 +113,7 @@ describe('Navbar', () => {
     )
   })
 
-  it('opens a modal menu with location-aware links and checkout', async () => {
+  it('opens a unified modal menu with location-aware links and no ABC Fitness copy', async () => {
     const user = userEvent.setup()
     usePathname.mockReturnValue('/mcallen')
     render(
@@ -157,7 +147,10 @@ describe('Navbar', () => {
         .some((link) => link.getAttribute('href') === 'tel:+19563285077')
     ).toBe(true)
     expect(within(dialog).queryByTestId('mobile-tour')).not.toBeInTheDocument()
-    const locationToggle = within(dialog).getByRole('group', { name: /gym locations/i })
+    expect(within(dialog).queryByText(/abc fitness/i)).not.toBeInTheDocument()
+    const locationToggle = within(dialog).getByRole('navigation', {
+      name: /gym locations/i,
+    })
     expect(
       locationToggle.compareDocumentPosition(mobileNav) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
@@ -256,11 +249,10 @@ describe('Navbar', () => {
 
     await user.click(menuButton)
     const reopened = screen.getByRole('dialog')
-    await user.click(within(reopened).getByRole('button', { name: /mcallen/i }))
+    await user.click(within(reopened).getByRole('link', { name: /mcallen/i }))
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })
-
 })

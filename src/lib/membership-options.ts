@@ -4,7 +4,6 @@ export const MEMBERSHIP_TYPES = [
   '1_year_paid_in_full',
   'one_month',
   'week_pass',
-  'day_pass',
 ] as const
 
 export type MembershipType = (typeof MEMBERSHIP_TYPES)[number]
@@ -54,13 +53,6 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
     slug: 'week_pass',
     name: 'Week Pass',
     price: '$49.99',
-    priceNote: '+ tax',
-    category: 'single_payment',
-  },
-  {
-    slug: 'day_pass',
-    name: 'Day Pass',
-    price: '$17.99',
     priceNote: '+ tax',
     category: 'single_payment',
   },

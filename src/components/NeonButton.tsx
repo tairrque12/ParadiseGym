@@ -8,7 +8,7 @@ import {
 } from '@/lib/analytics'
 
 const base =
-  'inline-flex min-h-11 items-center justify-center rounded-none px-5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon/70 focus-visible:ring-offset-2 focus-visible:ring-offset-carbon motion-reduce:transition-none'
+  'inline-flex min-h-11 items-center justify-center rounded-sm px-5 text-[12px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian motion-reduce:transition-none'
 
 export function NeonButton({
   href,
@@ -38,9 +38,9 @@ export function NeonButton({
 }) {
   const classes = cn(
     base,
-    variant === 'primary' && 'bg-neon text-carbon hover:bg-white',
+    variant === 'primary' && 'bg-alabaster text-jet hover:bg-stone',
     variant === 'outline' &&
-      'border border-white/25 bg-carbon/30 text-white backdrop-blur-sm hover:border-white/55 hover:bg-white/10',
+      'border border-alabaster/45 bg-transparent text-alabaster hover:border-alabaster hover:bg-white/10',
     disabled && 'pointer-events-none opacity-60',
     className
   )
