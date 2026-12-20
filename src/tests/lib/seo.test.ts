@@ -13,8 +13,10 @@ import {
   absoluteUrl,
   galleryMetadata,
   galleryPageCopy,
+  harlingenMetadata,
   harlingenPageCopy,
   healthClubJsonLd,
+  homePageCopy,
   jsonLdScriptContent,
   mcallenMetadata,
   mcallenPageCopy,
@@ -65,13 +67,14 @@ function metadataText(metadata: {
 }
 
 describe('sitemap and robots', () => {
-  it('lists the three public pages on the production origin', () => {
+  it('lists the four public pages on the production origin', () => {
     expect(sitemap().map((entry) => entry.url)).toEqual([
       'https://www.paradisegymofficial.com',
+      'https://www.paradisegymofficial.com/harlingen',
       'https://www.paradisegymofficial.com/mcallen',
       'https://www.paradisegymofficial.com/gallery',
     ])
-    expect(INDEXABLE_PATHS).toEqual(['/', '/mcallen', '/gallery'])
+    expect(INDEXABLE_PATHS).toEqual(['/', '/harlingen', '/mcallen', '/gallery'])
   })
 
   it('allows crawling and points at the sitemap', () => {
@@ -84,7 +87,8 @@ describe('sitemap and robots', () => {
 
 describe('page metadata', () => {
   const pages = [
-    { name: 'home', metadata: rootMetadata, copy: harlingenPageCopy() },
+    { name: 'home', metadata: rootMetadata, copy: homePageCopy() },
+    { name: 'harlingen', metadata: harlingenMetadata, copy: harlingenPageCopy() },
     { name: 'mcallen', metadata: mcallenMetadata, copy: mcallenPageCopy() },
     { name: 'gallery', metadata: galleryMetadata, copy: galleryPageCopy() },
   ]
@@ -96,6 +100,7 @@ describe('page metadata', () => {
     expect(new Set(titles).size).toBe(titles.length)
 
     expect(titles).toEqual([
+      'Paradise Gym — Choose Your Location',
       'Paradise Gym Harlingen',
       'Paradise Gym McAllen',
       'Paradise Gym Gallery',
@@ -139,9 +144,19 @@ describe('page metadata', () => {
     ).toBe(true)
   })
 
+  it('describes the home chooser across both Rio Grande Valley clubs', () => {
+    expect(homePageCopy().title).toBe('Paradise Gym — Choose Your Location')
+    expect(homePageCopy().description).toMatch(/Harlingen and McAllen/i)
+    expect(homePageCopy().description).not.toMatch(/UNIT 16A|956-990-5277/)
+    expect(rootMetadata.openGraph?.url).toBe('https://www.paradisegymofficial.com')
+  })
+
   it('describes Harlingen with the posted address, hours, and phone', () => {
     expect(harlingenPageCopy().description).toBe(
       'Paradise Gym at 6201 FM 106 UNIT 16A, Harlingen, TX 78550. Hours: Mon – Fri 5am – Midnight; Saturday 8am – 8pm; Sunday 9am – 5pm. Phone 956-990-5277.'
+    )
+    expect(harlingenMetadata.openGraph?.url).toBe(
+      'https://www.paradisegymofficial.com/harlingen'
     )
   })
 
@@ -162,7 +177,7 @@ describe('HealthClub JSON-LD', () => {
       '@context': 'https://schema.org',
       '@type': 'HealthClub',
       name: 'Paradise Gym Harlingen',
-      url: 'https://www.paradisegymofficial.com',
+      url: 'https://www.paradisegymofficial.com/harlingen',
       telephone: CONTACT.phone,
       image: 'https://www.paradisegymofficial.com/images/gallery/gym-floor.png',
       address: {

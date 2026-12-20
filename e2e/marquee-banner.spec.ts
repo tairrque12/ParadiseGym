@@ -10,6 +10,6 @@ test.describe('McAllen now-open note', () => {
     await page.getByTestId('mobile-menu-button').click()
     await expect(page.getByText('McAllen is now open')).toBeVisible()
     await page.getByRole('dialog').getByRole('link', { name: /harlingen/i }).click()
-    await expect(page).toHaveURL(/\/#harlingen$/)
+    await expect(page).toHaveURL(/\/harlingen$/)
   })
 })

@@ -30,6 +30,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import {
+  HARLINGEN_PATH,
   joinCtaLabel,
   joinUrl,
   LOCATIONS,
@@ -70,6 +71,10 @@ function activeLocationId(pathname: string): LocationId {
   return pathname === MCALLEN_PATH ? 'mcallen' : 'harlingen'
 }
 
+function locationToggleHref(id: LocationId): string {
+  return id === 'mcallen' ? MCALLEN_PATH : HARLINGEN_PATH
+}
+
 function isLinkActive(href: string, pathname: string, hash: string) {
   const hashIndex = href.indexOf('#')
   if (hashIndex !== -1) {
@@ -96,15 +101,15 @@ function LocationToggle({
     >
       {(
         [
-          { id: 'harlingen' as const, href: '/#harlingen', label: 'Harlingen' },
-          { id: 'mcallen' as const, href: MCALLEN_PATH, label: 'McAllen' },
+          { id: 'harlingen' as const, label: 'Harlingen' },
+          { id: 'mcallen' as const, label: 'McAllen' },
         ] as const
       ).map((item) => {
         const active = activeId === item.id
         return (
           <Link
             key={item.id}
-            href={item.href}
+            href={locationToggleHref(item.id)}
             aria-current={active ? 'page' : undefined}
             onClick={onNavigate}
             className={cn(
@@ -189,37 +194,45 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
           Paradise
         </Link>
 
-        <NavigationMenu
-          aria-label="Main"
-          data-testid="desktop-nav"
-          className="ml-2 hidden min-w-0 lg:flex"
-        >
-          <NavigationMenuList className="gap-1">
-            {HEADER_LINKS.map((link) => {
-              const href = sectionHrefForPath(link.href, pathname)
-              const active = isLinkActive(href, pathname, hash)
-              return (
-                <NavigationMenuItem key={link.href}>
-                  <NavigationMenuLink
-                    href={href}
-                    active={active}
-                    className={cn(
-                      'px-2 text-sm font-medium tracking-normal text-alabaster/85 transition-colors duration-200 hover:text-alabaster motion-reduce:transition-none',
-                      active && 'text-alabaster shadow-[inset_0_-1px_0_0_rgba(247,245,240,0.85)]'
-                    )}
-                    onClick={(event) => onSectionClick(event, href)}
-                  >
-                    {link.label}
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              )
-            })}
-          </NavigationMenuList>
-        </NavigationMenu>
+        {!locationChooser ? (
+          <NavigationMenu
+            aria-label="Main"
+            data-testid="desktop-nav"
+            className="ml-2 hidden min-w-0 lg:flex"
+          >
+            <NavigationMenuList className="gap-1">
+              {HEADER_LINKS.map((link) => {
+                const href = sectionHrefForPath(link.href, pathname)
+                const active = isLinkActive(href, pathname, hash)
+                return (
+                  <NavigationMenuItem key={link.href}>
+                    <NavigationMenuLink
+                      href={href}
+                      active={active}
+                      className={cn(
+                        'px-2 text-sm font-medium tracking-normal text-alabaster/85 transition-colors duration-200 hover:text-alabaster motion-reduce:transition-none',
+                        active && 'text-alabaster shadow-[inset_0_-1px_0_0_rgba(247,245,240,0.85)]'
+                      )}
+                      onClick={(event) => onSectionClick(event, href)}
+                    >
+                      {link.label}
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                )
+              })}
+            </NavigationMenuList>
+          </NavigationMenu>
+        ) : null}
 
         <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
+          {locationChooser ? (
+            <p className="hidden text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-stone sm:block lg:hidden">
+              Rio Grande Valley
+            </p>
+          ) : null}
           <LocationToggle
             activeId={locationChooser ? undefined : location.id}
+            className={locationChooser ? 'hidden lg:inline-flex' : undefined}
           />
 
           {!locationChooser && (
@@ -293,33 +306,32 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                   </p>
                 )}
 
-                <nav aria-label="Mobile" className="mt-6">
-                  <ul className="flex flex-col">
-                    {(locationChooser
-                      ? [{ href: '/#locations', label: 'Locations' }, ...HEADER_LINKS]
-                      : HEADER_LINKS
-                    ).map((link, index) => {
-                      const href = sectionHrefForPath(link.href, pathname)
-                      const active = isLinkActive(href, pathname, hash)
-                      return (
-                        <li key={link.href}>
-                          {index > 0 ? <Separator className="bg-line" /> : null}
-                          <Link
-                            href={href}
-                            aria-current={active ? 'page' : undefined}
-                            onClick={(event) => onSectionClick(event, href)}
-                            className={cn(
-                              'flex h-[52px] items-center border-l px-4 text-base font-medium text-alabaster transition-colors duration-200 motion-reduce:transition-none',
-                              active ? 'border-champagne' : 'border-transparent'
-                            )}
-                          >
-                            {link.label}
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </nav>
+                {!locationChooser ? (
+                  <nav aria-label="Mobile" className="mt-6">
+                    <ul className="flex flex-col">
+                      {HEADER_LINKS.map((link, index) => {
+                        const href = sectionHrefForPath(link.href, pathname)
+                        const active = isLinkActive(href, pathname, hash)
+                        return (
+                          <li key={link.href}>
+                            {index > 0 ? <Separator className="bg-line" /> : null}
+                            <Link
+                              href={href}
+                              aria-current={active ? 'page' : undefined}
+                              onClick={(event) => onSectionClick(event, href)}
+                              className={cn(
+                                'flex h-[52px] items-center border-l px-4 text-base font-medium text-alabaster transition-colors duration-200 motion-reduce:transition-none',
+                                active ? 'border-champagne' : 'border-transparent'
+                              )}
+                            >
+                              {link.label}
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </nav>
+                ) : null}
               </div>
 
               <SheetFooter className="gap-2 border-t border-white/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -352,13 +364,22 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                     </Button>
                   </>
                 ) : (
-                  <Link
-                    href="/#locations"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex min-h-11 items-center justify-center rounded-sm bg-alabaster text-sm font-medium uppercase tracking-[0.14em] text-jet"
-                  >
-                    Choose a location
-                  </Link>
+                  <div className="grid w-full gap-2">
+                    <Link
+                      href={HARLINGEN_PATH}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex min-h-11 items-center justify-center rounded-sm bg-alabaster text-sm font-medium uppercase tracking-[0.14em] text-jet"
+                    >
+                      Choose Harlingen →
+                    </Link>
+                    <Link
+                      href={MCALLEN_PATH}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex min-h-11 items-center justify-center rounded-sm border border-white/40 text-sm font-medium uppercase tracking-[0.14em] text-alabaster"
+                    >
+                      Choose McAllen →
+                    </Link>
+                  </div>
                 )}
               </SheetFooter>
             </SheetContent>

@@ -7,9 +7,9 @@ export const SITE_ORIGIN = 'https://www.paradisegymofficial.com'
 
 /** Real Harlingen floor photo. Portrait JPEG served from its existing path. */
 export const OG_IMAGE_PATH = '/images/gallery/gym-floor.png'
-export const OG_IMAGE_ALT = 'Paradise Gym weight floor in Harlingen'
+export const OG_IMAGE_ALT = 'Paradise Gym training floor in the Rio Grande Valley'
 
-export const INDEXABLE_PATHS = ['/', '/mcallen', '/gallery'] as const
+export const INDEXABLE_PATHS = ['/', '/harlingen', '/mcallen', '/gallery'] as const
 
 const SCHEMA_DAYS = [
   'Monday',
@@ -217,6 +217,14 @@ function locationPageCopy(location: GymLocation): PageCopy {
   }
 }
 
+export function homePageCopy(): PageCopy {
+  return {
+    title: `${SITE_NAME} — Choose Your Location`,
+    description: `${SITE_NAME} clubs in Harlingen and McAllen, Texas. Choose your Rio Grande Valley location for amenities, hours, and membership options. Open 5am–Midnight.`,
+    path: '/',
+  }
+}
+
 export function harlingenPageCopy(): PageCopy {
   return locationPageCopy(LOCATIONS.harlingen)
 }
@@ -261,8 +269,10 @@ function pageMetadata(copy: PageCopy): Metadata {
 
 export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
-  ...pageMetadata(harlingenPageCopy()),
+  ...pageMetadata(homePageCopy()),
 }
+
+export const harlingenMetadata: Metadata = pageMetadata(harlingenPageCopy())
 
 export const mcallenMetadata: Metadata = pageMetadata(mcallenPageCopy())
 

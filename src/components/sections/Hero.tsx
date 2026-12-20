@@ -20,7 +20,7 @@ export function Hero() {
     <HeroFrame id="harlingen">
       <div className="max-w-xl">
         <Link
-          href="/#locations"
+          href="/"
           className="mb-4 inline-flex min-h-11 items-center text-sm text-alabaster/80 underline underline-offset-4 hover:text-champagne"
         >
           Change location

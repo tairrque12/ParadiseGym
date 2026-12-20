@@ -12,9 +12,10 @@ describe('section-nav', () => {
     expect(getSectionIdFromNavHref('/gallery')).toBeNull()
   })
 
-  it('keeps Harlingen anchors on the home and gallery pages and retargets McAllen', () => {
-    expect(sectionHrefForPath('/#reviews', '/')).toBe('/#reviews')
-    expect(sectionHrefForPath('/#pricing', '/gallery')).toBe('/#pricing')
+  it('routes section anchors to the active club page', () => {
+    expect(sectionHrefForPath('/#reviews', '/')).toBe('/harlingen#reviews')
+    expect(sectionHrefForPath('/#pricing', '/gallery')).toBe('/harlingen#pricing')
+    expect(sectionHrefForPath('/#pricing', '/harlingen')).toBe('/harlingen#pricing')
     expect(sectionHrefForPath('/#pricing', '/mcallen')).toBe('/mcallen#pricing')
     expect(sectionHrefForPath('/gallery', '/mcallen')).toBe('/gallery')
   })

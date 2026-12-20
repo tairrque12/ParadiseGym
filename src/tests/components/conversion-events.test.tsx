@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { track } from '@vercel/analytics'
-import Home from '@/app/page'
+import HarlingenPage from '@/app/harlingen/page'
 import McAllenPage from '@/app/mcallen/page'
 import { Providers } from '@/components/providers'
 import { CONTACT } from '@/lib/contact'
 import { LOCATIONS } from '@/lib/locations'
 
-const usePathname = vi.hoisted(() => vi.fn(() => '/'))
+const usePathname = vi.hoisted(() => vi.fn(() => '/harlingen'))
 
 vi.mock('next/navigation', () => ({ usePathname }))
 
@@ -17,11 +17,11 @@ vi.mock('@vercel/analytics', () => ({
   track: vi.fn(),
 }))
 
-function renderHome() {
-  usePathname.mockReturnValue('/')
+function renderHarlingen() {
+  usePathname.mockReturnValue('/harlingen')
   return render(
     <Providers>
-      <Home />
+      <HarlingenPage />
     </Providers>
   )
 }
@@ -38,12 +38,12 @@ function renderMcAllen() {
 describe('conversion events', () => {
   beforeEach(() => {
     vi.mocked(track).mockClear()
-    usePathname.mockReturnValue('/')
+    usePathname.mockReturnValue('/harlingen')
   })
 
   it('records Harlingen membership clicks and the footer phone tap', async () => {
     const user = userEvent.setup()
-    renderHome()
+    renderHarlingen()
 
     await user.click(screen.getByTestId('hero-join'))
     await user.click(
