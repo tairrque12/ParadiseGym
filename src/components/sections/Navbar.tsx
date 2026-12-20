@@ -179,7 +179,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-obsidian/94 text-alabaster backdrop-blur-xl"
+      className="fixed inset-x-0 top-0 z-50 border-b border-[rgba(196,164,107,0.30)] bg-[#0B0B0C] text-alabaster shadow-[0_1px_0_rgba(196,164,107,0.30),0_10px_28px_rgba(0,0,0,0.28)]"
     >
       <div
         data-testid="nav-row"

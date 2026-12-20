@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const SCREENSHOT_DIR =
-  '/cursor/stores/bot/paradise-gym-equinox/slice3-screenshots'
+  '/cursor/stores/bot/paradise-gym-equinox/slice3-v2-screenshots'
 
 const FORBIDDEN = [
   'All-Club',
@@ -282,7 +282,7 @@ test.describe('Equinox Slice 3 — club pages', () => {
     }
   })
 
-  test('captures fresh full-page Playwright screenshots', async ({ page }) => {
+  test('captures fresh Option A Playwright screenshots', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
 
     const shots: Array<{
@@ -316,6 +316,50 @@ test.describe('Equinox Slice 3 — club pages', () => {
         fullPage: true,
       })
       expect(fs.existsSync(path.join(SCREENSHOT_DIR, shot.file))).toBe(true)
+    }
+
+    // Scrolled 390 captures at Amenities/Memberships seam — solid #0B0B0C sticky
+    // navbar + champagne hairline must be unmistakable over dark charcoal sections.
+    for (const pathName of ['/harlingen', '/mcallen'] as const) {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto(pathName, { waitUntil: 'networkidle' })
+      await waitForSettled(page)
+
+      await page.locator('#pricing').scrollIntoViewIfNeeded()
+      await page.evaluate(() => {
+        const pricing = document.getElementById('pricing')
+        if (!pricing) return
+        const top = pricing.getBoundingClientRect().top + window.scrollY
+        // Pin the seam so amenities charcoal sits under the sticky header
+        window.scrollTo(0, Math.max(0, top - 120))
+      })
+      await waitForSettled(page)
+
+      const navStyles = await page.locator('header').evaluate((el) => {
+        const styles = getComputedStyle(el)
+        return {
+          backgroundColor: styles.backgroundColor,
+          borderBottomColor: styles.borderBottomColor,
+          backdropFilter: styles.backdropFilter,
+          webkitBackdropFilter: (styles as CSSStyleDeclaration & {
+            webkitBackdropFilter?: string
+          }).webkitBackdropFilter,
+        }
+      })
+      expect(navStyles.backgroundColor).toMatch(/rgba?\(11,\s*11,\s*12(?:,\s*1)?\)/)
+      expect(navStyles.backdropFilter === 'none' || !navStyles.backdropFilter).toBe(
+        true
+      )
+
+      const file =
+        pathName === '/harlingen'
+          ? 'harlingen-scrolled-390.png'
+          : 'mcallen-scrolled-390.png'
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, file),
+        fullPage: false,
+      })
+      expect(fs.existsSync(path.join(SCREENSHOT_DIR, file))).toBe(true)
     }
   })
 })

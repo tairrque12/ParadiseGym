@@ -32,11 +32,11 @@ export function HoursLocation({
   return (
     <section
       id={SECTION_IDS.hours}
-      className="relative scroll-mt-24 border-b border-[var(--rule-light)] bg-alabaster py-[72px] text-jet lg:py-28"
+      className="relative scroll-mt-24 border-b border-[rgba(247,245,240,0.08)] bg-[#131316] py-[72px] text-alabaster lg:py-28"
     >
       <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
         <div className="mb-11 flex max-w-[680px] flex-col gap-3.5 lg:mb-16">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-bronze">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
             Visit The Club
           </p>
           <h2 className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] lg:text-[62px]">
@@ -45,43 +45,43 @@ export function HoursLocation({
         </div>
 
         <div className="grid grid-cols-1 gap-8 min-[900px]:grid-cols-2 min-[900px]:gap-16">
-          <div className="border-t border-[var(--rule-light)] pt-6">
-            <h3 className="mb-2.5 font-heading text-[30px] font-normal text-jet">
+          <div className="border-t border-[rgba(247,245,240,0.08)] pt-6">
+            <h3 className="mb-2.5 font-heading text-[30px] font-normal text-alabaster">
               Gym hours
             </h3>
-            <p className="mb-2 text-xl font-medium text-jet">{weekdayHours}</p>
+            <p className="mb-2 text-xl font-medium text-alabaster">{weekdayHours}</p>
             {hours ? (
-              <dl className="mb-5 space-y-1 text-sm text-graphite">
+              <dl className="mb-5 space-y-1 text-sm text-champagne-stone">
                 {hours.map((row) => (
                   <div key={row.days} className="flex justify-between gap-4">
                     <dt>{row.days}</dt>
-                    <dd className="tabular-nums text-jet">{row.time}</dd>
+                    <dd className="tabular-nums text-alabaster">{row.time}</dd>
                   </div>
                 ))}
               </dl>
             ) : null}
-            <p className="mb-5 text-sm text-graphite">
+            <p className="mb-5 text-sm text-champagne-stone">
               Call the {location.name} front desk for holiday or weekend hours.
             </p>
             <a
               href={phoneHref}
-              className="inline-flex min-h-12 items-center justify-center rounded-sm border border-jet bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-jet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+              className="inline-flex min-h-12 items-center justify-center rounded-sm border border-[rgba(247,245,240,0.42)] bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
             >
               Call {phone}
             </a>
           </div>
 
-          <div className="border-t border-[var(--rule-light)] pt-6">
-            <h3 className="mb-2.5 font-heading text-[30px] font-normal text-jet">
+          <div className="border-t border-[rgba(247,245,240,0.08)] pt-6">
+            <h3 className="mb-2.5 font-heading text-[30px] font-normal text-alabaster">
               Find us
             </h3>
-            <p className="mb-2 text-xl font-medium text-jet">{street}</p>
-            <p className="mb-1 text-sm text-graphite">{cityLine}</p>
-            <p className="mb-5 text-sm text-graphite">{address}</p>
+            <p className="mb-2 text-xl font-medium text-alabaster">{street}</p>
+            <p className="mb-1 text-sm text-champagne-stone">{cityLine}</p>
+            <p className="mb-5 text-sm text-champagne-stone">{address}</p>
             <button
               type="button"
               onClick={openMaps}
-              className="inline-flex min-h-12 items-center justify-center rounded-sm border border-jet bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-jet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+              className="inline-flex min-h-12 items-center justify-center rounded-sm border border-[rgba(247,245,240,0.42)] bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
             >
               Get directions →
             </button>

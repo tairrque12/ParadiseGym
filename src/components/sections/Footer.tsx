@@ -19,7 +19,7 @@ export function Footer({
   const switchHref = other.id === 'mcallen' ? MCALLEN_PATH : HARLINGEN_PATH
 
   return (
-    <footer className="bg-obsidian py-12 text-alabaster max-lg:pb-24">
+    <footer className="border-t border-[rgba(247,245,240,0.08)] bg-[#0B0B0C] py-12 text-alabaster max-lg:pb-24">
       <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-5 px-[22px] md:flex-row md:items-center lg:px-14">
         <div>
           <span className="inline-flex items-center text-[13px] font-medium uppercase tracking-[0.28em] text-alabaster lg:text-sm lg:tracking-[0.34em]">

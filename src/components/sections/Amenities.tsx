@@ -84,18 +84,18 @@ export function Amenities({
   return (
     <section
       id={SECTION_IDS.amenities}
-      className="relative scroll-mt-24 border-b border-[var(--rule-light)] bg-alabaster py-[72px] text-jet lg:py-28"
+      className="relative scroll-mt-24 border-b border-[rgba(247,245,240,0.08)] bg-[#131316] py-[72px] text-alabaster lg:py-28"
     >
       <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
         <SectionReveal>
           <div className="mb-11 flex max-w-[680px] flex-col gap-3.5 lg:mb-16">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-bronze">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
               Member Perks · {clubId === 'mcallen' ? 'McAllen' : 'Harlingen'}
             </p>
             <h2 className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] lg:text-[62px]">
               Included with every membership
             </h2>
-            <p className="max-w-[520px] text-[15px] text-graphite">
+            <p className="max-w-[520px] text-[15px] text-champagne-stone">
               {clubId === 'mcallen'
                 ? 'Infrared sauna and a posing room. No add-ons.'
                 : 'Showers, infrared sauna, and a posing room. No add-ons.'}
@@ -115,7 +115,7 @@ export function Amenities({
             <article key={amenity.title} className="flex flex-col">
               <div
                 className={cn(
-                  'mb-5 overflow-hidden bg-obsidian',
+                  'mb-5 overflow-hidden bg-[#0B0B0C] outline outline-1 outline-offset-[-1px] outline-[rgba(247,245,240,0.08)]',
                   cols === 2 ? 'aspect-[4/3]' : 'aspect-[3/4]'
                 )}
               >
@@ -125,7 +125,7 @@ export function Amenities({
                   alt={amenity.image.alt}
                   width={900}
                   height={1200}
-                  className="h-full w-full object-cover [filter:contrast(1.06)_saturate(0.42)_brightness(0.98)]"
+                  className="photo-luxury h-full w-full object-cover"
                   sizes={
                     cols === 2
                       ? '(max-width: 900px) 100vw, 50vw'
@@ -133,13 +133,13 @@ export function Amenities({
                   }
                 />
               </div>
-              <span className="mb-3 border-b border-[var(--rule-light)] pb-2.5 text-[11px] font-medium tracking-[0.2em] text-bronze">
+              <span className="mb-3 border-b border-[rgba(247,245,240,0.08)] pb-2.5 text-[11px] font-medium tracking-[0.2em] text-champagne">
                 {amenity.index}
               </span>
-              <h3 className="mb-2 font-heading text-[30px] font-normal leading-[1.15] text-jet">
+              <h3 className="mb-2 font-heading text-[30px] font-normal leading-[1.15] text-alabaster">
                 {amenity.title}
               </h3>
-              <p className="text-sm text-graphite">{amenity.description}</p>
+              <p className="text-sm text-champagne-stone">{amenity.description}</p>
             </article>
           ))}
         </div>

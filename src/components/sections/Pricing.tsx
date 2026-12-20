@@ -68,19 +68,14 @@ function RecurringCard({
   return (
     <article
       className={cn(
-        'flex flex-col justify-between gap-7 border border-[var(--rule-light)] p-8 lg:p-11',
+        'flex flex-col justify-between gap-7 border p-8 text-alabaster lg:p-11',
         recommended
-          ? 'bg-obsidian text-alabaster border-obsidian'
-          : 'bg-alabaster text-jet'
+          ? 'border-champagne bg-[#0B0B0C] shadow-[0_0_0_1px_rgba(196,164,107,0.12),0_24px_60px_rgba(0,0,0,0.35)]'
+          : 'border-[rgba(247,245,240,0.08)] bg-[#131316]'
       )}
     >
       <div>
-        <p
-          className={cn(
-            'mb-3 text-[11px] font-medium uppercase tracking-[0.2em]',
-            recommended ? 'text-champagne' : 'text-bronze'
-          )}
-        >
+        <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne">
           {recommended ? 'Recommended' : 'No Contract'}
         </p>
         <h3 className="mb-2.5 font-heading text-[38px] font-normal leading-[1.08]">
@@ -88,35 +83,23 @@ function RecurringCard({
         </h3>
         <div className="mb-[22px] text-[38px] font-light tracking-[-0.02em] tabular-nums">
           {amount}
-          <small
-            className={cn(
-              'text-sm font-normal',
-              recommended ? 'text-champagne-stone' : 'text-graphite'
-            )}
-          >
+          <small className="text-sm font-normal text-champagne-stone">
             {suffix || ''} {option.priceNote}
           </small>
         </div>
         <ul
           className={cn(
-            'grid gap-2.5 border-t pt-5 text-sm',
+            'grid gap-2.5 border-t pt-5 text-sm text-champagne-stone',
             recommended
-              ? 'border-[var(--rule-dark)] text-champagne-stone'
-              : 'border-[var(--rule-light)] text-graphite'
+              ? 'border-[rgba(196,164,107,0.28)]'
+              : 'border-[rgba(247,245,240,0.08)]'
           )}
         >
           {recurringBullets(locationId, option).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <p
-          className={cn(
-            'mt-4 text-[13px]',
-            recommended ? 'text-champagne-stone' : 'text-graphite'
-          )}
-        >
-          {ENROLLMENT_FEE_LINE}
-        </p>
+        <p className="mt-4 text-[13px] text-champagne-stone">{ENROLLMENT_FEE_LINE}</p>
       </div>
       <TrackedPlanLink
         href={joinUrl(locationId, option.slug)}
@@ -128,7 +111,7 @@ function RecurringCard({
           'inline-flex min-h-12 items-center justify-center rounded-sm px-7 text-[12px] font-medium uppercase tracking-[0.16em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne',
           recommended
             ? 'bg-[#F7F5F0] text-jet opacity-100'
-            : 'bg-jet text-alabaster'
+            : 'border border-[rgba(247,245,240,0.42)] bg-transparent text-alabaster'
         )}
       >
         {ctaLabel}
@@ -147,18 +130,18 @@ function SingleCell({
   const { amount } = priceParts(option.price)
 
   return (
-    <article className="flex flex-col justify-between gap-5 bg-alabaster p-7 lg:p-9">
+    <article className="flex flex-col justify-between gap-5 bg-[#131316] p-7 text-alabaster lg:p-9">
       <div>
-        <h3 className="mb-1.5 font-heading text-[28px] font-normal text-jet">
+        <h3 className="mb-1.5 font-heading text-[28px] font-normal text-alabaster">
           {option.name}
         </h3>
-        <div className="mb-2 text-[26px] font-light tabular-nums text-jet">
+        <div className="mb-2 text-[26px] font-light tabular-nums text-alabaster">
           {amount}{' '}
-          <small className="text-[13px] font-normal text-graphite">
+          <small className="text-[13px] font-normal text-champagne-stone">
             {option.priceNote}
           </small>
         </div>
-        <p className="text-sm text-graphite">
+        <p className="text-sm text-champagne-stone">
           {singlePaymentCopy(locationId, option)}
         </p>
       </div>
@@ -168,7 +151,7 @@ function SingleCell({
         plan={option.name}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-12 items-center justify-center rounded-sm border border-jet bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-jet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+        className="inline-flex min-h-12 items-center justify-center rounded-sm border border-[rgba(247,245,240,0.42)] bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
       >
         {joinCtaLabel(locationId)}
       </TrackedPlanLink>
@@ -198,27 +181,27 @@ export function Pricing({
   return (
     <section
       id={SECTION_IDS.pricing}
-      className="relative scroll-mt-24 border-b border-[var(--rule-light)] bg-stone py-[72px] text-jet lg:py-28"
+      className="relative scroll-mt-24 border-b border-[rgba(247,245,240,0.08)] bg-[#1A1A1F] py-[72px] text-alabaster lg:py-28"
     >
       <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
         <div className="mb-11 flex max-w-[680px] flex-col gap-3.5 lg:mb-16">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-bronze">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
             Membership · {location.name}
           </p>
           <h2
             id="pricing-heading"
             className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] lg:text-[62px]"
           >
-            {locationId === 'mcallen' ? 'Membership Options' : 'Membership options'}
+            Membership options
           </h2>
-          <p className="max-w-[520px] text-[15px] text-graphite">
+          <p className="max-w-[520px] text-[15px] text-champagne-stone">
             {locationId === 'mcallen'
               ? '20,000 sq ft — join Paradise Gym McAllen. Choose your term and begin training today.'
               : 'Transparent plans for Paradise Gym Harlingen. Choose your term and begin training today.'}
           </p>
         </div>
 
-        <p className="mb-6 border-b border-[var(--rule-light)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-graphite">
+        <p className="mb-6 border-b border-[rgba(247,245,240,0.08)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-stone">
           Recurring
         </p>
         <div className="mb-14 grid grid-cols-1 gap-6 min-[900px]:grid-cols-[1.06fr_0.94fr] min-[900px]:gap-7">
@@ -231,10 +214,10 @@ export function Pricing({
           ))}
         </div>
 
-        <p className="mb-6 border-b border-[var(--rule-light)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-graphite">
+        <p className="mb-6 border-b border-[rgba(247,245,240,0.08)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-stone">
           Single Payment
         </p>
-        <div className="grid grid-cols-1 gap-px border border-[var(--rule-light)] bg-[var(--rule-light)] min-[900px]:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px border border-[rgba(247,245,240,0.08)] bg-[rgba(247,245,240,0.08)] min-[900px]:grid-cols-3">
           {singlePayment.map((option) => (
             <SingleCell
               key={option.slug}
