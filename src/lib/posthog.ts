@@ -1,6 +1,12 @@
 export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com'
 export const POSTHOG_APP_PROPERTY = 'paradise-gym' as const
 
+/** Only these browser hosts may initialize PostHog or emit client metrics. */
+export const POSTHOG_PRODUCTION_HOSTS = [
+  'paradisegymofficial.com',
+  'www.paradisegymofficial.com',
+] as const
+
 /** Form / visitor property keys stripped from every PostHog event. */
 const PII_PROPERTY_KEYS = ['email', 'phone', 'name', 'message', 'notes'] as const
 
@@ -16,6 +22,33 @@ export const POSTHOG_EXCLUDED_ROOTS = [
   '/auth',
   '/api',
 ] as const
+
+/** Test-only hostname override (jsdom defaults to `localhost`). */
+let hostnameOverrideForTests: string | null = null
+
+export function setPostHogHostnameForTests(hostname: string | null): void {
+  hostnameOverrideForTests = hostname
+}
+
+export function getBrowserHostname(): string {
+  if (hostnameOverrideForTests != null) return hostnameOverrideForTests
+  if (typeof window === 'undefined') return ''
+  return window.location?.hostname ?? ''
+}
+
+/**
+ * Production allowlist for client capture/metrics. Explicitly rejects
+ * localhost, 127.0.0.1, and `*.vercel.app` preview hosts.
+ */
+export function isPostHogCaptureHost(
+  hostname: string | null | undefined = getBrowserHostname()
+): boolean {
+  const host = (hostname ?? '').trim().toLowerCase()
+  if (!host) return false
+  if (host === 'localhost' || host === '127.0.0.1') return false
+  if (host.endsWith('.vercel.app')) return false
+  return (POSTHOG_PRODUCTION_HOSTS as readonly string[]).includes(host)
+}
 
 /** Property keys that commonly carry full URLs (query/hash must be stripped). */
 export const POSTHOG_URL_PROPERTY_KEYS = [
@@ -64,6 +97,16 @@ export function getPostHogKey(): string | null {
 export function getPostHogHost(): string {
   const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim()
   return host || DEFAULT_POSTHOG_HOST
+}
+
+/** True when a project key is set and (in the browser) the host is production. */
+export function shouldCapturePostHog(): boolean {
+  if (!getPostHogKey()) return false
+  if (typeof window !== 'undefined') {
+    return isPostHogCaptureHost()
+  }
+  // Server/Node: key presence is env-gated by Platform; no browser hostname.
+  return true
 }
 
 /** Normalize a path for exclusion checks (ignore query/hash; trim trailing `/`). */
@@ -256,12 +299,17 @@ export function resolveEventPathname(
 /**
  * PostHog `before_send` hook shared by pageviews, custom events, and
  * `$exception` autocapture: drop excluded routes, strip PII keys + URL
- * query/hash, and deeply scrub `$exception_list` / `$exception_message`.
+ * query/hash, deeply scrub `$exception_list` / `$exception_message`, and
+ * stamp `app: paradise-gym` so zero events leave without the portfolio tag.
  */
 export function filterPostHogBeforeSend(
   event: PostHogCaptureEvent | null | undefined
 ): PostHogCaptureEvent | null {
   if (!event) return null
+
+  if (typeof window !== 'undefined' && !isPostHogCaptureHost()) {
+    return null
+  }
 
   const windowPath =
     typeof window !== 'undefined' ? window.location.pathname : undefined
@@ -274,13 +322,15 @@ export function filterPostHogBeforeSend(
     return null
   }
 
-  if (!event.properties || typeof event.properties !== 'object') {
-    return event
-  }
+  const baseProperties =
+    event.properties && typeof event.properties === 'object'
+      ? event.properties
+      : {}
 
-  let properties = stripPiiProperties(event.properties)
+  let properties = stripPiiProperties(baseProperties)
   properties = stripTopLevelUrlSecrets(properties)
   properties = scrubExceptionProperties(properties)
+  properties = { ...properties, app: POSTHOG_APP_PROPERTY }
 
   return {
     ...event,
@@ -387,10 +437,12 @@ function ensurePostHogSnippet(): PostHogClient {
 }
 
 export function initPostHog(): boolean {
-  const key = getPostHogKey()
-  if (!key) return false
+  if (!shouldCapturePostHog()) return false
   if (typeof window === 'undefined') return false
   if (window.__paradisePostHogInitialized) return true
+
+  const key = getPostHogKey()
+  if (!key) return false
 
   const posthog = ensurePostHogSnippet()
   posthog.init(key, {
@@ -406,6 +458,8 @@ export function initPostHog(): boolean {
     },
     before_send: filterPostHogBeforeSend,
   })
+  // Super-property for all subsequent captures. before_send also stamps
+  // `app` so early SDK events ($opt_in, etc.) never leave without it.
   posthog.register({ app: POSTHOG_APP_PROPERTY })
   window.__paradisePostHogInitialized = true
   return true
@@ -415,7 +469,7 @@ export function capturePostHogEvent(
   name: string,
   properties?: Record<string, string | number | boolean | null>
 ): void {
-  if (!getPostHogKey()) return
+  if (!shouldCapturePostHog()) return
   if (typeof window === 'undefined') return
   if (isPostHogExcludedPath(window.location.pathname)) return
 
@@ -428,7 +482,7 @@ export function capturePostHogEvent(
 export function handlePostHogPathChange(
   pathname: string | null | undefined
 ): void {
-  if (!getPostHogKey()) return
+  if (!shouldCapturePostHog()) return
   if (typeof window === 'undefined') return
 
   const posthog = window.posthog

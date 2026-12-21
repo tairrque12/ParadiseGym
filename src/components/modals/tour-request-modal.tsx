@@ -18,7 +18,7 @@ import {
   tourTimeChoices,
   upcomingTourDates,
 } from '@/lib/gym-hours'
-import { trackTourFormSubmit } from '@/lib/analytics'
+import { trackTourRequestSubmitted } from '@/lib/analytics'
 import type { LocationId } from '@/lib/locations'
 import {
   tourRequestSchema,
@@ -134,7 +134,7 @@ export function TourRequestModal({
         return
       }
 
-      trackTourFormSubmit({ location })
+      trackTourRequestSubmitted({ location })
       setStatus('success')
     } catch {
       setStatus('error')

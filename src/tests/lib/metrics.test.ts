@@ -3,18 +3,52 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const TEST_KEY = 'phc_test_metrics_key_123'
 
 describe('PostHog metrics helpers', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules()
     delete process.env.NEXT_PUBLIC_POSTHOG_KEY
     delete process.env.NEXT_PUBLIC_POSTHOG_HOST
     delete process.env.VERCEL_ENV
     delete process.env.NODE_ENV
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setPostHogHostnameForTests('paradisegymofficial.com')
   })
 
   afterEach(async () => {
     const { resetMetricsForTests } = await import('@/lib/metrics')
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
     resetMetricsForTests()
+    setPostHogHostnameForTests(null)
     vi.restoreAllMocks()
+  })
+
+  it('skips metrics on localhost / vercel.app preview hosts even when key is set', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    const {
+      isMetricsEnabled,
+      recordWebPageLoadMetric,
+      exportMetrics,
+      buildCounterMetric,
+      setMetricsFetchForTests,
+    } = await import('@/lib/metrics')
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setMetricsFetchForTests(fetchMock)
+
+    for (const host of ['localhost', '127.0.0.1', 'paradise-gym.vercel.app']) {
+      setPostHogHostnameForTests(host)
+      expect(isMetricsEnabled()).toBe(false)
+      expect(await recordWebPageLoadMetric('/harlingen')).toBe(false)
+      expect(
+        await exportMetrics([
+          buildCounterMetric('app.api.requests', { route: '/api/x' }),
+        ])
+      ).toBe(false)
+    }
+
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    setPostHogHostnameForTests('www.paradisegymofficial.com')
+    expect(isMetricsEnabled()).toBe(true)
   })
 
   it('no-ops cleanly when NEXT_PUBLIC_POSTHOG_KEY is unset (zero network)', async () => {
@@ -243,17 +277,21 @@ describe('PostHog metrics helpers', () => {
 })
 
 describe('withApiTrace metrics integration', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules()
     delete process.env.NEXT_PUBLIC_POSTHOG_KEY
     delete process.env.NEXT_PUBLIC_POSTHOG_HOST
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setPostHogHostnameForTests('paradisegymofficial.com')
   })
 
   afterEach(async () => {
     const { resetMetricsForTests } = await import('@/lib/metrics')
     const { resetTracingForTests } = await import('@/lib/tracing')
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
     resetMetricsForTests()
     resetTracingForTests()
+    setPostHogHostnameForTests(null)
     vi.restoreAllMocks()
   })
 
