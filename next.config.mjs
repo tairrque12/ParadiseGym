@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    instrumentationHook: true,
+  },
   async redirects() {
     return [
       { source: '/tour', destination: '/', permanent: true },
@@ -14,3 +17,4 @@ const nextConfig = {
 }
 
 export default nextConfig
+
