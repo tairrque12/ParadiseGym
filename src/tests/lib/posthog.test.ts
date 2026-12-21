@@ -125,9 +125,11 @@ describe('posthog helpers', () => {
     expect(queuedInit[1]).toMatchObject({
       api_host: 'https://us.i.posthog.com',
       capture_pageview: false,
+      capture_pageleave: true,
       autocapture: true,
       capture_heatmaps: true,
-      session_recording: { maskAllInputs: true },
+      capture_exceptions: true,
+      session_recording: { maskAllInputs: true, maskTextSelector: '*' },
     })
     expect(typeof queuedInit[1].before_send).toBe('function')
 
@@ -138,6 +140,30 @@ describe('posthog helpers', () => {
         (entry[1] as { app?: string })?.app === 'paradise-gym'
     )
     expect(registerCall).toBeTruthy()
+  })
+
+  it('passes capture_exceptions: true alongside env gating, masking, and app register', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    process.env.NEXT_PUBLIC_POSTHOG_HOST = 'https://us.i.posthog.com'
+
+    const stub = installPostHogStub()
+    const { initPostHog, filterPostHogBeforeSend } = await import('@/lib/posthog')
+
+    expect(initPostHog()).toBe(true)
+    expect(stub.posthog.init).toHaveBeenCalledWith(
+      TEST_KEY,
+      expect.objectContaining({
+        api_host: 'https://us.i.posthog.com',
+        capture_pageleave: true,
+        capture_exceptions: true,
+        session_recording: {
+          maskAllInputs: true,
+          maskTextSelector: '*',
+        },
+        before_send: filterPostHogBeforeSend,
+      })
+    )
+    expect(stub.posthog.register).toHaveBeenCalledWith({ app: 'paradise-gym' })
   })
 
   it('uses NEXT_PUBLIC_POSTHOG_HOST when provided', async () => {
@@ -156,19 +182,34 @@ describe('posthog helpers', () => {
     expect(script?.getAttribute('src')).toContain('eu-assets.i.posthog.com')
   })
 
-  it('excludes /admin and /admin/* paths', async () => {
-    const { isPostHogExcludedPath } = await import('@/lib/posthog')
+  it('excludes private roots and their nested paths', async () => {
+    const { isPostHogExcludedPath, POSTHOG_EXCLUDED_ROOTS } =
+      await import('@/lib/posthog')
 
-    expect(isPostHogExcludedPath('/admin')).toBe(true)
-    expect(isPostHogExcludedPath('/admin/')).toBe(true)
-    expect(isPostHogExcludedPath('/admin/login')).toBe(true)
-    expect(isPostHogExcludedPath('/admin/members/1')).toBe(true)
+    expect([...POSTHOG_EXCLUDED_ROOTS].sort()).toEqual(
+      ['/admin', '/api', '/auth', '/deleted', '/directory', '/owner'].sort()
+    )
+
+    for (const root of [
+      '/admin',
+      '/owner',
+      '/deleted',
+      '/directory',
+      '/auth',
+      '/api',
+    ]) {
+      expect(isPostHogExcludedPath(root)).toBe(true)
+      expect(isPostHogExcludedPath(`${root}/`)).toBe(true)
+      expect(isPostHogExcludedPath(`${root}/nested`)).toBe(true)
+    }
+
     expect(isPostHogExcludedPath('/')).toBe(false)
     expect(isPostHogExcludedPath('/harlingen')).toBe(false)
     expect(isPostHogExcludedPath('/mcallen')).toBe(false)
     expect(isPostHogExcludedPath('/gallery')).toBe(false)
     expect(isPostHogExcludedPath('/privacy')).toBe(false)
     expect(isPostHogExcludedPath('/administrator')).toBe(false)
+    expect(isPostHogExcludedPath('/authorize')).toBe(false)
     expect(isPostHogExcludedPath(undefined)).toBe(false)
     expect(isPostHogExcludedPath(null)).toBe(false)
   })
@@ -214,7 +255,245 @@ describe('posthog helpers', () => {
     })
   })
 
-  it('captures SPA $pageview on allowed routes and opts out on /admin', async () => {
+  it('before_send drops $pageleave on excluded routes and scrubs URLs on public routes', async () => {
+    const { filterPostHogBeforeSend } = await import('@/lib/posthog')
+
+    window.history.replaceState({}, '', '/harlingen')
+
+    for (const pathname of [
+      '/admin',
+      '/owner',
+      '/deleted',
+      '/directory',
+      '/auth',
+      '/api/contact',
+    ]) {
+      expect(
+        filterPostHogBeforeSend({
+          event: '$pageleave',
+          properties: {
+            $pathname: pathname,
+            $current_url: `https://paradise-gym.example${pathname}?token=abc`,
+          },
+        }),
+        `expected $pageleave drop for ${pathname}`
+      ).toBeNull()
+    }
+
+    window.history.replaceState({}, '', '/admin/dashboard')
+    expect(
+      filterPostHogBeforeSend({
+        event: '$pageleave',
+        properties: {
+          $pathname: '/harlingen',
+          $current_url: 'https://paradise-gym.example/harlingen',
+        },
+      })
+    ).toBeNull()
+
+    window.history.replaceState({}, '', '/harlingen')
+    const kept = filterPostHogBeforeSend({
+      event: '$pageleave',
+      properties: {
+        $pathname: '/harlingen',
+        $current_url:
+          'https://paradise-gym.example/harlingen?email=visitor@example.com&client_secret=sec_abc#form',
+        $referrer: 'https://example.com/ref?token=abc#x',
+        email: 'visitor@example.com',
+        phone: '555-0100',
+        name: 'Alex',
+        safe: true,
+      },
+    })
+
+    expect(kept).toEqual({
+      event: '$pageleave',
+      properties: {
+        $pathname: '/harlingen',
+        $current_url: 'https://paradise-gym.example/harlingen',
+        $referrer: 'https://example.com/ref',
+        safe: true,
+      },
+    })
+  })
+
+  it('before_send drops $exception events on excluded private routes', async () => {
+    const { filterPostHogBeforeSend } = await import('@/lib/posthog')
+
+    window.history.replaceState({}, '', '/harlingen')
+
+    for (const pathname of [
+      '/admin',
+      '/admin/settings',
+      '/owner',
+      '/owner/ledger',
+      '/deleted',
+      '/deleted/books',
+      '/directory',
+      '/directory/members',
+      '/auth',
+      '/auth/callback',
+      '/api',
+      '/api/contact',
+    ]) {
+      expect(
+        filterPostHogBeforeSend({
+          event: '$exception',
+          properties: { $pathname: pathname },
+        }),
+        `expected drop for ${pathname}`
+      ).toBeNull()
+    }
+
+    expect(
+      filterPostHogBeforeSend({
+        event: '$exception',
+        properties: {
+          $current_url:
+            'https://paradise-gym.example/api/checkout?client_secret=sec_abc',
+        },
+      })
+    ).toBeNull()
+  })
+
+  it('before_send keeps public $exception events and scrubs URLs, PII, and Stripe params', async () => {
+    const {
+      filterPostHogBeforeSend,
+      scrubExceptionMessageText,
+      scrubExceptionList,
+      stripUrlQueryAndHash,
+    } = await import('@/lib/posthog')
+
+    window.history.replaceState({}, '', '/harlingen')
+
+    expect(
+      stripUrlQueryAndHash(
+        'https://paradise-gym.example/harlingen?email=a@b.com&client_secret=sec#x'
+      )
+    ).toBe('https://paradise-gym.example/harlingen')
+
+    const dirtyValue =
+      'Checkout failed for visitor@example.com (555-123-4567) at https://paradise-gym.example/join?client_secret=sec_live_abc&payment_intent=pi_123#step client_secret=sec_live_abc'
+    const scrubbedValue = scrubExceptionMessageText(dirtyValue)
+    expect(scrubbedValue).toContain('[redacted-email]')
+    expect(scrubbedValue).toContain('[redacted-phone]')
+    expect(scrubbedValue).toContain('[redacted-stripe]')
+    expect(scrubbedValue).not.toContain('visitor@example.com')
+    expect(scrubbedValue).not.toContain('555-123-4567')
+    expect(scrubbedValue).not.toContain('client_secret')
+    expect(scrubbedValue).not.toContain('?')
+    expect(scrubbedValue).not.toContain('#step')
+
+    expect(
+      scrubExceptionList([
+        {
+          type: 'Error',
+          value: dirtyValue,
+          stacktrace: {
+            frames: [
+              {
+                filename:
+                  'https://paradise-gym.example/app.js?token=abc&client_secret=sec#1',
+                abs_path:
+                  'https://paradise-gym.example/join?email=visitor@example.com',
+                url: 'https://paradise-gym.example/bundle.js?v=9#L10',
+                function: 'submitJoin',
+              },
+            ],
+          },
+        },
+      ])
+    ).toEqual([
+      {
+        type: 'Error',
+        value: scrubbedValue,
+        stacktrace: {
+          frames: [
+            {
+              filename: 'https://paradise-gym.example/app.js',
+              abs_path: 'https://paradise-gym.example/join',
+              url: 'https://paradise-gym.example/bundle.js',
+              function: 'submitJoin',
+            },
+          ],
+        },
+      },
+    ])
+
+    const result = filterPostHogBeforeSend({
+      event: '$exception',
+      properties: {
+        $pathname: '/harlingen',
+        $current_url:
+          'https://paradise-gym.example/harlingen?email=visitor@example.com&client_secret=sec_abc#form',
+        $referrer: 'https://example.com/ref?token=abc#x',
+        email: 'visitor@example.com',
+        phone: '555-0100',
+        name: 'Alex',
+        message: 'help',
+        notes: 'private',
+        $exception_message: dirtyValue,
+        $exception_list: [
+          {
+            type: 'Error',
+            value: dirtyValue,
+            stacktrace: {
+              frames: [
+                {
+                  filename:
+                    'https://paradise-gym.example/app.js?token=abc#1',
+                  abs_path:
+                    'https://paradise-gym.example/join?payment_intent=pi_123',
+                },
+              ],
+            },
+          },
+        ],
+        safe: true,
+      },
+    })
+
+    expect(result).toBeTruthy()
+    expect(result?.event).toBe('$exception')
+    expect(result?.properties).toMatchObject({
+      $pathname: '/harlingen',
+      $current_url: 'https://paradise-gym.example/harlingen',
+      $referrer: 'https://example.com/ref',
+      $exception_message: scrubbedValue,
+      safe: true,
+    })
+    expect(result?.properties?.email).toBeUndefined()
+    expect(result?.properties?.phone).toBeUndefined()
+    expect(result?.properties?.name).toBeUndefined()
+    expect(result?.properties?.$exception_list).toEqual([
+      {
+        type: 'Error',
+        value: scrubbedValue,
+        stacktrace: {
+          frames: [
+            {
+              filename: 'https://paradise-gym.example/app.js',
+              abs_path: 'https://paradise-gym.example/join',
+            },
+          ],
+        },
+      },
+    ])
+
+    const serialized = JSON.stringify(result?.properties)
+    expect(serialized).not.toMatch(/visitor@example\.com/)
+    expect(serialized).not.toContain('555-123-4567')
+    expect(serialized).not.toContain('555-0100')
+    expect(serialized).not.toContain('Alex')
+    expect(serialized).not.toMatch(/\?email=/)
+    expect(serialized).not.toMatch(/\?token=/)
+    expect(serialized).not.toMatch(/client_secret/)
+    expect(serialized).not.toMatch(/payment_intent/)
+    expect(serialized).not.toContain('#form')
+    expect(serialized).not.toContain('#1')
+  })
+
+  it('captures SPA $pageview on allowed routes and opts out on excluded roots', async () => {
     process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
     const stub = installPostHogStub()
     const { initPostHog, handlePostHogPathChange } = await import('@/lib/posthog')
@@ -224,6 +503,8 @@ describe('posthog helpers', () => {
     handlePostHogPathChange('/privacy')
     handlePostHogPathChange('/admin')
     handlePostHogPathChange('/admin/settings')
+    handlePostHogPathChange('/owner')
+    handlePostHogPathChange('/api/contact')
     handlePostHogPathChange('/gallery')
 
     expect(stub.captures).toEqual([
@@ -231,16 +512,19 @@ describe('posthog helpers', () => {
       ['$pageview', { $pathname: '/privacy' }],
       ['$pageview', { $pathname: '/gallery' }],
     ])
-    expect(stub.calls.stopSessionRecording).toBe(2)
-    expect(stub.calls.opt_out_capturing).toBe(2)
+    expect(stub.calls.stopSessionRecording).toBe(4)
+    expect(stub.calls.opt_out_capturing).toBe(4)
     expect(stub.calls.opt_in_capturing).toBeGreaterThanOrEqual(1)
     expect(stub.posthog.register).toHaveBeenCalledWith({ app: 'paradise-gym' })
     expect(stub.posthog.__initConfig?.session_recording).toEqual({
       maskAllInputs: true,
+      maskTextSelector: '*',
     })
+    expect(stub.posthog.__initConfig?.capture_exceptions).toBe(true)
+    expect(stub.posthog.__initConfig?.capture_pageleave).toBe(true)
   })
 
-  it('forwards conversion events only when initialized and not on /admin', async () => {
+  it('forwards conversion events only when initialized and not on excluded paths', async () => {
     process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
     const stub = installPostHogStub()
     const { initPostHog, capturePostHogEvent } = await import('@/lib/posthog')

@@ -1,7 +1,36 @@
 export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com'
 export const POSTHOG_APP_PROPERTY = 'paradise-gym' as const
 
+/** Form / visitor property keys stripped from every PostHog event. */
 const PII_PROPERTY_KEYS = ['email', 'phone', 'name', 'message', 'notes'] as const
+
+/**
+ * Private / internal roots where analytics and `$exception` events must never
+ * leave the browser (exact match or prefix + `/`).
+ */
+export const POSTHOG_EXCLUDED_ROOTS = [
+  '/admin',
+  '/owner',
+  '/deleted',
+  '/directory',
+  '/auth',
+  '/api',
+] as const
+
+/** Property keys that commonly carry full URLs (query/hash must be stripped). */
+export const POSTHOG_URL_PROPERTY_KEYS = [
+  '$current_url',
+  '$referrer',
+  '$initial_current_url',
+  '$initial_referrer',
+  '$session_entry_url',
+  '$session_entry_referrer',
+  '$exception_source',
+  'url',
+  'href',
+] as const
+
+const EXCEPTION_FRAME_URL_KEYS = ['filename', 'abs_path', 'url'] as const
 
 export type PostHogCaptureEvent = {
   event?: string
@@ -37,11 +66,37 @@ export function getPostHogHost(): string {
   return host || DEFAULT_POSTHOG_HOST
 }
 
+/** Normalize a path for exclusion checks (ignore query/hash; trim trailing `/`). */
+export function normalizePostHogPath(pathname: string): string {
+  const withoutQuery = pathname.split('?')[0] ?? pathname
+  const withoutHash = withoutQuery.split('#')[0] ?? withoutQuery
+  if (withoutHash.length > 1 && withoutHash.endsWith('/')) {
+    return withoutHash.slice(0, -1)
+  }
+  return withoutHash || '/'
+}
+
 export function isPostHogExcludedPath(
   pathname: string | null | undefined
 ): boolean {
   if (!pathname) return false
-  return pathname === '/admin' || pathname.startsWith('/admin/')
+  const path = normalizePostHogPath(pathname)
+  return POSTHOG_EXCLUDED_ROOTS.some(
+    (root) => path === root || path.startsWith(`${root}/`)
+  )
+}
+
+/** Strip query string and hash from a URL or path-like string. */
+export function stripUrlQueryAndHash(value: string): string {
+  const withoutQuery = value.split('?')[0] ?? value
+  return withoutQuery.split('#')[0] ?? withoutQuery
+}
+
+function isUrlPropertyKey(key: string): boolean {
+  if ((POSTHOG_URL_PROPERTY_KEYS as readonly string[]).includes(key)) {
+    return true
+  }
+  return /(?:^|_)url$/i.test(key) || key.toLowerCase() === 'href'
 }
 
 function stripPiiProperties(
@@ -54,6 +109,155 @@ function stripPiiProperties(
   return cleaned
 }
 
+function stripTopLevelUrlSecrets(
+  properties: Record<string, unknown>
+): Record<string, unknown> {
+  const cleaned: Record<string, unknown> = { ...properties }
+  for (const [key, value] of Object.entries(cleaned)) {
+    if (typeof value === 'string' && isUrlPropertyKey(key)) {
+      cleaned[key] = stripUrlQueryAndHash(value)
+    }
+  }
+  return cleaned
+}
+
+const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi
+/** US-style phone numbers (e.g. 555-123-4567, (555) 123-4567, 5551234567). */
+const PHONE_RE =
+  /\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}\b/g
+const EMBEDDED_HTTP_URL_RE = /https?:\/\/[^\s"'<>]+/gi
+/** Stripe / payment query params that may appear outside a full URL. */
+const STRIPE_PARAM_RE =
+  /\b(?:client_secret|payment_intent(?:_client_secret)?|payment_method|stripe_token|sk_live_[A-Za-z0-9]+|sk_test_[A-Za-z0-9]+|pk_live_[A-Za-z0-9]+|pk_test_[A-Za-z0-9]+|pi_[A-Za-z0-9]+|seti_[A-Za-z0-9]+)=?[^\s"'<>]*/gi
+
+/** Strip query/hash from every http(s) URL embedded in free text. */
+export function stripEmbeddedHttpUrlQueryAndHash(text: string): string {
+  return text.replace(EMBEDDED_HTTP_URL_RE, (match) => {
+    let end = match.length
+    while (end > 0 && /[),.;!?]/.test(match[end - 1]!)) end -= 1
+    return `${stripUrlQueryAndHash(match.slice(0, end))}${match.slice(end)}`
+  })
+}
+
+/**
+ * Scrub PII and payment secrets from exception message text:
+ * emails → `[redacted-email]`, phones → `[redacted-phone]`,
+ * Stripe params → `[redacted-stripe]`, and query/hash removed from embedded URLs.
+ */
+export function scrubExceptionMessageText(text: string): string {
+  const withoutUrlSecrets = stripEmbeddedHttpUrlQueryAndHash(text)
+  return withoutUrlSecrets
+    .replace(EMAIL_RE, '[redacted-email]')
+    .replace(PHONE_RE, '[redacted-phone]')
+    .replace(STRIPE_PARAM_RE, '[redacted-stripe]')
+}
+
+function scrubStackFrame(frame: unknown): unknown {
+  if (!frame || typeof frame !== 'object' || Array.isArray(frame)) return frame
+  const next: Record<string, unknown> = {
+    ...(frame as Record<string, unknown>),
+  }
+  for (const key of EXCEPTION_FRAME_URL_KEYS) {
+    const value = next[key]
+    if (typeof value === 'string') next[key] = stripUrlQueryAndHash(value)
+  }
+  return next
+}
+
+function scrubStacktrace(stacktrace: unknown): unknown {
+  if (
+    !stacktrace ||
+    typeof stacktrace !== 'object' ||
+    Array.isArray(stacktrace)
+  ) {
+    return stacktrace
+  }
+  const next: Record<string, unknown> = {
+    ...(stacktrace as Record<string, unknown>),
+  }
+  if (Array.isArray(next.frames)) {
+    next.frames = next.frames.map(scrubStackFrame)
+  }
+  return next
+}
+
+/** Deep-scrub PostHog `$exception_list` entries (message `value` + stack-frame URLs). */
+export function scrubExceptionList(list: unknown): unknown {
+  if (!Array.isArray(list)) return list
+  return list.map((entry) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return entry
+    const next: Record<string, unknown> = {
+      ...(entry as Record<string, unknown>),
+    }
+    if (typeof next.value === 'string') {
+      next.value = scrubExceptionMessageText(next.value)
+    }
+    if (typeof next.$exception_message === 'string') {
+      next.$exception_message = scrubExceptionMessageText(
+        next.$exception_message
+      )
+    }
+    if ('stacktrace' in next) next.stacktrace = scrubStacktrace(next.stacktrace)
+    return next
+  })
+}
+
+function scrubExceptionProperties(
+  properties: Record<string, unknown>
+): Record<string, unknown> {
+  const cleaned = { ...properties }
+  if (typeof cleaned.$exception_message === 'string') {
+    cleaned.$exception_message = scrubExceptionMessageText(
+      cleaned.$exception_message
+    )
+  }
+  if ('$exception_list' in cleaned) {
+    cleaned.$exception_list = scrubExceptionList(cleaned.$exception_list)
+  }
+  return cleaned
+}
+
+function pathnameFromUrl(url: unknown): string | undefined {
+  if (typeof url !== 'string' || url.length === 0) return undefined
+  const bare = stripUrlQueryAndHash(url)
+  try {
+    if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(bare)) {
+      return new URL(bare).pathname || '/'
+    }
+  } catch {
+    // Fall through to path-like parsing below.
+  }
+  if (bare.startsWith('/')) return bare
+  return undefined
+}
+
+/**
+ * Resolve the route path used for exclusion checks from event properties or
+ * the current window location.
+ */
+export function resolveEventPathname(
+  properties: Record<string, unknown> | null | undefined
+): string | undefined {
+  const eventPath = properties?.$pathname
+  if (typeof eventPath === 'string' && eventPath.length > 0) {
+    return normalizePostHogPath(eventPath)
+  }
+
+  const fromUrl = pathnameFromUrl(properties?.$current_url)
+  if (fromUrl) return normalizePostHogPath(fromUrl)
+
+  if (typeof window !== 'undefined' && window.location?.pathname) {
+    return normalizePostHogPath(window.location.pathname)
+  }
+
+  return undefined
+}
+
+/**
+ * PostHog `before_send` hook shared by pageviews, custom events, and
+ * `$exception` autocapture: drop excluded routes, strip PII keys + URL
+ * query/hash, and deeply scrub `$exception_list` / `$exception_message`.
+ */
 export function filterPostHogBeforeSend(
   event: PostHogCaptureEvent | null | undefined
 ): PostHogCaptureEvent | null {
@@ -61,9 +265,7 @@ export function filterPostHogBeforeSend(
 
   const windowPath =
     typeof window !== 'undefined' ? window.location.pathname : undefined
-  const eventPath = event.properties?.$pathname
-  const eventPathname =
-    typeof eventPath === 'string' ? eventPath : undefined
+  const eventPathname = resolveEventPathname(event.properties)
 
   if (
     isPostHogExcludedPath(windowPath) ||
@@ -76,9 +278,13 @@ export function filterPostHogBeforeSend(
     return event
   }
 
+  let properties = stripPiiProperties(event.properties)
+  properties = stripTopLevelUrlSecrets(properties)
+  properties = scrubExceptionProperties(properties)
+
   return {
     ...event,
-    properties: stripPiiProperties(event.properties),
+    properties,
   }
 }
 
@@ -96,7 +302,10 @@ function ensurePostHogSnippet(): PostHogClient {
     return window.posthog
   }
 
-  const posthogBootstrap = ((f: Document, b: Window & { posthog?: PostHogClient }) => {
+  const posthogBootstrap = ((
+    f: Document,
+    b: Window & { posthog?: PostHogClient }
+  ) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const e: any = b.posthog || []
     if (e.__SV) return e
@@ -187,10 +396,13 @@ export function initPostHog(): boolean {
   posthog.init(key, {
     api_host: getPostHogHost(),
     capture_pageview: false,
+    capture_pageleave: true,
     autocapture: true,
     capture_heatmaps: true,
+    capture_exceptions: true,
     session_recording: {
       maskAllInputs: true,
+      maskTextSelector: '*',
     },
     before_send: filterPostHogBeforeSend,
   })
