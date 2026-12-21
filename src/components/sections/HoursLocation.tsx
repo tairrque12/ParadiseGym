@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback } from 'react'
+import { TrackedPhoneLink } from '@/components/tracked-phone-link'
 import { LOCATIONS, type GymLocation } from '@/lib/locations'
 import { detectMapsPlatform, getMapsUrl } from '@/lib/maps'
 import { SECTION_IDS } from '@/lib/sections'
@@ -63,12 +64,14 @@ export function HoursLocation({
             <p className="mb-5 text-sm text-champagne-stone">
               Call the {location.name} front desk for holiday or weekend hours.
             </p>
-            <a
+            <TrackedPhoneLink
               href={phoneHref}
+              location={location.id}
+              placement="hours"
               className="inline-flex min-h-12 items-center justify-center rounded-sm border border-[rgba(247,245,240,0.42)] bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
             >
               Call {phone}
-            </a>
+            </TrackedPhoneLink>
           </div>
 
           <div className="border-t border-[rgba(247,245,240,0.08)] pt-6">
