@@ -1,6 +1,6 @@
 import '@/tests/mocks/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { track } from '@vercel/analytics'
 import Home from '@/app/page'
@@ -99,6 +99,54 @@ describe('conversion events', () => {
       .mocked(track)
       .mock.calls.find((call) => call[0] === 'phone_click')
     expect(JSON.stringify(phoneCall)).not.toMatch(/956|tel:|@/)
+  })
+
+  it('records membership and tour submits from the reachable Harlingen club flow', async () => {
+    const user = userEvent.setup()
+    renderHarlingen()
+
+    await user.click(screen.getByTestId('request-membership'))
+    await user.type(screen.getByLabelText(/first name/i), 'Alex')
+    await user.type(screen.getByLabelText(/last name/i), 'Rivera')
+    await user.type(screen.getByLabelText(/email/i), 'alex@example.com')
+    await user.type(screen.getByLabelText(/phone/i), '956-244-6692')
+    await user.type(screen.getByLabelText(/age/i), '28')
+    await user.selectOptions(screen.getByLabelText(/membership type/i), 'one_month')
+    await user.click(screen.getByRole('button', { name: /submit request/i }))
+
+    await screen.findByText(/request received/i)
+    expect(track).toHaveBeenCalledWith('membership_request_submitted', {
+      location: 'harlingen',
+    })
+
+    await user.click(screen.getByRole('button', { name: /done/i }))
+    await user.click(screen.getByTestId('request-tour'))
+    expect(track).toHaveBeenCalledWith('tour_cta_click', {
+      location: 'harlingen',
+      placement: 'section',
+    })
+
+    await user.type(screen.getByLabelText(/first name/i), 'Elena')
+    await user.type(screen.getByLabelText(/last name/i), 'Rivera')
+    await user.type(screen.getByLabelText(/email/i), 'elena@example.com')
+    await user.type(screen.getByLabelText(/phone/i), '956-244-6692')
+    const days = within(
+      screen.getByRole('group', { name: /preferred day/i })
+    ).getAllByRole('button')
+    await user.click(days[days.length - 1])
+    await user.click(screen.getByRole('button', { name: '10:00 AM' }))
+    await user.click(screen.getByRole('button', { name: /request tour/i }))
+
+    await waitFor(() => {
+      expect(track).toHaveBeenCalledWith('tour_request_submitted', {
+        location: 'harlingen',
+      })
+    })
+
+    const serialized = JSON.stringify(vi.mocked(track).mock.calls)
+    expect(serialized).not.toContain('alex@example.com')
+    expect(serialized).not.toContain('elena@example.com')
+    expect(serialized).not.toContain('956-244-6692')
   })
 
   it('records McAllen join clicks and the footer phone tap', async () => {

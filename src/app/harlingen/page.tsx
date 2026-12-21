@@ -4,6 +4,7 @@ import { ClubHero } from '@/components/sections/ClubHero'
 import { Amenities } from '@/components/sections/Amenities'
 import { Pricing } from '@/components/sections/Pricing'
 import { HoursLocation } from '@/components/sections/HoursLocation'
+import { ClubRequestActions } from '@/components/club-request-actions'
 import { Footer } from '@/components/sections/Footer'
 import { LOCATIONS } from '@/lib/locations'
 import { harlingenMetadata, healthClubJsonLd } from '@/lib/seo'
@@ -22,6 +23,7 @@ export default function HarlingenPage() {
         <Amenities locationId="harlingen" />
         <Pricing locationId="harlingen" />
         <HoursLocation location={harlingen} />
+        <ClubRequestActions locationId="harlingen" />
       </main>
       <Footer location={harlingen} />
     </>

@@ -39,7 +39,11 @@ import {
 } from '@/lib/locations'
 import { handleSectionNavClick, sectionHrefForPath } from '@/lib/section-nav'
 import { GALLERY_PATH, NAV_LINKS } from '@/lib/sections'
-import { trackJoinOnlineClick, type JoinPlacement } from '@/lib/analytics'
+import {
+  trackJoinOnlineClick,
+  trackPhoneClick,
+  type JoinPlacement,
+} from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const DESKTOP_NAV_QUERY = '(min-width: 1024px)'
@@ -281,6 +285,12 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                     href={location.phoneHref}
                     aria-label="Call"
                     className="ml-auto inline-flex size-11 items-center justify-center text-alabaster hover:bg-white/5"
+                    onClick={() =>
+                      trackPhoneClick({
+                        location: location.id,
+                        placement: 'header',
+                      })
+                    }
                   >
                     <Phone className="size-5" />
                   </a>
@@ -358,6 +368,12 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                       nativeButton={false}
                       className="h-11 w-full text-sm font-medium text-alabaster hover:bg-white/5"
                       render={<a href={location.phoneHref} />}
+                      onClick={() =>
+                        trackPhoneClick({
+                          location: location.id,
+                          placement: 'mobile_menu',
+                        })
+                      }
                     >
                       <Phone className="size-5" />
                       Call
