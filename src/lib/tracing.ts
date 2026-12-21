@@ -9,6 +9,7 @@ import {
   ATTR_SERVICE_NAME,
   SEMRESATTRS_DEPLOYMENT_ENVIRONMENT,
 } from '@opentelemetry/semantic-conventions'
+import { recordApiRouteMetrics } from '@/lib/metrics'
 import { getPostHogHost, getPostHogKey } from '@/lib/posthog'
 
 export const TRACING_SERVICE_NAME = 'paradise-gym'
@@ -117,28 +118,42 @@ function setAllowedAttribute(
 }
 
 /**
- * Wrap a Next.js API route handler with a manual non-PII span and serverless
- * forceFlush. Always returns the handler response (or rethrows the handler
- * error); flush failures never surface to the caller.
+ * Wrap a Next.js API route handler with a manual non-PII span, PostHog metrics,
+ * and serverless forceFlush. Always returns the handler response (or rethrows
+ * the handler error); flush/export failures never surface to the caller.
  */
 export async function withApiTrace(
   route: string,
   method: string,
   handler: () => Promise<Response>
 ): Promise<Response> {
+  const startedAt = Date.now()
   const tracer = getTracer()
   const activeProvider = provider
 
+  const emitMetrics = async (statusCode: number) => {
+    await recordApiRouteMetrics(route, statusCode, Date.now() - startedAt)
+  }
+
   if (!tracer || !activeProvider) {
-    return handler()
+    try {
+      const response = await handler()
+      await emitMetrics(response.status)
+      return response
+    } catch (err) {
+      await emitMetrics(500)
+      throw err
+    }
   }
 
   return tracer.startActiveSpan(`${method} ${route}`, async (span) => {
+    let statusCode = 500
     try {
       setAllowedAttribute(span, 'http.route', route)
       setAllowedAttribute(span, 'http.request.method', method)
 
       const response = await handler()
+      statusCode = response.status
       setAllowedAttribute(span, 'http.response.status_code', response.status)
 
       if (response.status >= 500) {
@@ -156,6 +171,7 @@ export async function withApiTrace(
       throw err
     } finally {
       span.end()
+      await emitMetrics(statusCode)
       await flushSafely(activeProvider)
     }
   })

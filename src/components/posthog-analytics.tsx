@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { recordWebPageLoadMetric } from '@/lib/metrics'
 import {
   handlePostHogPathChange,
   initPostHog,
@@ -17,6 +18,7 @@ export function PostHogAnalytics() {
   useEffect(() => {
     if (!pathname) return
     handlePostHogPathChange(pathname)
+    void recordWebPageLoadMetric(pathname)
   }, [pathname])
 
   return null
