@@ -396,6 +396,7 @@ export function initPostHog(): boolean {
   posthog.init(key, {
     api_host: getPostHogHost(),
     capture_pageview: false,
+    capture_pageleave: true,
     autocapture: true,
     capture_heatmaps: true,
     capture_exceptions: true,

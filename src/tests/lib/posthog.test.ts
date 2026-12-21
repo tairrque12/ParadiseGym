@@ -125,6 +125,7 @@ describe('posthog helpers', () => {
     expect(queuedInit[1]).toMatchObject({
       api_host: 'https://us.i.posthog.com',
       capture_pageview: false,
+      capture_pageleave: true,
       autocapture: true,
       capture_heatmaps: true,
       capture_exceptions: true,
@@ -153,6 +154,7 @@ describe('posthog helpers', () => {
       TEST_KEY,
       expect.objectContaining({
         api_host: 'https://us.i.posthog.com',
+        capture_pageleave: true,
         capture_exceptions: true,
         session_recording: {
           maskAllInputs: true,
@@ -249,6 +251,68 @@ describe('posthog helpers', () => {
       properties: {
         location: 'harlingen',
         placement: 'hero',
+      },
+    })
+  })
+
+  it('before_send drops $pageleave on excluded routes and scrubs URLs on public routes', async () => {
+    const { filterPostHogBeforeSend } = await import('@/lib/posthog')
+
+    window.history.replaceState({}, '', '/harlingen')
+
+    for (const pathname of [
+      '/admin',
+      '/owner',
+      '/deleted',
+      '/directory',
+      '/auth',
+      '/api/contact',
+    ]) {
+      expect(
+        filterPostHogBeforeSend({
+          event: '$pageleave',
+          properties: {
+            $pathname: pathname,
+            $current_url: `https://paradise-gym.example${pathname}?token=abc`,
+          },
+        }),
+        `expected $pageleave drop for ${pathname}`
+      ).toBeNull()
+    }
+
+    window.history.replaceState({}, '', '/admin/dashboard')
+    expect(
+      filterPostHogBeforeSend({
+        event: '$pageleave',
+        properties: {
+          $pathname: '/harlingen',
+          $current_url: 'https://paradise-gym.example/harlingen',
+        },
+      })
+    ).toBeNull()
+
+    window.history.replaceState({}, '', '/harlingen')
+    const kept = filterPostHogBeforeSend({
+      event: '$pageleave',
+      properties: {
+        $pathname: '/harlingen',
+        $current_url:
+          'https://paradise-gym.example/harlingen?email=visitor@example.com&client_secret=sec_abc#form',
+        $referrer: 'https://example.com/ref?token=abc#x',
+        email: 'visitor@example.com',
+        phone: '555-0100',
+        name: 'Alex',
+        safe: true,
+      },
+    })
+
+    expect(kept).toEqual({
+      event: '$pageleave',
+      properties: {
+        $pathname: '/harlingen',
+        $current_url: 'https://paradise-gym.example/harlingen',
+        $referrer: 'https://example.com/ref',
+        safe: true,
       },
     })
   })
@@ -457,6 +521,7 @@ describe('posthog helpers', () => {
       maskTextSelector: '*',
     })
     expect(stub.posthog.__initConfig?.capture_exceptions).toBe(true)
+    expect(stub.posthog.__initConfig?.capture_pageleave).toBe(true)
   })
 
   it('forwards conversion events only when initialized and not on excluded paths', async () => {
