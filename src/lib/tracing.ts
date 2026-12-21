@@ -74,12 +74,14 @@ export function registerTracing(): boolean {
     },
   })
 
+  // Keep the provider private — do NOT call trace.setGlobalTracerProvider.
+  // Registering globally would enable Next.js built-in spans that attach
+  // unsanitized `http.target` (full URL/query), bypassing our non-PII allowlist.
   provider = new BasicTracerProvider({
     resource: resourceFromAttributes(getTracingResourceAttributes()),
     spanProcessors: [new BatchSpanProcessor(exporter)],
   })
 
-  trace.setGlobalTracerProvider(provider)
   return true
 }
 
@@ -190,9 +192,4 @@ export function setTracerProviderForTests(
 ): void {
   provider = testProvider
   registrationAttempted = true
-  if (testProvider) {
-    trace.setGlobalTracerProvider(testProvider)
-  } else {
-    trace.disable()
-  }
 }
