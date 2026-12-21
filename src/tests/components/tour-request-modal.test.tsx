@@ -67,9 +67,13 @@ describe('TourRequestModal', () => {
       preferred_time: '10:00 AM',
     })
     expect(track).toHaveBeenCalledTimes(1)
-    expect(track).toHaveBeenCalledWith('tour_form_submit', {
+    expect(track).toHaveBeenCalledWith('tour_request_submitted', {
       location: 'mcallen',
     })
+    const serialized = JSON.stringify(track.mock.calls)
+    expect(serialized).not.toContain('Elena')
+    expect(serialized).not.toContain('elena@example.com')
+    expect(serialized).not.toContain('956-244-6692')
   })
 
   it('records the page location on a successful submit', async () => {
@@ -94,7 +98,7 @@ describe('TourRequestModal', () => {
     await user.click(screen.getByRole('button', { name: /request tour/i }))
 
     await waitFor(() => {
-      expect(track).toHaveBeenCalledWith('tour_form_submit', {
+      expect(track).toHaveBeenCalledWith('tour_request_submitted', {
         location: 'mcallen',
       })
     })

@@ -35,8 +35,27 @@ export function trackTourCtaClick(properties: {
   trackEvent('tour_cta_click', properties)
 }
 
+/** @deprecated Prefer trackTourRequestSubmitted — kept for older call sites. */
 export function trackTourFormSubmit(properties: { location: AnalyticsLocation }) {
-  trackEvent('tour_form_submit', properties)
+  trackTourRequestSubmitted(properties)
+}
+
+export function trackTourRequestSubmitted(properties: {
+  location: AnalyticsLocation
+}) {
+  trackEvent('tour_request_submitted', properties)
+}
+
+export function trackMembershipRequestSubmitted(properties: {
+  location: AnalyticsLocation
+}) {
+  trackEvent('membership_request_submitted', properties)
+}
+
+export function trackLocationSelected(properties: {
+  location: AnalyticsLocation
+}) {
+  trackEvent('location_selected', properties)
 }
 
 export function trackJoinOnlineClick(properties: {

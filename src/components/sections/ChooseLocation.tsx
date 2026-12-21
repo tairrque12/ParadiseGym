@@ -1,11 +1,14 @@
+'use client'
+
 import Image from 'next/image'
 import Link from 'next/link'
+import { trackLocationSelected } from '@/lib/analytics'
 import { HARLINGEN_PATH, MCALLEN_PATH } from '@/lib/locations'
 import { cn } from '@/lib/utils'
 
 const DOORS = [
   {
-    id: 'harlingen',
+    id: 'harlingen' as const,
     href: HARLINGEN_PATH,
     eyebrow: '01 / 7,500 Sq Ft',
     status: 'Original Club',
@@ -17,7 +20,7 @@ const DOORS = [
     imageAlt: 'Paradise Gym Harlingen floor',
   },
   {
-    id: 'mcallen',
+    id: 'mcallen' as const,
     href: MCALLEN_PATH,
     eyebrow: '02 / 20,000 Sq Ft',
     status: 'Now Open',
@@ -73,6 +76,7 @@ export function ChooseLocation() {
               aria-label={`${door.cta} →`}
               data-testid={`chooser-door-link-${door.id}`}
               className="absolute inset-0 z-[3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-champagne"
+              onClick={() => trackLocationSelected({ location: door.id })}
             />
 
             <Image

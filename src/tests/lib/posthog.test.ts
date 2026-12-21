@@ -57,8 +57,9 @@ function installPostHogStub() {
 
 describe('posthog helpers', () => {
   const originalEnv = { ...process.env }
+  const PRODUCTION_HOST = 'paradisegymofficial.com'
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules()
     process.env = { ...originalEnv }
     delete process.env.NEXT_PUBLIC_POSTHOG_KEY
@@ -68,9 +69,13 @@ describe('posthog helpers', () => {
     window.history.replaceState({}, '', '/')
     Reflect.deleteProperty(window, 'posthog')
     Reflect.deleteProperty(window, '__paradisePostHogInitialized')
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setPostHogHostnameForTests(PRODUCTION_HOST)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setPostHogHostnameForTests(null)
     process.env = { ...originalEnv }
     vi.restoreAllMocks()
   })
@@ -101,7 +106,77 @@ describe('posthog helpers', () => {
     )
   })
 
-  it('initializes with portfolio defaults when the key is set', async () => {
+  it('skips capture and init on localhost, 127.0.0.1, and *.vercel.app even with a key', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    const {
+      initPostHog,
+      capturePostHogEvent,
+      isPostHogCaptureHost,
+      setPostHogHostnameForTests,
+      filterPostHogBeforeSend,
+    } = await import('@/lib/posthog')
+
+    for (const host of [
+      'localhost',
+      '127.0.0.1',
+      'paradise-gym-ebon.vercel.app',
+      'preview.vercel.app',
+    ]) {
+      setPostHogHostnameForTests(host)
+      expect(isPostHogCaptureHost(host)).toBe(false)
+      expect(initPostHog()).toBe(false)
+      capturePostHogEvent('plan_click', { location: 'harlingen', plan: 'x' })
+      expect(
+        filterPostHogBeforeSend({
+          event: '$pageview',
+          properties: { $pathname: '/' },
+        })
+      ).toBeNull()
+    }
+
+    expect(window.posthog).toBeUndefined()
+    expect(document.querySelectorAll('script[data-paradise-posthog]')).toHaveLength(
+      0
+    )
+
+    setPostHogHostnameForTests(PRODUCTION_HOST)
+    expect(isPostHogCaptureHost(PRODUCTION_HOST)).toBe(true)
+    expect(isPostHogCaptureHost('www.paradisegymofficial.com')).toBe(true)
+  })
+
+  it('stamps app via register + before_send so the first events never miss app', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    const stub = installPostHogStub()
+    const { initPostHog, filterPostHogBeforeSend } = await import('@/lib/posthog')
+
+    expect(initPostHog()).toBe(true)
+    expect(stub.posthog.register).toHaveBeenCalledWith({ app: 'paradise-gym' })
+    expect(stub.posthog.__initConfig?.before_send).toBe(filterPostHogBeforeSend)
+
+    // Simulate an early SDK event that might race ahead of register persistence.
+    const early = filterPostHogBeforeSend({
+      event: '$opt_in',
+      properties: { distinct_id: 'anon' },
+    })
+    expect(early?.properties?.app).toBe('paradise-gym')
+
+    const pageview = filterPostHogBeforeSend({
+      event: '$pageview',
+      properties: { $pathname: '/harlingen' },
+    })
+    expect(pageview?.properties?.app).toBe('paradise-gym')
+
+    const exception = filterPostHogBeforeSend({
+      event: '$exception',
+      properties: {
+        $pathname: '/harlingen',
+        $exception_message: 'boom',
+      },
+    })
+    expect(exception?.properties?.app).toBe('paradise-gym')
+  })
+
+  it('initializes with portfolio defaults when the key is set on a production host', async () => {
     process.env.NEXT_PUBLIC_POSTHOG_KEY = `  ${TEST_KEY}  `
     delete process.env.NEXT_PUBLIC_POSTHOG_HOST
 
@@ -251,6 +326,7 @@ describe('posthog helpers', () => {
       properties: {
         location: 'harlingen',
         placement: 'hero',
+        app: 'paradise-gym',
       },
     })
   })
@@ -313,6 +389,7 @@ describe('posthog helpers', () => {
         $current_url: 'https://paradise-gym.example/harlingen',
         $referrer: 'https://example.com/ref',
         safe: true,
+        app: 'paradise-gym',
       },
     })
   })
@@ -461,6 +538,7 @@ describe('posthog helpers', () => {
       $referrer: 'https://example.com/ref',
       $exception_message: scrubbedValue,
       safe: true,
+      app: 'paradise-gym',
     })
     expect(result?.properties?.email).toBeUndefined()
     expect(result?.properties?.phone).toBeUndefined()
@@ -551,16 +629,20 @@ describe('posthog helpers', () => {
 describe('analytics.ts PostHog forwarding', () => {
   const originalEnv = { ...process.env }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules()
     process.env = { ...originalEnv }
     process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
     window.history.replaceState({}, '', '/harlingen')
     Reflect.deleteProperty(window, 'posthog')
     Reflect.deleteProperty(window, '__paradisePostHogInitialized')
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setPostHogHostnameForTests('paradisegymofficial.com')
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setPostHogHostnameForTests(null)
     process.env = { ...originalEnv }
     vi.restoreAllMocks()
     vi.doUnmock('@vercel/analytics')
@@ -576,7 +658,9 @@ describe('analytics.ts PostHog forwarding', () => {
 
     const {
       trackTourCtaClick,
-      trackTourFormSubmit,
+      trackTourRequestSubmitted,
+      trackMembershipRequestSubmitted,
+      trackLocationSelected,
       trackJoinOnlineClick,
       trackPlanClick,
       trackPhoneClick,
@@ -584,16 +668,20 @@ describe('analytics.ts PostHog forwarding', () => {
     } = await import('@/lib/analytics')
 
     trackTourCtaClick({ location: 'harlingen', placement: 'hero' })
-    trackTourFormSubmit({ location: 'harlingen' })
+    trackTourRequestSubmitted({ location: 'harlingen' })
+    trackMembershipRequestSubmitted({ location: 'mcallen' })
+    trackLocationSelected({ location: 'harlingen' })
     trackJoinOnlineClick({ location: 'harlingen', placement: 'header' })
     trackPlanClick({ plan: '12 Month Contract', location: 'harlingen' })
     trackPhoneClick({ location: 'harlingen', placement: 'footer' })
     trackAnnouncementBarClick()
 
-    expect(track).toHaveBeenCalledTimes(6)
+    expect(track).toHaveBeenCalledTimes(8)
     expect(stub.captures).toEqual([
       ['tour_cta_click', { location: 'harlingen', placement: 'hero' }],
-      ['tour_form_submit', { location: 'harlingen' }],
+      ['tour_request_submitted', { location: 'harlingen' }],
+      ['membership_request_submitted', { location: 'mcallen' }],
+      ['location_selected', { location: 'harlingen' }],
       ['join_online_click', { location: 'harlingen', placement: 'header' }],
       ['plan_click', { plan: '12 Month Contract', location: 'harlingen' }],
       ['phone_click', { location: 'harlingen', placement: 'footer' }],
@@ -604,5 +692,12 @@ describe('analytics.ts PostHog forwarding', () => {
     expect(serialized).not.toMatch(/@example\.com/)
     expect(serialized).not.toContain('Alex')
     expect(serialized).not.toContain('555-0100')
+    for (const [, props] of stub.captures) {
+      expect(props).not.toHaveProperty('email')
+      expect(props).not.toHaveProperty('phone')
+      expect(props).not.toHaveProperty('name')
+      expect(props).not.toHaveProperty('message')
+      expect(props).not.toHaveProperty('notes')
+    }
   })
 })

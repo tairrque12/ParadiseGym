@@ -4,6 +4,7 @@ import {
   isPostHogExcludedPath,
   normalizePostHogPath,
   POSTHOG_APP_PROPERTY,
+  shouldCapturePostHog,
 } from '@/lib/posthog'
 
 export const METRICS_SERVICE_NAME = 'paradise-gym'
@@ -80,7 +81,8 @@ export function getMetricsEndpoint(): string {
 }
 
 export function isMetricsEnabled(): boolean {
-  return Boolean(getPostHogKey())
+  // Browser: require production host + key. Server: key only (env-gated).
+  return shouldCapturePostHog()
 }
 
 export function statusClassFromCode(statusCode: number): StatusClass {
@@ -222,6 +224,7 @@ export async function exportMetrics(
   metrics: OtlpMetric[],
   options: { keepalive?: boolean } = {}
 ): Promise<boolean> {
+  if (!isMetricsEnabled()) return false
   const key = getPostHogKey()
   if (!key || metrics.length === 0) return false
 
