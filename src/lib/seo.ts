@@ -13,7 +13,13 @@ export const HARLINGEN_OG_IMAGE_ALT = 'Paradise Gym Harlingen training floor'
 export const MCALLEN_OG_IMAGE_PATH = '/images/gallery/dumbbell-rack.png'
 export const MCALLEN_OG_IMAGE_ALT = 'Paradise Gym McAllen training floor'
 
-export const INDEXABLE_PATHS = ['/', '/harlingen', '/mcallen', '/gallery'] as const
+export const INDEXABLE_PATHS = [
+  '/',
+  '/harlingen',
+  '/mcallen',
+  '/gallery',
+  '/privacy',
+] as const
 
 const SCHEMA_DAYS = [
   'Monday',
@@ -245,6 +251,14 @@ export function galleryPageCopy(): PageCopy {
   }
 }
 
+export function privacyPageCopy(): PageCopy {
+  return {
+    title: `${SITE_NAME} Privacy`,
+    description: `How ${SITE_NAME} uses analytics, heatmaps, and session replays on public pages—and what we do not collect.`,
+    path: '/privacy',
+  }
+}
+
 function pageMetadata(
   copy: PageCopy,
   image: { path: string; alt: string } = {
@@ -293,6 +307,8 @@ export const mcallenMetadata: Metadata = pageMetadata(mcallenPageCopy(), {
 })
 
 export const galleryMetadata: Metadata = pageMetadata(galleryPageCopy())
+
+export const privacyMetadata: Metadata = pageMetadata(privacyPageCopy())
 
 export function sitemapEntries(): { url: string }[] {
   return INDEXABLE_PATHS.map((path) => ({ url: absoluteUrl(path) }))

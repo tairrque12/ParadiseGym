@@ -54,6 +54,12 @@ export function Footer({
             Gallery
           </Link>
           <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.14em] text-champagne-stone hover:text-alabaster"
+          >
+            Privacy
+          </Link>
+          <Link
             href={CONTACT.instagram}
             target="_blank"
             rel="noopener noreferrer"

@@ -1,6 +1,7 @@
 'use client'
 
 import { track } from '@vercel/analytics'
+import { capturePostHogEvent } from '@/lib/posthog'
 
 export type AnalyticsLocation = 'harlingen' | 'mcallen'
 export type TourPlacement = 'hero' | 'header' | 'mobile_menu' | 'sticky' | 'section'
@@ -18,6 +19,12 @@ function trackEvent(name: string, properties: Record<string, AnalyticsValue>) {
     track(name, properties)
   } catch (error) {
     console.error('Analytics event failed:', error)
+  }
+
+  try {
+    capturePostHogEvent(name, properties)
+  } catch (error) {
+    console.error('PostHog event failed:', error)
   }
 }
 

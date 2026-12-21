@@ -67,14 +67,21 @@ function metadataText(metadata: {
 }
 
 describe('sitemap and robots', () => {
-  it('lists the four public pages on the production origin', () => {
+  it('lists the public pages on the production origin', () => {
     expect(sitemap().map((entry) => entry.url)).toEqual([
       'https://www.paradisegymofficial.com',
       'https://www.paradisegymofficial.com/harlingen',
       'https://www.paradisegymofficial.com/mcallen',
       'https://www.paradisegymofficial.com/gallery',
+      'https://www.paradisegymofficial.com/privacy',
     ])
-    expect(INDEXABLE_PATHS).toEqual(['/', '/harlingen', '/mcallen', '/gallery'])
+    expect(INDEXABLE_PATHS).toEqual([
+      '/',
+      '/harlingen',
+      '/mcallen',
+      '/gallery',
+      '/privacy',
+    ])
   })
 
   it('allows crawling and points at the sitemap', () => {
