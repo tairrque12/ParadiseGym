@@ -3,7 +3,6 @@
 import Image from 'next/image'
 import { GALLERY_IMAGES, GALLERY_IMAGE_SIZES } from '@/lib/gallery'
 import { SectionReveal } from '@/components/motion'
-import { SectionHeading } from '@/components/section-heading'
 import { cn } from '@/lib/utils'
 
 function GalleryImage({
@@ -20,7 +19,7 @@ function GalleryImage({
   return (
     <figure
       className={cn(
-        'group relative overflow-hidden bg-surface ring-1 ring-white/10',
+        'group relative overflow-hidden bg-[#0B0B0C] outline outline-1 outline-offset-[-1px] outline-[rgba(247,245,240,0.08)]',
         span === 'wide' && 'sm:col-span-2',
         span === 'tall' && 'sm:row-span-2'
       )}
@@ -28,7 +27,9 @@ function GalleryImage({
       <div
         className={cn(
           'relative w-full',
-          span === 'tall' ? 'aspect-[3/4] sm:h-full sm:min-h-[28rem] sm:aspect-auto' : 'aspect-[4/3]'
+          span === 'tall'
+            ? 'aspect-[3/4] sm:h-full sm:min-h-[28rem] sm:aspect-auto'
+            : 'aspect-[4/3]'
         )}
       >
         <Image
@@ -36,10 +37,13 @@ function GalleryImage({
           alt={alt}
           fill
           priority={priority}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="photo-luxury object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           sizes={GALLERY_IMAGE_SIZES}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-carbon/50 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/55 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-100"
+        />
       </div>
     </figure>
   )
@@ -47,18 +51,28 @@ function GalleryImage({
 
 export function Gallery() {
   return (
-    <section className="relative scroll-mt-24 overflow-hidden bg-carbon py-16 sm:py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <SectionReveal className="mb-12 max-w-2xl lg:mb-16">
-          <SectionHeading
-            titleAs="h1"
-            eyebrow="Inside Paradise"
-            title="The gym"
-            description="7,500 sq ft of custom-built equipment, neon-lit training space, and a floor built for lifters who show up to work."
-          />
+    <section
+      data-testid="gallery-section"
+      className="relative scroll-mt-[var(--header-height,4rem)] overflow-hidden border-b border-[rgba(247,245,240,0.08)] bg-[#131316] pb-16 text-alabaster pt-[calc(var(--header-height,4rem)+1.5rem)] sm:pb-20 lg:pb-28 lg:pt-[calc(var(--header-height,4rem)+2rem)]"
+    >
+      <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
+        <SectionReveal className="mb-12 max-w-[680px] lg:mb-16">
+          <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
+            Inside Paradise
+          </p>
+          <h1
+            id="gallery-heading"
+            className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] text-alabaster lg:text-[62px]"
+          >
+            The gym
+          </h1>
+          <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-champagne-stone">
+            7,500 sq ft of custom-built equipment and a floor built for lifters
+            who show up to work.
+          </p>
         </SectionReveal>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {GALLERY_IMAGES.map((image) => (
             <div key={image.src}>
               <GalleryImage
@@ -70,7 +84,6 @@ export function Gallery() {
             </div>
           ))}
         </div>
-
       </div>
     </section>
   )

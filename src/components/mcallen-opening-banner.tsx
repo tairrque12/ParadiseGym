@@ -1,15 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { trackAnnouncementBarClick } from '@/lib/analytics'
 import { MCALLEN_PATH } from '@/lib/locations'
-import { isMcAllenOpen } from '@/lib/mcallen-opening'
 import { cn } from '@/lib/utils'
-
-const PRE_OPEN_LABEL =
-  'McAllen Grand Opening Nov 28- Click Here to See The McAllen Location'
 
 const OPEN_LABEL = {
   visible: 'McAllen now open',
@@ -18,15 +13,8 @@ const OPEN_LABEL = {
 
 export function McallenOpeningBanner({ collapsed }: { collapsed: boolean }) {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    setOpen(isMcAllenOpen())
-  }, [])
 
   if (pathname === MCALLEN_PATH) return null
-
-  const accessible = open ? OPEN_LABEL.accessible : PRE_OPEN_LABEL
 
   return (
     <div
@@ -39,17 +27,17 @@ export function McallenOpeningBanner({ collapsed }: { collapsed: boolean }) {
         <a
           href={MCALLEN_PATH}
           data-testid="opening-banner"
-          aria-label={accessible}
+          aria-label={OPEN_LABEL.accessible}
           onClick={() => trackAnnouncementBarClick()}
-          className="flex min-h-12 w-full items-stretch bg-[#0a0a0a] text-sm text-white"
+          className="flex min-h-12 w-full items-stretch bg-[#0B0B0C] text-sm text-alabaster"
         >
           <span className="flex min-w-0 flex-1 items-center px-4 py-2.5 text-left leading-snug">
-            {open ? OPEN_LABEL.visible : PRE_OPEN_LABEL}
+            {OPEN_LABEL.visible}
           </span>
           <span
             aria-hidden
             data-testid="opening-banner-arrow"
-            className="flex w-14 shrink-0 items-center justify-center self-stretch bg-neon text-carbon shadow-neon lg:my-1.5 lg:size-9 lg:self-center"
+            className="flex w-14 shrink-0 items-center justify-center self-stretch bg-champagne text-obsidian lg:my-1.5 lg:size-9 lg:self-center"
           >
             <ChevronRight
               className="size-8 motion-safe:animate-banner-nudge lg:size-5"
