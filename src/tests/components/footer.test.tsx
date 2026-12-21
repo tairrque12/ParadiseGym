@@ -19,6 +19,9 @@ describe('Footer', () => {
     expect(screen.queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
     expect(screen.queryByText(/gmail\.com/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/mailto:/i)).not.toBeInTheDocument()
+
+    const privacy = screen.getByRole('link', { name: /^privacy$/i })
+    expect(privacy).toHaveAttribute('href', '/privacy')
   })
 
   it('uses the McAllen address and phone when that location is selected', () => {
