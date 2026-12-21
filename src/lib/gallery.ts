@@ -4,7 +4,7 @@ export const GALLERY_IMAGE_SIZES =
 export const GALLERY_IMAGES = [
   {
     src: '/images/gallery/gym-floor.png',
-    alt: 'Paradise Gym weight floor with custom equipment and neon green accents',
+    alt: 'Paradise Gym weight floor with custom equipment',
     span: 'wide' as const,
   },
   {

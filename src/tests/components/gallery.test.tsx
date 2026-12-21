@@ -8,7 +8,7 @@ import { GALLERY_IMAGES } from '@/lib/gallery'
 vi.mock('next/navigation', () => ({ usePathname: () => '/gallery' }))
 
 describe('Gallery', () => {
-  it('renders the gallery section with all photos', () => {
+  it('renders the gallery section with Option A Obsidian polish', () => {
     render(
       <Providers>
         <Gallery />
@@ -19,13 +19,25 @@ describe('Gallery', () => {
       screen.queryByRole('button', { name: /book a free tour/i })
     ).not.toBeInTheDocument()
 
+    const section = screen.getByTestId('gallery-section')
+    expect(section.className).toContain('bg-[#131316]')
+    expect(section.className).toMatch(/pt-\[calc\(var\(--header-height/)
+
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(
-      screen.getByRole('heading', { level: 1, name: /the gym/i })
-    ).toBeInTheDocument()
+    const heading = screen.getByRole('heading', { level: 1, name: /the gym/i })
+    expect(heading).toHaveAttribute('id', 'gallery-heading')
+    expect(heading.className).toContain('font-heading')
+
+    expect(screen.getByText(/inside paradise/i)).toBeInTheDocument()
+    expect(screen.queryByText(/grand opening/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/nov\s*28/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/ABC Fitness/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('$17.99')).not.toBeInTheDocument()
 
     for (const image of GALLERY_IMAGES) {
-      expect(screen.getByRole('img', { name: image.alt })).toBeInTheDocument()
+      const photo = screen.getByRole('img', { name: image.alt })
+      expect(photo).toBeInTheDocument()
+      expect(photo.className).toContain('photo-luxury')
     }
   })
 

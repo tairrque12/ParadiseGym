@@ -149,7 +149,12 @@ describe('TourRequestModal', () => {
   })
 
   it('clears a time that the next day does not offer', async () => {
-    const user = userEvent.setup()
+    // Freeze mid-week so "Mon" is a future weekday with a 5:00 AM slot
+    // (same-day past slots are filtered out when the suite runs on Monday).
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-12-16T15:00:00-06:00'))
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<TourRequestModal open location="harlingen" onOpenChange={vi.fn()} />)
 
     await user.click(screen.getByRole('button', { name: /^Mon/ }))
