@@ -7,6 +7,17 @@ export type AnalyticsLocation = 'harlingen' | 'mcallen'
 export type TourPlacement = 'hero' | 'header' | 'mobile_menu' | 'sticky' | 'section'
 export type JoinPlacement = 'hero' | 'header' | 'mobile_menu' | 'mobile_bar'
 export type PhonePlacement = 'footer' | 'hours' | 'mobile_menu'
+export type LocationSource =
+  | 'chooser_door'
+  | 'header_toggle'
+  | 'mobile_menu'
+  | 'change_location'
+  | 'footer_switch'
+export type PlanClickSource = 'card' | 'picker'
+export type PlanPickerStay = 'week' | 'month' | 'longer'
+export type PlanPickerPay = 'commit' | 'flexible' | 'upfront' | 'none'
+export type DirectionsSource = 'directions_button' | 'address_link'
+export type SocialNetwork = 'instagram' | 'tiktok'
 
 type AnalyticsValue = string | number | boolean | null
 
@@ -54,6 +65,7 @@ export function trackMembershipRequestSubmitted(properties: {
 
 export function trackLocationSelected(properties: {
   location: AnalyticsLocation
+  source: LocationSource
 }) {
   trackEvent('location_selected', properties)
 }
@@ -68,6 +80,7 @@ export function trackJoinOnlineClick(properties: {
 export function trackPlanClick(properties: {
   plan: string
   location: AnalyticsLocation
+  source: PlanClickSource
 }) {
   trackEvent('plan_click', properties)
 }
@@ -75,6 +88,8 @@ export function trackPlanClick(properties: {
 export function trackPlanPickerResult(properties: {
   plan: string
   location: AnalyticsLocation
+  stay: PlanPickerStay
+  pay: PlanPickerPay
 }) {
   trackEvent('plan_picker_result', properties)
 }
@@ -84,6 +99,17 @@ export function trackPhoneClick(properties: {
   placement: PhonePlacement
 }) {
   trackEvent('phone_click', properties)
+}
+
+export function trackDirectionsClick(properties: {
+  location: AnalyticsLocation
+  source: DirectionsSource
+}) {
+  trackEvent('directions_click', properties)
+}
+
+export function trackSocialClick(properties: { network: SocialNetwork }) {
+  trackEvent('social_click', properties)
 }
 
 export function trackAnnouncementBarClick() {

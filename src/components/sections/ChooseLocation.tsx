@@ -111,7 +111,12 @@ export function ChooseLocation() {
                 aria-label={`Choose ${location.name}`}
                 data-testid={`chooser-door-link-${door.id}`}
                 className="absolute inset-0 z-[3] focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-led"
-                onClick={() => trackLocationSelected({ location: door.id })}
+                onClick={() =>
+                  trackLocationSelected({
+                    location: door.id,
+                    source: 'chooser_door',
+                  })
+                }
               />
 
               <Image

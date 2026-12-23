@@ -98,6 +98,7 @@ function RecurringPlan({ locationId, option }: PlanProps) {
           href={joinUrl(locationId, option.slug)}
           location={locationId}
           plan={option.name}
+          source="card"
           target="_blank"
           rel="noopener noreferrer"
           className={cn('btn w-full', recommended ? 'btn-white' : 'btn-line')}
@@ -127,6 +128,7 @@ function SinglePaymentPlan({ locationId, option }: PlanProps) {
         href={joinUrl(locationId, option.slug)}
         location={locationId}
         plan={option.name}
+        source="card"
         target="_blank"
         rel="noopener noreferrer"
         className="btn border-2 border-night hover:bg-night hover:text-white"
