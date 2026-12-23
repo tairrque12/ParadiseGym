@@ -30,8 +30,8 @@ describe('Pricing', () => {
     expect(screen.getByText('Week Pass')).toBeInTheDocument()
     expect(screen.getAllByText('$49.99').length).toBeGreaterThan(0)
     expect(screen.queryByText('6 Months Paid in Full')).not.toBeInTheDocument()
-    expect(screen.getByText(/get membership →/i)).toBeInTheDocument()
-    expect(screen.getAllByText(/start membership →/i).length).toBeGreaterThan(0)
+    expect(screen.getByText(/get membership$/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/start membership$/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/join harlingen/i).length).toBe(3)
     expect(
       screen.queryByRole('button', { name: /book a free tour/i })
@@ -51,10 +51,10 @@ describe('Pricing', () => {
     expect(pricing.getAllByRole('link')).toHaveLength(5)
 
     expect(
-      pricing.getByRole('link', { name: /get membership →/i })
+      pricing.getByRole('link', { name: /get membership$/i })
     ).toHaveAttribute('href', joinUrl('harlingen', '12_month_contract'))
     expect(
-      pricing.getByRole('link', { name: /start membership →/i })
+      pricing.getByRole('link', { name: /start membership$/i })
     ).toHaveAttribute('href', joinUrl('harlingen', 'month_to_month'))
 
     for (const slug of ['1_year_paid_in_full', 'one_month', 'week_pass'] as const) {

@@ -4,6 +4,7 @@ import { ClubHero } from '@/components/sections/ClubHero'
 import { Amenities } from '@/components/sections/Amenities'
 import { Pricing } from '@/components/sections/Pricing'
 import { HoursLocation } from '@/components/sections/HoursLocation'
+import { WelcomeBand } from '@/components/sections/WelcomeBand'
 import { Footer } from '@/components/sections/Footer'
 import { LOCATIONS } from '@/lib/locations'
 import { healthClubJsonLd, mcallenMetadata } from '@/lib/seo'
@@ -17,11 +18,12 @@ export default function McAllenPage() {
     <>
       <JsonLd data={healthClubJsonLd(mcallen)} />
       <Navbar />
-      <main className="bg-obsidian text-alabaster">
+      <main>
         <ClubHero locationId="mcallen" />
         <Amenities locationId="mcallen" includeShowers={false} />
         <Pricing locationId="mcallen" />
         <HoursLocation location={mcallen} />
+        <WelcomeBand location={mcallen} />
       </main>
       <Footer location={mcallen} />
     </>

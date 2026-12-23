@@ -10,6 +10,7 @@ import {
   type LocationId,
 } from '@/lib/locations'
 import { MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
+import { trackJoinOnlineClick } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const ROUTES = new Set([HARLINGEN_PATH, MCALLEN_PATH, '/gallery'])
@@ -106,14 +107,14 @@ export function MobileActionBar() {
       role="region"
       aria-label="Quick membership bar"
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 h-16 border-t border-white/10 bg-obsidian px-4 backdrop-blur-xl lg:hidden',
+        'fixed inset-x-0 bottom-0 z-40 h-16 border-t border-white/15 bg-night px-4 lg:hidden',
         'pb-[env(safe-area-inset-bottom)]',
         show && 'motion-safe:animate-mobile-bar-in motion-reduce:animate-none'
       )}
     >
       <div className="mx-auto flex h-full max-w-lg items-center justify-between gap-3">
-        <div className="min-w-0 text-left text-xs leading-snug text-champagne-stone">
-          <strong className="block text-[13px] font-medium uppercase tracking-[0.1em] text-alabaster">
+        <div className="min-w-0 text-left text-[13px] leading-snug text-steel">
+          <strong className="block text-base font-bold text-white">
             {location.name}
           </strong>
           {fromPrice ? <span>From {fromPrice} + tax</span> : null}
@@ -122,9 +123,12 @@ export function MobileActionBar() {
           href={joinUrl(locationId, 'mobile_bar')}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-sm bg-alabaster px-5 text-[11px] font-medium uppercase tracking-[0.16em] text-jet"
+          onClick={() =>
+            trackJoinOnlineClick({ location: locationId, placement: 'mobile_bar' })
+          }
+          className="inline-flex h-11 shrink-0 items-center justify-center rounded-[6px] bg-vinyl px-5 text-base font-semibold text-white"
         >
-          Get Membership
+          Get membership
         </a>
       </div>
     </div>

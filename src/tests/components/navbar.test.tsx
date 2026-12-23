@@ -43,7 +43,7 @@ describe('Navbar', () => {
 
     const harlingenCta = screen.getByTestId('header-cta')
     expect(harlingenCta).toHaveTextContent('Join')
-    expect(harlingenCta).toHaveClass('bg-alabaster')
+    expect(harlingenCta).toHaveClass('bg-vinyl')
     expect(harlingenCta).toHaveAttribute('href', joinUrl('harlingen', 'header'))
     expect(harlingenCta).toHaveAttribute('target', '_blank')
     expect(harlingenCta).toHaveAttribute('rel', 'noopener noreferrer')

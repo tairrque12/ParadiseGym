@@ -1,79 +1,67 @@
 import Link from 'next/link'
+import { Mark } from '@/components/Mark'
 import { TrackedPhoneLink } from '@/components/tracked-phone-link'
 import { CONTACT } from '@/lib/contact'
-import {
-  HARLINGEN_PATH,
-  LOCATIONS,
-  MCALLEN_PATH,
-  type GymLocation,
-} from '@/lib/locations'
+import { LOCATION_LIST, LOCATIONS, type GymLocation } from '@/lib/locations'
 import { GALLERY_PATH } from '@/lib/sections'
+import { cn } from '@/lib/utils'
+
+const linkClass =
+  'inline-flex min-h-11 min-w-11 items-center text-base text-steel underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-led'
 
 export function Footer({
   location = LOCATIONS.harlingen,
+  allLocations = false,
 }: {
   location?: GymLocation
+  /** The chooser belongs to neither gym, so it lists both. */
+  allLocations?: boolean
 }) {
-  const other =
-    location.id === 'mcallen' ? LOCATIONS.harlingen : LOCATIONS.mcallen
-  const switchHref = other.id === 'mcallen' ? MCALLEN_PATH : HARLINGEN_PATH
+  const listed = allLocations ? LOCATION_LIST : [location]
+  const other = location.id === 'mcallen' ? LOCATIONS.harlingen : LOCATIONS.mcallen
 
   return (
-    <footer className="border-t border-[rgba(247,245,240,0.08)] bg-[#0B0B0C] py-12 text-alabaster max-lg:pb-24">
-      <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-5 px-[22px] md:flex-row md:items-center lg:px-14">
-        <div>
-          <span className="inline-flex items-center text-[13px] font-medium uppercase tracking-[0.28em] text-alabaster lg:text-sm lg:tracking-[0.34em]">
-            Paradise Gym {location.name}
-          </span>
-          <p className="mt-1.5 text-[13px] text-champagne-stone">
-            {location.address} ·{' '}
-            <TrackedPhoneLink
-              href={location.phoneHref}
-              location={location.id}
-              placement="footer"
-              className="inline-flex min-h-11 items-center text-champagne-stone hover:text-alabaster"
-            >
-              {location.phone}
-            </TrackedPhoneLink>
-          </p>
+    <footer className={cn('bg-night pt-12 text-white', allLocations ? 'pb-12' : 'pb-12 max-lg:pb-28')}>
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-10 px-5 md:flex-row md:justify-between md:px-8 lg:px-10">
+        <div className="flex gap-6">
+          <Mark className="h-20 w-auto shrink-0 text-vinyl" />
+          <div className="flex flex-wrap gap-x-14 gap-y-6">
+            {listed.map((club) => (
+              <div key={club.id}>
+                <p className="text-lg font-bold">Paradise Gym {club.name}</p>
+                <p className="mt-1 max-w-[30ch] text-balance text-base text-steel">{club.address}</p>
+                <TrackedPhoneLink
+                  href={club.phoneHref}
+                  location={club.id}
+                  placement="footer"
+                  className={linkClass}
+                >
+                  {club.phone}
+                </TrackedPhoneLink>
+              </div>
+            ))}
+          </div>
         </div>
         <nav
           aria-label="Footer"
-          className="flex flex-wrap gap-x-7 gap-y-2"
+          className="flex flex-wrap content-start gap-x-7 md:justify-end"
         >
-          <Link
-            href={switchHref}
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.14em] text-champagne-stone hover:text-alabaster"
-          >
-            Switch to {other.name} →
-          </Link>
-          <Link
-            href={GALLERY_PATH}
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.14em] text-champagne-stone hover:text-alabaster"
-          >
+          {allLocations ? null : (
+            <Link href={other.href} className={linkClass}>
+              Switch to {other.name}
+            </Link>
+          )}
+          <Link href={GALLERY_PATH} className={linkClass}>
             Gallery
           </Link>
-          <Link
-            href="/privacy"
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.14em] text-champagne-stone hover:text-alabaster"
-          >
-            Privacy
-          </Link>
-          <Link
-            href={CONTACT.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.14em] text-champagne-stone hover:text-alabaster"
-          >
+          <Link href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className={linkClass}>
             Instagram
           </Link>
-          <Link
-            href={CONTACT.tiktok}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.14em] text-champagne-stone hover:text-alabaster"
-          >
+          <Link href={CONTACT.tiktok} target="_blank" rel="noopener noreferrer" className={linkClass}>
             TikTok
+          </Link>
+          <Link href="/privacy" className={linkClass}>
+            Privacy
           </Link>
         </nav>
       </div>

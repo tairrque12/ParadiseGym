@@ -1,5 +1,6 @@
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
 import {
+  CHECKOUT_NOTE,
   joinCtaLabel,
   joinUrl,
   LOCATIONS,
@@ -10,39 +11,29 @@ import { SECTION_IDS } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 
 const ENROLLMENT_FEE_LINE =
-  '$30 enrollment fee · $39.99 annual fee billed 90 days after join'
+  '$30 enrollment fee, plus a $39.99 annual fee billed 90 days after you join'
 
-function recurringBullets(locationId: LocationId, option: MembershipOption) {
-  const club = locationId === 'mcallen' ? 'McAllen' : 'Harlingen'
-  const included =
-    locationId === 'mcallen'
-      ? 'Infrared sauna & posing room included'
-      : 'Showers, infrared sauna & posing room included'
-
-  if (option.slug === '12_month_contract') {
-    return [
-      `Full ${club} access (5am – Midnight)`,
-      included,
-      '12-month commitment',
-    ]
-  }
-
+function recurringTerms(locationId: LocationId, option: MembershipOption) {
   return [
-    `Full ${club} access (5am – Midnight)`,
-    included,
-    'Flexible monthly — no long-term commitment',
+    `Full access to ${LOCATIONS[locationId].name}, every open hour`,
+    locationId === 'mcallen'
+      ? 'Infrared sauna and posing room'
+      : 'Showers, infrared sauna and posing room',
+    option.slug === '12_month_contract'
+      ? '12-month commitment'
+      : 'Flexible monthly, no long-term commitment',
   ]
 }
 
 function singlePaymentCopy(locationId: LocationId, option: MembershipOption) {
-  const club = locationId === 'mcallen' ? 'McAllen' : 'Harlingen'
+  const club = LOCATIONS[locationId].name
   switch (option.slug) {
     case '1_year_paid_in_full':
       return `12 months of full ${club} access. No annual maintenance fee.`
     case 'one_month':
-      return `30 days of full ${club} access paid upfront. No contract.`
+      return `30 days of full ${club} access. No contract.`
     case 'week_pass':
-      return `7 days of full ${club} access paid in full.`
+      return `7 days of full ${club} access.`
     default:
       return `Full ${club} access.`
   }
@@ -54,104 +45,92 @@ function priceParts(price: string) {
   return { amount: match[1], suffix: match[2] }
 }
 
-function RecurringCard({
-  locationId,
-  option,
-}: {
-  locationId: LocationId
-  option: MembershipOption
-}) {
+type PlanProps = { locationId: LocationId; option: MembershipOption }
+
+function RecurringPlan({ locationId, option }: PlanProps) {
   const recommended = option.slug === '12_month_contract'
   const { amount, suffix } = priceParts(option.price)
-  const ctaLabel = recommended ? 'Get Membership →' : 'Start Membership →'
 
   return (
     <article
       className={cn(
-        'flex flex-col justify-between gap-7 border p-8 text-alabaster lg:p-11',
+        'flex flex-col rounded-[6px] p-6 lg:p-9',
         recommended
-          ? 'border-champagne bg-[#0B0B0C] shadow-[0_0_0_1px_rgba(196,164,107,0.12),0_24px_60px_rgba(0,0,0,0.35)]'
-          : 'border-[rgba(247,245,240,0.08)] bg-[#131316]'
+          ? 'bg-vinyl text-white min-[900px]:col-span-7'
+          : 'bg-night text-white min-[900px]:col-span-5'
       )}
     >
-      <div>
-        <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne">
-          {recommended ? 'Recommended' : 'No Contract'}
-        </p>
-        <h3 className="mb-2.5 font-heading text-[38px] font-normal leading-[1.08]">
-          {option.name}
-        </h3>
-        <div className="mb-[22px] text-[38px] font-light tracking-[-0.02em] tabular-nums">
-          {amount}
-          <small className="text-sm font-normal text-champagne-stone">
-            {suffix || ''} {option.priceNote}
-          </small>
-        </div>
-        <ul
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h4 className="text-xl font-bold lg:text-2xl">{option.name}</h4>
+        <span
           className={cn(
-            'grid gap-2.5 border-t pt-5 text-sm text-champagne-stone',
-            recommended
-              ? 'border-[rgba(196,164,107,0.28)]'
-              : 'border-[rgba(247,245,240,0.08)]'
+            'rounded-[6px] px-3 py-1.5 text-[15px] font-semibold',
+            recommended ? 'bg-white text-night' : 'border border-white/40'
           )}
         >
-          {recurringBullets(locationId, option).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        <p className="mt-4 text-[13px] text-champagne-stone">{ENROLLMENT_FEE_LINE}</p>
+          {recommended ? 'Recommended' : 'No Contract'}
+        </span>
       </div>
-      <TrackedPlanLink
-        href={joinUrl(locationId, option.slug)}
-        location={locationId}
-        plan={option.name}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(
-          'inline-flex min-h-12 items-center justify-center rounded-sm px-7 text-[12px] font-medium uppercase tracking-[0.16em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne',
-          recommended
-            ? 'bg-[#F7F5F0] text-jet opacity-100'
-            : 'border border-[rgba(247,245,240,0.42)] bg-transparent text-alabaster'
-        )}
-      >
-        {ctaLabel}
-      </TrackedPlanLink>
+
+      <p className="mt-8 leading-none lg:mt-12">
+        <span
+          className={cn(
+            'block font-heading leading-[0.85]',
+            recommended
+              ? 'text-[clamp(5rem,23vw,7.5rem)] min-[900px]:text-[clamp(7rem,12.4vw,11.5rem)]'
+              : 'text-[clamp(4.25rem,19vw,6rem)] min-[900px]:text-[clamp(5rem,7.8vw,7.25rem)]'
+          )}
+        >
+          {amount}
+        </span>
+        <span className="mt-3 block text-lg font-semibold">
+          {suffix} {option.priceNote}
+        </span>
+      </p>
+
+      <ul className="mb-6 mt-8 space-y-2 text-base lg:text-lg">
+        {recurringTerms(locationId, option).map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+
+      <div className="mt-auto">
+        <TrackedPlanLink
+          href={joinUrl(locationId, option.slug)}
+          location={locationId}
+          plan={option.name}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn('btn w-full', recommended ? 'btn-white' : 'btn-line')}
+        >
+          {recommended ? 'Get membership' : 'Start membership'}
+        </TrackedPlanLink>
+        <p className="mt-4 text-[15px]">{ENROLLMENT_FEE_LINE}</p>
+      </div>
     </article>
   )
 }
 
-function SingleCell({
-  locationId,
-  option,
-}: {
-  locationId: LocationId
-  option: MembershipOption
-}) {
+function SinglePaymentPlan({ locationId, option }: PlanProps) {
   const { amount } = priceParts(option.price)
 
   return (
-    <article className="flex flex-col justify-between gap-5 bg-[#131316] p-7 text-alabaster lg:p-9">
-      <div>
-        <h3 className="mb-1.5 font-heading text-[28px] font-normal text-alabaster">
-          {option.name}
-        </h3>
-        <div className="mb-2 text-[26px] font-light tabular-nums text-alabaster">
-          {amount}{' '}
-          <small className="text-[13px] font-normal text-champagne-stone">
-            {option.priceNote}
-          </small>
-        </div>
-        <p className="text-sm text-champagne-stone">
-          {singlePaymentCopy(locationId, option)}
-        </p>
-      </div>
+    <article className="grid items-center gap-x-8 gap-y-3 border-t-2 border-night py-6 min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.4fr)_auto]">
+      <h4 className="text-xl font-bold lg:text-2xl">{option.name}</h4>
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="font-heading text-[2.75rem] leading-none lg:text-[3.25rem]">
+          {amount}
+        </span>
+        <span className="font-semibold">{option.priceNote}</span>
+      </p>
+      <p className="text-base">{singlePaymentCopy(locationId, option)}</p>
       <TrackedPlanLink
         href={joinUrl(locationId, option.slug)}
         location={locationId}
         plan={option.name}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-12 items-center justify-center rounded-sm border border-[rgba(247,245,240,0.42)] bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+        className="btn border-2 border-night hover:bg-night hover:text-white"
       >
         {joinCtaLabel(locationId)}
       </TrackedPlanLink>
@@ -159,71 +138,43 @@ function SingleCell({
   )
 }
 
-export function Pricing({
-  locationId = 'harlingen',
-}: {
-  locationId?: LocationId
-}) {
+export function Pricing({ locationId = 'harlingen' }: { locationId?: LocationId }) {
   const location = LOCATIONS[locationId]
-  const options = location.membershipOptions
-  const recurring = options.filter((option) => option.category === 'recurring')
-  const singlePayment = options.filter(
+  // Listed with the recommended 12-month plan first
+  const recurring = location.membershipOptions.filter(
+    (option) => option.category === 'recurring'
+  )
+  const singlePayment = location.membershipOptions.filter(
     (option) => option.category === 'single_payment'
   )
-
-  // Recommended 12 Month first, then Month to Month
-  const orderedRecurring = [...recurring].sort((a, b) => {
-    if (a.slug === '12_month_contract') return -1
-    if (b.slug === '12_month_contract') return 1
-    return 0
-  })
 
   return (
     <section
       id={SECTION_IDS.pricing}
-      className="relative scroll-mt-24 border-b border-[rgba(247,245,240,0.08)] bg-[#1A1A1F] py-[72px] text-alabaster lg:py-28"
+      className="bg-chalk py-16 text-night lg:py-28"
     >
-      <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
-        <div className="mb-11 flex max-w-[680px] flex-col gap-3.5 lg:mb-16">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
-            Membership · {location.name}
-          </p>
-          <h2
-            id="pricing-heading"
-            className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] lg:text-[62px]"
-          >
-            Membership options
-          </h2>
-          <p className="max-w-[520px] text-[15px] text-champagne-stone">
-            {locationId === 'mcallen'
-              ? '20,000 sq ft — join Paradise Gym McAllen. Choose your term and begin training today.'
-              : 'Transparent plans for Paradise Gym Harlingen. Choose your term and begin training today.'}
-          </p>
-        </div>
-
-        <p className="mb-6 border-b border-[rgba(247,245,240,0.08)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-stone">
-          Recurring
+      <div className="mx-auto max-w-[1500px] px-5 md:px-8 lg:px-10">
+        <h2
+          id="pricing-heading"
+          className="sign text-[clamp(2.75rem,8.6vw,8rem)]"
+        >
+          Membership options
+        </h2>
+        <p className="mt-5 text-lg">
+          Pick a plan for {location.name} and start training today. {CHECKOUT_NOTE}
         </p>
-        <div className="mb-14 grid grid-cols-1 gap-6 min-[900px]:grid-cols-[1.06fr_0.94fr] min-[900px]:gap-7">
-          {orderedRecurring.map((option) => (
-            <RecurringCard
-              key={option.slug}
-              locationId={locationId}
-              option={option}
-            />
+
+        <h3 className="mb-4 mt-10 text-xl font-bold lg:mt-14">Recurring</h3>
+        <div className="grid gap-3 min-[900px]:grid-cols-12">
+          {recurring.map((option) => (
+            <RecurringPlan key={option.slug} locationId={locationId} option={option} />
           ))}
         </div>
 
-        <p className="mb-6 border-b border-[rgba(247,245,240,0.08)] pb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-stone">
-          Single Payment
-        </p>
-        <div className="grid grid-cols-1 gap-px border border-[rgba(247,245,240,0.08)] bg-[rgba(247,245,240,0.08)] min-[900px]:grid-cols-3">
+        <h3 className="mb-4 mt-12 text-xl font-bold lg:mt-16">Single Payment</h3>
+        <div className="border-b-2 border-night">
           {singlePayment.map((option) => (
-            <SingleCell
-              key={option.slug}
-              locationId={locationId}
-              option={option}
-            />
+            <SinglePaymentPlan key={option.slug} locationId={locationId} option={option} />
           ))}
         </div>
       </div>

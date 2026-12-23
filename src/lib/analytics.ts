@@ -5,8 +5,8 @@ import { capturePostHogEvent } from '@/lib/posthog'
 
 export type AnalyticsLocation = 'harlingen' | 'mcallen'
 export type TourPlacement = 'hero' | 'header' | 'mobile_menu' | 'sticky' | 'section'
-export type JoinPlacement = 'hero' | 'header' | 'mobile_menu'
-export type PhonePlacement = 'footer'
+export type JoinPlacement = 'hero' | 'header' | 'mobile_menu' | 'mobile_bar'
+export type PhonePlacement = 'footer' | 'hours' | 'mobile_menu'
 
 type AnalyticsValue = string | number | boolean | null
 

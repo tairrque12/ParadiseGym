@@ -4,51 +4,37 @@
 
 @layer base {
   :root {
-    /* Equinox / Maison Athletica tokens */
-    --obsidian: #0b0b0c;
-    --alabaster: #f7f5f0;
-    --stone: #edeae2;
-    --jet: #0e0e10;
-    --graphite: #57544e;
-    --champagne-stone: #b5afa4;
-    --champagne: #c4a46b;
-    --bronze: #6e5629;
-    --rule-dark: rgba(247, 245, 240, 0.14);
-    --rule-light: rgba(14, 14, 16, 0.14);
+    /* Sampled from the gym: bench vinyl, the LED strip, black walls, chalk. */
+    --night: #0b0b0c;
+    --night-2: #151716;
+    --vinyl: #08803d;
+    --vinyl-deep: #05592a;
+    --led: #2ee892;
+    --chalk: #f0f4f1;
+    --steel: #a9b3ad;
+    --rule-dark: rgba(240, 244, 241, 0.16);
+    --rule-light: rgba(11, 11, 12, 0.18);
 
-    --background: #0b0b0c;
-    --foreground: #f7f5f0;
-    --card: #141416;
-    --card-foreground: #f7f5f0;
-    --popover: #141416;
-    --popover-foreground: #f7f5f0;
-    --primary: #f7f5f0;
-    --primary-foreground: #0e0e10;
-    --secondary: #141416;
-    --secondary-foreground: #f7f5f0;
-    --muted: #141416;
-    --muted-foreground: #b5afa4;
-    --accent: #141416;
-    --accent-foreground: #f7f5f0;
+    --background: var(--night);
+    --foreground: var(--chalk);
+    --card: var(--night-2);
+    --card-foreground: var(--chalk);
+    --popover: var(--night-2);
+    --popover-foreground: var(--chalk);
+    --primary: var(--vinyl);
+    --primary-foreground: #ffffff;
+    --secondary: var(--night-2);
+    --secondary-foreground: var(--chalk);
+    --muted: var(--night-2);
+    --muted-foreground: var(--steel);
+    --accent: var(--night-2);
+    --accent-foreground: var(--chalk);
     --destructive: #ef4444;
-    --destructive-foreground: #f7f5f0;
-    --border: rgba(247, 245, 240, 0.14);
-    --input: rgba(247, 245, 240, 0.16);
-    --ring: #c4a46b;
-    --radius: 0.0625rem;
-
-    /* Legacy aliases remapped to Equinox palette */
-    --bg: #0b0b0c;
-    --surface: #141416;
-    --surface-2: #1a1a1c;
-    --line: rgba(247, 245, 240, 0.14);
-    --line-strong: rgba(247, 245, 240, 0.28);
-    --text: #f7f5f0;
-    --text-2: #b5afa4;
-    --text-3: #57544e;
-    --neon: #c4a46b;
-    --on-neon: #0e0e10;
-    --error: #ff6b6b;
+    --destructive-foreground: #ffffff;
+    --border: var(--rule-dark);
+    --input: rgba(240, 244, 241, 0.2);
+    --ring: var(--led);
+    --radius: 0.375rem;
   }
 
   * {
@@ -72,40 +58,74 @@
   }
 
   ::selection {
-    background: #c4a46b;
-    color: #0e0e10;
+    background: var(--led);
+    color: var(--night);
+  }
+}
+
+@layer components {
+  /* Banner lettering: matches the "Welcome to Paradise" sign on the gym wall. */
+  .sign {
+    @apply font-heading uppercase;
+    font-weight: 400;
+    line-height: 0.88;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[6px] px-6 text-center text-base font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none;
+    @apply focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-current;
+  }
+  .btn-vinyl {
+    @apply bg-vinyl text-white hover:bg-white hover:text-night;
+  }
+  .btn-ink {
+    @apply bg-night text-white hover:bg-white hover:text-night;
+  }
+  .btn-white {
+    @apply bg-white text-night hover:bg-night hover:text-white;
+  }
+  .btn-line {
+    @apply border-2 border-current hover:bg-white hover:text-night;
+  }
+
+  /* The LED strip that runs along the gym wall. */
+  .led {
+    @apply block h-[3px] w-full bg-led;
+    box-shadow:
+      0 0 10px rgba(46, 232, 146, 0.85),
+      0 0 34px rgba(46, 232, 146, 0.5);
   }
 }
 
 @layer utilities {
-  /* Desaturated luxury photo treatment matching approved Equinox HTML */
-  .photo-luxury {
-    filter: contrast(1.08) saturate(0.4) brightness(0.76);
+  /* The room is dark. Lift the phone photos a little and keep their real colour. */
+  .photo-floor {
+    filter: brightness(1.22) contrast(1.02) saturate(1.12);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chooser-intro {
-    animation: chooser-fade-up 700ms ease-out both;
+  .led-on {
+    transform-origin: left;
+    animation: led-on 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
   }
 
-  #locations article {
-    animation: chooser-fade-up 900ms ease-out both;
-  }
-
-  #locations article:nth-child(2) {
-    animation-delay: 120ms;
+  .hang {
+    animation: hang 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 
-@keyframes chooser-fade-up {
+@keyframes led-on {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    transform: scaleX(0);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+@keyframes hang {
+  from {
+    transform: translateY(24px);
   }
 }
 
