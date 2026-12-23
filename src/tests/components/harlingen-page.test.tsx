@@ -27,24 +27,23 @@ describe('Harlingen club page', () => {
     expect(document.getElementById('gallery')).not.toBeInTheDocument()
   })
 
-  it('numbers every amenity that is on the page', () => {
+  it('lists every amenity that is on the page', () => {
     renderHarlingen()
 
     const amenities = within(document.getElementById('amenities') as HTMLElement)
     expect(
-      amenities.getAllByText(/0\d \/ /).map((node) => node.textContent)
-    ).toEqual(['01 / RECOVERY', '02 / THERMAL', '03 / CRAFT'])
+      amenities.getAllByRole('heading', { level: 3 }).map((node) => node.textContent)
+    ).toEqual(['Showers', 'Infrared saunas', 'Posing room'])
   })
 
   it('leads with a photographic hero and membership CTA', () => {
     renderHarlingen()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Get Membership →')
+    expect(heroJoin).toHaveTextContent('Get membership')
     expect(heroJoin).toHaveAttribute('href', `#${SECTION_IDS.pricing}`)
-    expect(heroJoin).toHaveClass('opacity-100')
     expect(screen.getByRole('img', { name: /harlingen training floor/i })).toHaveClass(
-      'photo-luxury'
+      'photo-floor'
     )
     expect(screen.getByRole('link', { name: /change location/i })).toHaveAttribute(
       'href',
@@ -64,11 +63,11 @@ describe('Harlingen club page', () => {
     expect(pricing.queryByText('$17.99')).not.toBeInTheDocument()
     expect(pricing.getByText('Recommended')).toBeInTheDocument()
 
-    expect(pricing.getByRole('link', { name: /get membership →/i })).toHaveAttribute(
+    expect(pricing.getByRole('link', { name: /get membership/i })).toHaveAttribute(
       'href',
       joinUrl('harlingen', '12_month_contract')
     )
-    expect(pricing.getByRole('link', { name: /start membership →/i })).toHaveAttribute(
+    expect(pricing.getByRole('link', { name: /start membership/i })).toHaveAttribute(
       'href',
       joinUrl('harlingen', 'month_to_month')
     )
@@ -100,7 +99,7 @@ describe('Harlingen club page', () => {
 
     expect(
       within(document.getElementById('pricing') as HTMLElement).getByRole('link', {
-        name: /get membership →/i,
+        name: /get membership/i,
       })
     ).toHaveAttribute('href', joinUrl('harlingen', '12_month_contract'))
   })

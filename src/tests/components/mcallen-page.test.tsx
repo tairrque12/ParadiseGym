@@ -41,8 +41,8 @@ describe('McAllen page', () => {
     expect(heading).toHaveTextContent(/mcallen/i)
     expect(screen.getByTestId('mcallen-opening')).toHaveTextContent(/now open/i)
     expect(
-      screen.getByRole('img', { name: /mcallen 20,000 sq ft training floor/i })
-    ).toHaveClass('photo-luxury')
+      screen.getByRole('img', { name: /dumbbell rack and welcome to paradise/i })
+    ).toHaveClass('photo-floor')
     expect(screen.getAllByText(/20,000 Sq Ft/i).length).toBeGreaterThan(0)
   })
 
@@ -102,14 +102,13 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Get Membership →')
+    expect(heroJoin).toHaveTextContent('Get membership')
     expect(heroJoin).toHaveAttribute('href', `#${SECTION_IDS.pricing}`)
-    expect(heroJoin).toHaveClass('opacity-100')
     expect(screen.queryByRole('button', { name: /book a free tour/i })).not.toBeInTheDocument()
     expect(screen.getByTestId('mcallen-opening')).toHaveTextContent(/now open/i)
     expect(screen.queryByRole('heading', { name: 'Showers' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Change location' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('link', { name: 'Change location' })).toHaveClass('min-h-11')
+    expect(screen.getByRole('link', { name: 'Change location' })).toHaveClass('btn')
     expect(screen.getByRole('link', { name: 'Change location' }).parentElement).toHaveClass(
       'gap-3'
     )
@@ -172,9 +171,9 @@ describe('McAllen page', () => {
 
     const amenities = within(document.getElementById('amenities') as HTMLElement)
     expect(
-      amenities.getAllByText(/0\d \/ /).map((node) => node.textContent)
-    ).toEqual(['01 / THERMAL', '02 / CRAFT'])
-    expect(amenities.getByRole('heading', { name: 'Infrared Saunas' })).toBeInTheDocument()
+      amenities.getAllByRole('heading', { level: 3 }).map((node) => node.textContent)
+    ).toEqual(['Infrared saunas', 'Posing room and 20,000 sq ft floor'])
+    expect(amenities.getByRole('heading', { name: 'Infrared saunas' })).toBeInTheDocument()
     expect(
       amenities.getByRole('heading', { name: /Posing Room/i })
     ).toBeInTheDocument()

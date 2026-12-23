@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const SCREENSHOT_DIR = '/opt/cursor/artifacts/paradise-slice4-qa'
+const SCREENSHOT_DIR = 'test-results/paradise-slice4-qa'
 
 const ROUTES = ['/', '/harlingen', '/mcallen', '/gallery'] as const
 
@@ -109,7 +109,7 @@ async function assertValidNavAndCtas(page: Page, route: (typeof ROUTES)[number])
     }
     const pathOnly = href.split('#')[0] || '/'
     expect(
-      ['/', '/harlingen', '/mcallen', '/gallery'].includes(pathOnly) ||
+      ['/', '/harlingen', '/mcallen', '/gallery', '/privacy'].includes(pathOnly) ||
         pathOnly.startsWith('/harlingen') ||
         pathOnly.startsWith('/mcallen') ||
         pathOnly.startsWith('/gallery'),
@@ -154,15 +154,13 @@ async function assertValidNavAndCtas(page: Page, route: (typeof ROUTES)[number])
       const harlingen = page.getByTestId('chooser-door-harlingen')
       await harlingen.hover()
       await page.waitForTimeout(450)
-      const frameBorder = await harlingen
-        .locator('[data-testid="chooser-door-champagne-frame"]')
-        .evaluate((el) => getComputedStyle(el).borderTopColor)
-      expect(frameBorder).toMatch(/196,\s*164,\s*107/)
+      const width = await harlingen.evaluate((el) => el.getBoundingClientRect().width)
+      expect(width).toBeGreaterThan(760)
     }
   }
 
   if (route === '/gallery') {
-    const photos = page.locator('img.photo-luxury')
+    const photos = page.locator('img.photo-floor')
     await expect(photos.first()).toBeVisible()
     expect(await photos.count()).toBeGreaterThanOrEqual(5)
 

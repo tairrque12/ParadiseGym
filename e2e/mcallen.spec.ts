@@ -43,7 +43,7 @@ test.describe('McAllen page', () => {
 
     await locationLink(page, /harlingen/i).click()
     await expect(page).toHaveURL(/\/harlingen$/)
-    await expect(page.getByTestId('hero-join')).toHaveText('Get Membership →')
+    await expect(page.getByTestId('hero-join')).toHaveText('Get membership')
     await expect(page.getByText('Week Pass')).toBeVisible()
   })
 
@@ -62,7 +62,7 @@ test.describe('McAllen page', () => {
     await expect(page.getByText(/opening in/i)).toHaveCount(0)
 
     await expect(page.getByTestId('hero-join')).toHaveAttribute('href', '#pricing')
-    await expect(page.locator('img.photo-luxury').first()).toBeVisible()
+    await expect(page.locator('img.photo-floor').first()).toBeVisible()
 
     await expect(page.locator('#hours').getByText('Mon – Fri')).toBeVisible()
     await expect(page.locator('#hours').getByText('5am – Midnight').first()).toBeVisible()

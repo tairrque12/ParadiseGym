@@ -1,17 +1,28 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { OpenStatus } from '@/components/open-status'
+import { TrackedPhoneLink } from '@/components/tracked-phone-link'
+import { getGymHoursForDate } from '@/lib/gym-hours'
 import { LOCATIONS, type GymLocation } from '@/lib/locations'
 import { detectMapsPlatform, getMapsUrl } from '@/lib/maps'
+import { gymClock } from '@/lib/open-status'
 import { SECTION_IDS } from '@/lib/sections'
+import { cn } from '@/lib/utils'
 
-function splitAddress(address: string) {
-  const match = address.match(/^(.+),\s*([^,]+,\s*[A-Z]{2}\s+\d{5})$/)
-  if (!match) {
-    return { street: address, cityLine: '' }
-  }
-  return { street: match[1], cityLine: match[2] }
+const DAY_START = 5 * 60
+const DAY_LENGTH = 19 * 60
+
+function toPercent(minutes: number) {
+  return ((minutes - DAY_START) / DAY_LENGTH) * 100
 }
+
+/** Any date falling on each posted row, used to look up its open window. */
+const ROWS = [
+  { sample: '2026-01-05', weekdays: [1, 2, 3, 4, 5] },
+  { sample: '2026-01-10', weekdays: [6] },
+  { sample: '2026-01-11', weekdays: [0] },
+] as const
 
 export function HoursLocation({
   location = LOCATIONS.harlingen,
@@ -19,72 +30,91 @@ export function HoursLocation({
   location?: GymLocation
 }) {
   const { address, hours, phone, phoneHref } = location
-  const { street, cityLine } = splitAddress(address)
-  const weekdayHours =
-    hours?.find((row) => /mon/i.test(row.days))?.time ?? '5am – Midnight'
+  const [clock, setClock] = useState<ReturnType<typeof gymClock> | null>(null)
+
+  useEffect(() => {
+    const update = () => setClock(gymClock())
+    update()
+    const timer = window.setInterval(update, 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const openMaps = useCallback(() => {
     const platform = detectMapsPlatform(navigator.userAgent)
-    const url = getMapsUrl(address, platform)
-    window.open(url, '_blank', 'noopener,noreferrer')
+    window.open(getMapsUrl(address, platform), '_blank', 'noopener,noreferrer')
   }, [address])
 
   return (
     <section
       id={SECTION_IDS.hours}
-      className="relative scroll-mt-24 border-b border-[rgba(247,245,240,0.08)] bg-[#131316] py-[72px] text-alabaster lg:py-28"
+      className="bg-night py-16 text-white lg:py-28"
     >
-      <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
-        <div className="mb-11 flex max-w-[680px] flex-col gap-3.5 lg:mb-16">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
-            Visit The Club
+      <div className="mx-auto grid max-w-[1500px] gap-14 px-5 md:px-8 min-[900px]:grid-cols-12 min-[900px]:gap-10 lg:px-10">
+        <div className="min-[900px]:col-span-7">
+          <h2 className="sign text-[clamp(2.75rem,6.6vw,6rem)]">Hours &amp; location</h2>
+          <OpenStatus className="mb-8 mt-5 text-lg lg:mb-10" />
+
+          <dl className="space-y-6">
+            {hours?.map((row, index) => {
+              const { sample, weekdays } = ROWS[index]
+              const open = getGymHoursForDate(sample)!
+              const today = clock
+                ? (weekdays as readonly number[]).includes(clock.weekday)
+                : false
+              const left = toPercent(open.openMinutes)
+
+              return (
+                <div key={row.days}>
+                  <div className="mb-2 flex items-baseline justify-between gap-4">
+                    <dt className="text-lg font-semibold">{row.days}</dt>
+                    <dd className="font-heading text-xl tabular-nums lg:text-2xl">
+                      {row.time}
+                    </dd>
+                  </div>
+                  <div aria-hidden className="relative h-4 rounded-[4px] bg-white/10">
+                    <span
+                      className={cn(
+                        'absolute inset-y-0 rounded-[4px]',
+                        today ? 'bg-led' : 'bg-vinyl'
+                      )}
+                      style={{
+                        left: `${left}%`,
+                        width: `${toPercent(open.closeMinutes) - left}%`,
+                      }}
+                    />
+                    {today && clock && clock.minutes >= DAY_START ? (
+                      <span
+                        className="absolute -inset-y-1.5 w-1 -translate-x-1/2 rounded-full bg-white"
+                        style={{ left: `${toPercent(clock.minutes)}%` }}
+                      />
+                    ) : null}
+                  </div>
+                </div>
+              )
+            })}
+          </dl>
+          <p className="mt-7 text-base text-steel">
+            Call the {location.name} front desk for holiday hours.
           </p>
-          <h2 className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] lg:text-[62px]">
-            Hours &amp; location
-          </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 min-[900px]:grid-cols-2 min-[900px]:gap-16">
-          <div className="border-t border-[rgba(247,245,240,0.08)] pt-6">
-            <h3 className="mb-2.5 font-heading text-[30px] font-normal text-alabaster">
-              Gym hours
-            </h3>
-            <p className="mb-2 text-xl font-medium text-alabaster">{weekdayHours}</p>
-            {hours ? (
-              <dl className="mb-5 space-y-1 text-sm text-champagne-stone">
-                {hours.map((row) => (
-                  <div key={row.days} className="flex justify-between gap-4">
-                    <dt>{row.days}</dt>
-                    <dd className="tabular-nums text-alabaster">{row.time}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-            <p className="mb-5 text-sm text-champagne-stone">
-              Call the {location.name} front desk for holiday or weekend hours.
-            </p>
-            <a
+        <div className="flex flex-col justify-end min-[900px]:col-span-5 min-[900px]:pl-6">
+          <h3 className="text-lg font-semibold text-steel">Find us</h3>
+          <p className="mb-7 mt-2 max-w-[22ch] text-balance text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-[1.1]">
+            {address}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={openMaps} className="btn btn-vinyl max-sm:w-full">
+              Get directions
+            </button>
+            <TrackedPhoneLink
               href={phoneHref}
-              className="inline-flex min-h-12 items-center justify-center rounded-sm border border-[rgba(247,245,240,0.42)] bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+              location={location.id}
+              placement="hours"
+              className="btn btn-line max-sm:w-full"
             >
               Call {phone}
-            </a>
-          </div>
-
-          <div className="border-t border-[rgba(247,245,240,0.08)] pt-6">
-            <h3 className="mb-2.5 font-heading text-[30px] font-normal text-alabaster">
-              Find us
-            </h3>
-            <p className="mb-2 text-xl font-medium text-alabaster">{street}</p>
-            <p className="mb-1 text-sm text-champagne-stone">{cityLine}</p>
-            <p className="mb-5 text-sm text-champagne-stone">{address}</p>
-            <button
-              type="button"
-              onClick={openMaps}
-              className="inline-flex min-h-12 items-center justify-center rounded-sm border border-[rgba(247,245,240,0.42)] bg-transparent px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
-            >
-              Get directions →
-            </button>
+            </TrackedPhoneLink>
           </div>
         </div>
       </div>

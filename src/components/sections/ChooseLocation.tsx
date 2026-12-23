@@ -2,142 +2,147 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { CityName } from '@/components/city-name'
+import { OpenStatus } from '@/components/open-status'
 import { trackLocationSelected } from '@/lib/analytics'
-import { HARLINGEN_PATH, MCALLEN_PATH } from '@/lib/locations'
+import { LOCATIONS, type LocationId } from '@/lib/locations'
 import { cn } from '@/lib/utils'
 
-const DOORS = [
+const DOORS: readonly {
+  id: LocationId
+  note: string
+  address: string
+  amenities: string
+  image: string
+  imageAlt: string
+  imagePosition: string
+}[] = [
   {
-    id: 'harlingen' as const,
-    href: HARLINGEN_PATH,
-    eyebrow: '01 / 7,500 Sq Ft',
-    status: 'Original Club',
-    city: 'Harlingen',
+    id: 'harlingen',
+    note: 'The original',
     address: '6201 FM 106, Unit 16A, Harlingen, TX 78550',
-    meta: '5am – Midnight · Showers · Infrared Sauna · Posing Room',
-    cta: 'Choose Harlingen',
+    amenities: 'Showers, infrared sauna, posing room',
     image: '/images/gallery/gym-floor.png',
-    imageAlt: 'Paradise Gym Harlingen floor',
+    imageAlt: 'Paradise Gym weight floor',
+    imagePosition: 'object-[center_70%]',
   },
   {
-    id: 'mcallen' as const,
-    href: MCALLEN_PATH,
-    eyebrow: '02 / 20,000 Sq Ft',
-    status: 'Now Open',
-    city: 'McAllen',
+    id: 'mcallen',
+    note: 'Now open',
     address: '1001 N. Jackson Road, McAllen, TX 78501',
-    meta: '5am – Midnight · Infrared Sauna · Posing Room',
-    cta: 'Choose McAllen',
+    amenities: 'Infrared sauna, posing room',
     image: '/images/gallery/dumbbell-rack.png',
-    imageAlt: 'Paradise Gym McAllen floor',
+    imageAlt: 'Paradise Gym dumbbell rack and Welcome to Paradise banner',
+    imagePosition: 'object-[center_40%]',
   },
-] as const
+]
+
+const LARGEST_FLOOR = Math.max(...DOORS.map((door) => LOCATIONS[door.id].sqft))
+
+/** A square whose area is proportional to the real floor. */
+function FloorSquare({ sqft }: { sqft: number }) {
+  const side = Math.sqrt(sqft / LARGEST_FLOOR) * 100
+
+  return (
+    <div className="flex size-[148px] shrink-0 items-start justify-end lg:size-[184px]">
+      <div
+        className="flex items-end border-[3px] border-led bg-night/60 p-2 leading-none text-white lg:p-2.5"
+        style={{ width: `${side}%`, height: `${side}%` }}
+      >
+        <span className="font-heading text-xl lg:text-[26px]">
+          {sqft.toLocaleString('en-US')}{' '}
+          <span className="block font-sans text-[13px] font-medium">sq ft</span>
+        </span>
+      </div>
+    </div>
+  )
+}
 
 export function ChooseLocation() {
   return (
     <div className="flex min-h-svh flex-col pt-[var(--header-height,4rem)]">
       <section
         aria-labelledby="choose-location-heading"
-        className="chooser-intro border-b border-[var(--rule-dark)] px-[22px] pb-9 pt-6 text-center lg:px-12 lg:pb-[30px] lg:pt-8"
+        className="bg-vinyl px-5 pb-6 pt-7 text-night md:px-8 lg:px-10 lg:pb-8 lg:pt-9"
       >
-        <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
-          Two Clubs · 5am – Midnight
-        </p>
         <h1
           id="choose-location-heading"
-          className="mx-auto mb-2.5 max-w-[720px] font-heading text-[42px] font-light leading-[1.04] tracking-[-0.02em] text-alabaster lg:mb-2 lg:text-[64px]"
+          className="sign hang text-[13.9vw] md:whitespace-nowrap md:text-[7.45vw]"
         >
-          Choose your <em className="font-normal italic">Paradise Gym</em>
+          Choose your Paradise Gym
         </h1>
-        <p className="mx-auto max-w-[540px] text-sm text-champagne-stone">
-          Select your location to explore amenities, hours, and membership options.
+        <p className="mt-3 text-base font-medium text-white lg:mt-4 lg:text-lg">
+          Two gyms in the Rio Grande Valley, with floor sizes drawn to scale.
         </p>
       </section>
+      <span aria-hidden className="led led-on relative z-[5]" />
 
-      <main
-        id="locations"
-        className="group/doors grid flex-1 grid-cols-1 md:grid-cols-2"
-      >
-        {DOORS.map((door, index) => (
-          <article
-            key={door.id}
-            aria-labelledby={`${door.id}-location-card`}
-            data-testid={`chooser-door-${door.id}`}
-            className={cn(
-              'group/door relative flex min-h-[360px] flex-col justify-between overflow-hidden px-6 py-7 md:min-h-[600px] md:px-14 md:pb-[52px] md:pt-10',
-              index === 0
-                ? 'border-b border-[var(--rule-dark)] md:border-b-0 md:border-r'
-                : 'border-b border-[var(--rule-dark)] md:border-b-0'
-            )}
-          >
-            {/* Single accessible link for the whole door — no nested anchors */}
-            <Link
-              href={door.href}
-              aria-label={`${door.cta} →`}
-              data-testid={`chooser-door-link-${door.id}`}
-              className="absolute inset-0 z-[3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-champagne"
-              onClick={() => trackLocationSelected({ location: door.id })}
-            />
+      <main id="locations" className="group/doors flex flex-1 flex-col md:flex-row">
+        {DOORS.map((door) => {
+          const location = LOCATIONS[door.id]
 
-            <Image
-              src={door.image}
-              alt={door.imageAlt}
-              fill
-              priority
-              sizes="(min-width: 900px) 50vw, 100vw"
-              className="photo-luxury object-cover object-[center_76%] transition-transform duration-500 ease-out motion-reduce:transform-none motion-reduce:transition-none group-hover/door:scale-[1.06] group-focus-within/door:scale-[1.06]"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.74)_0%,rgba(11,11,12,0.36)_28%,rgba(11,11,12,0.52)_55%,rgba(11,11,12,0.93)_100%)] transition-opacity duration-500 ease-out motion-reduce:transition-none group-hover/door:opacity-55 group-focus-within/door:opacity-55"
-            />
-            {/* Sibling dimmer: darkens non-active doors on desktop when either door is hovered/focused */}
-            <div
-              aria-hidden
-              data-testid="chooser-door-dimmer"
-              className="pointer-events-none absolute inset-0 z-[1] bg-transparent transition-colors duration-500 ease-out motion-reduce:transition-none md:group-hover/doors:bg-[rgba(11,11,12,0.45)] md:group-focus-within/doors:bg-[rgba(11,11,12,0.45)] md:group-hover/door:bg-transparent md:group-focus-within/door:bg-transparent"
-            />
-            {/* Inset champagne hairline — lives inside overflow:hidden so it stays visible */}
-            <div
-              aria-hidden
-              data-testid="chooser-door-champagne-frame"
-              className="pointer-events-none absolute inset-0 z-[4] border-2 border-transparent transition-colors duration-500 ease-out motion-reduce:transition-none group-hover/door:border-[#C4A46B] group-focus-within/door:border-[#C4A46B]"
-            />
+          return (
+            <article
+              key={door.id}
+              aria-labelledby={`${door.id}-location-card`}
+              data-testid={`chooser-door-${door.id}`}
+              className="group/door relative flex min-h-[480px] flex-col justify-between overflow-hidden border-b border-night p-5 text-white transition-[flex-grow] duration-500 ease-out last:border-b-0 md:focus-within:grow-[1.3] motion-reduce:transition-none md:min-h-[540px] md:basis-0 md:grow md:border-b-0 md:p-8 md:hover:grow-[1.3] lg:p-10"
+            >
+              {/* One link covers the whole door, so there are no nested anchors. */}
+              <Link
+                href={location.href}
+                aria-label={`Choose ${location.name}`}
+                data-testid={`chooser-door-link-${door.id}`}
+                className="absolute inset-0 z-[3] focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-led"
+                onClick={() => trackLocationSelected({ location: door.id })}
+              />
 
-            <div className="relative z-[2] flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.2em] text-alabaster">
-              <span>{door.eyebrow}</span>
-              <span className="text-champagne">{door.status}</span>
-            </div>
-
-            <div className="relative z-[2]">
-              <h2
-                id={`${door.id}-location-card`}
-                className="mb-3 font-heading text-[50px] font-light leading-none tracking-[-0.02em] text-alabaster lg:mb-3.5 lg:text-[76px]"
-              >
-                {door.city}
-              </h2>
-              <p className="mb-1 text-sm text-alabaster">{door.address}</p>
-              <p className="mb-6 text-xs uppercase tracking-[0.08em] text-champagne-stone lg:mb-[30px]">
-                {door.meta}
-              </p>
-              {/* Visual CTA — decorative; the door Link above is the sole interactive target */}
-              <span
+              <Image
+                src={door.image}
+                alt={door.imageAlt}
+                fill
+                priority
+                sizes="(min-width: 768px) 58vw, 100vw"
+                className={cn('photo-floor object-cover', door.imagePosition)}
+              />
+              <div
                 aria-hidden
-                className={cn(
-                  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm px-7 text-center text-[12px] font-medium uppercase tracking-[0.16em] lg:w-auto lg:min-w-[240px]',
-                  'bg-[#F7F5F0] text-[#0B0B0C] transition-colors duration-300 ease-out motion-reduce:transition-none',
-                  'group-hover/door:bg-[#C4A46B] group-hover/door:text-[#0B0B0C]',
-                  'group-focus-within/door:bg-[#C4A46B] group-focus-within/door:text-[#0B0B0C]'
-                )}
-              >
-                {door.cta}
-                <span className="inline-block transition-transform duration-300 ease-out motion-reduce:transform-none motion-reduce:transition-none group-hover/door:translate-x-1 group-focus-within/door:translate-x-1">
-                  →
+                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.25)_0%,rgba(11,11,12,0)_35%,rgba(11,11,12,0.9)_80%)]"
+              />
+              <div
+                aria-hidden
+                data-testid="chooser-door-dimmer"
+                className="pointer-events-none absolute inset-0 z-[1] transition-colors duration-500 motion-reduce:transition-none md:group-hover/doors:bg-night/55 md:group-hover/door:!bg-transparent"
+              />
+
+              <div className="relative z-[2] flex items-start justify-between gap-4">
+                <span className="rounded-[6px] bg-night px-3 py-2 text-[15px] font-semibold">
+                  {door.note}
                 </span>
-              </span>
-            </div>
-          </article>
-        ))}
+                <FloorSquare sqft={location.sqft} />
+              </div>
+
+              <div className="relative z-[2]">
+                <OpenStatus className="mb-3 text-[15px]" />
+                <h2
+                  id={`${door.id}-location-card`}
+                  className="sign mb-4 text-[clamp(3.75rem,18vw,5.5rem)] md:text-[clamp(3.5rem,7.2vw,7.5rem)]"
+                >
+                  <CityName id={door.id} />
+                </h2>
+                <p className="text-base">{door.address}</p>
+                <p className="mb-5 text-base text-steel">{door.amenities}</p>
+                {/* Decorative: the link above is the only interactive target. */}
+                <span
+                  aria-hidden
+                  className="btn btn-vinyl w-full group-hover/door:bg-white group-hover/door:text-night sm:w-auto sm:min-w-[220px]"
+                >
+                  Choose {location.name}
+                </span>
+              </div>
+            </article>
+          )
+        })}
       </main>
     </div>
   )

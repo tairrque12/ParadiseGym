@@ -77,10 +77,14 @@ describe('conversion events', () => {
     await user.click(
       within(document.getElementById('pricing') as HTMLElement).getByRole(
         'link',
-        { name: /get membership →/i }
+        { name: /get membership/i }
       )
     )
     await user.click(screen.getByRole('link', { name: CONTACT.phone }))
+    await user.click(screen.getByRole('link', { name: `Call ${CONTACT.phone}` }))
+    await user.click(
+      within(screen.getByTestId('mobile-action-bar')).getByRole('link', { hidden: true })
+    )
 
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'harlingen',
@@ -93,6 +97,15 @@ describe('conversion events', () => {
     expect(track).toHaveBeenCalledWith('phone_click', {
       location: 'harlingen',
       placement: 'footer',
+    })
+
+    expect(track).toHaveBeenCalledWith('phone_click', {
+      location: 'harlingen',
+      placement: 'hours',
+    })
+    expect(track).toHaveBeenCalledWith('join_online_click', {
+      location: 'harlingen',
+      placement: 'mobile_bar',
     })
 
     const phoneCall = vi
@@ -109,7 +122,7 @@ describe('conversion events', () => {
     await user.click(
       within(document.getElementById('pricing') as HTMLElement).getByRole(
         'link',
-        { name: /start membership →/i }
+        { name: /start membership/i }
       )
     )
     await user.click(screen.getByRole('link', { name: LOCATIONS.mcallen.phone }))

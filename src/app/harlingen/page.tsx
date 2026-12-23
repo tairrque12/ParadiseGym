@@ -4,6 +4,8 @@ import { ClubHero } from '@/components/sections/ClubHero'
 import { Amenities } from '@/components/sections/Amenities'
 import { Pricing } from '@/components/sections/Pricing'
 import { HoursLocation } from '@/components/sections/HoursLocation'
+import { FloorStrip } from '@/components/sections/FloorStrip'
+import { WelcomeBand } from '@/components/sections/WelcomeBand'
 import { Footer } from '@/components/sections/Footer'
 import { LOCATIONS } from '@/lib/locations'
 import { harlingenMetadata, healthClubJsonLd } from '@/lib/seo'
@@ -17,11 +19,13 @@ export default function HarlingenPage() {
     <>
       <JsonLd data={healthClubJsonLd(harlingen)} />
       <Navbar />
-      <main className="bg-obsidian text-alabaster">
+      <main>
         <ClubHero locationId="harlingen" />
         <Amenities locationId="harlingen" />
         <Pricing locationId="harlingen" />
+        <FloorStrip />
         <HoursLocation location={harlingen} />
+        <WelcomeBand location={harlingen} />
       </main>
       <Footer location={harlingen} />
     </>

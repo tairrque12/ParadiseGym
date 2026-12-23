@@ -1,90 +1,113 @@
 'use client'
 
+import { useState, type KeyboardEvent } from 'react'
 import Image from 'next/image'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { GALLERY_IMAGES, GALLERY_IMAGE_SIZES } from '@/lib/gallery'
-import { SectionReveal } from '@/components/motion'
 import { cn } from '@/lib/utils'
 
-function GalleryImage({
-  src,
-  alt,
-  span,
-  priority = false,
-}: {
-  src: string
-  alt: string
-  span: 'default' | 'wide' | 'tall'
-  priority?: boolean
-}) {
-  return (
-    <figure
-      className={cn(
-        'group relative overflow-hidden bg-[#0B0B0C] outline outline-1 outline-offset-[-1px] outline-[rgba(247,245,240,0.08)]',
-        span === 'wide' && 'sm:col-span-2',
-        span === 'tall' && 'sm:row-span-2'
-      )}
-    >
-      <div
-        className={cn(
-          'relative w-full',
-          span === 'tall'
-            ? 'aspect-[3/4] sm:h-full sm:min-h-[28rem] sm:aspect-auto'
-            : 'aspect-[4/3]'
-        )}
-      >
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          priority={priority}
-          className="photo-luxury object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          sizes={GALLERY_IMAGE_SIZES}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/55 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-100"
-        />
-      </div>
-    </figure>
-  )
-}
+const COUNT = GALLERY_IMAGES.length
 
 export function Gallery() {
+  const [index, setIndex] = useState(0)
+  const [open, setOpen] = useState(false)
+  const current = GALLERY_IMAGES[index]
+
+  const step = (by: number) => setIndex((value) => (value + by + COUNT) % COUNT)
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === 'ArrowRight') step(1)
+    if (event.key === 'ArrowLeft') step(-1)
+  }
+
   return (
     <section
       data-testid="gallery-section"
-      className="relative scroll-mt-[var(--header-height,4rem)] overflow-hidden border-b border-[rgba(247,245,240,0.08)] bg-[#131316] pb-16 text-alabaster pt-[calc(var(--header-height,4rem)+1.5rem)] sm:pb-20 lg:pb-28 lg:pt-[calc(var(--header-height,4rem)+2rem)]"
+      className="bg-night pb-16 pt-[calc(var(--header-height,4rem)+2.5rem)] text-white lg:pb-28 lg:pt-[calc(var(--header-height,4rem)+4rem)]"
     >
-      <div className="mx-auto max-w-[1320px] px-[22px] lg:px-14">
-        <SectionReveal className="mb-12 max-w-[680px] lg:mb-16">
-          <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
-            Inside Paradise
-          </p>
-          <h1
-            id="gallery-heading"
-            className="font-heading text-[40px] font-light leading-[1.06] tracking-[-0.015em] text-alabaster lg:text-[62px]"
-          >
-            The gym
-          </h1>
-          <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-champagne-stone">
-            7,500 sq ft of custom-built equipment and a floor built for lifters
-            who show up to work.
-          </p>
-        </SectionReveal>
+      <div className="mx-auto max-w-[1500px] px-5 md:px-8 lg:px-10">
+        <h1 id="gallery-heading" className="sign text-[clamp(4.5rem,17vw,15rem)]">
+          The gym
+        </h1>
+        <p className="mb-8 mt-5 max-w-[52ch] text-lg text-steel lg:mb-12">
+          7,500 sq ft of custom-built equipment in Harlingen, and a floor built for
+          lifters who show up to work.
+        </p>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {GALLERY_IMAGES.map((image) => (
-            <div key={image.src}>
-              <GalleryImage
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+          {GALLERY_IMAGES.map((image, i) => (
+            <button
+              key={image.src}
+              type="button"
+              aria-label={`View larger: ${image.alt}`}
+              onClick={() => {
+                setIndex(i)
+                setOpen(true)
+              }}
+              className={cn(
+                'relative aspect-[4/5] overflow-hidden rounded-[6px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-led',
+                i < 2 ? 'col-span-2 md:col-span-3' : 'md:col-span-2',
+                i === COUNT - 1 && 'max-md:col-span-2'
+              )}
+            >
+              <Image
                 src={image.src}
                 alt={image.alt}
-                span={image.span}
+                fill
                 priority={'priority' in image && image.priority}
+                sizes={i < 2 ? '(min-width: 768px) 50vw, 100vw' : GALLERY_IMAGE_SIZES}
+                className="photo-floor object-cover object-bottom transition-transform duration-500 ease-out hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
               />
-            </div>
+            </button>
           ))}
         </div>
       </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          onKeyDown={onKeyDown}
+          className="flex h-[100dvh] max-w-none flex-col gap-0 bg-night p-0 ring-0 sm:max-w-none sm:p-0"
+        >
+          <DialogTitle className="sr-only">Gym photos</DialogTitle>
+          <div className="relative m-4 mt-16 min-h-0 flex-1">
+            <Image
+              key={current.src}
+              src={current.src}
+              alt={current.alt}
+              fill
+              sizes="100vw"
+              className="photo-floor object-contain"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-4 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <button
+              type="button"
+              aria-label="Previous photo"
+              onClick={() => step(-1)}
+              className="btn btn-line size-[52px] shrink-0 !px-0"
+            >
+              <ChevronLeft aria-hidden className="size-6" />
+            </button>
+            <DialogDescription aria-live="polite" className="text-center text-base text-white">
+              {current.alt} ({index + 1} of {COUNT})
+            </DialogDescription>
+            <button
+              type="button"
+              aria-label="Next photo"
+              onClick={() => step(1)}
+              className="btn btn-line size-[52px] shrink-0 !px-0"
+            >
+              <ChevronRight aria-hidden className="size-6" />
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }

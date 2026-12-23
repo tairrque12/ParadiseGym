@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const SCREENSHOT_DIR =
-  '/cursor/stores/bot/paradise-gym-equinox/slice1-screenshots'
+  'test-results/slice1-screenshots'
 
 const FORBIDDEN = [
   'All-Club',

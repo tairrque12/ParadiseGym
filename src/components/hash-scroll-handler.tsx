@@ -2,20 +2,25 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import { MCALLEN_PATH } from '@/lib/locations'
+import { HARLINGEN_PATH, MCALLEN_PATH } from '@/lib/locations'
 
 export function HashScrollHandler() {
   const pathname = usePathname()
 
   useEffect(() => {
-    if (pathname !== '/' && pathname !== MCALLEN_PATH) return
+    if (
+      pathname !== '/' &&
+      pathname !== HARLINGEN_PATH &&
+      pathname !== MCALLEN_PATH
+    ) {
+      return
+    }
 
     const sectionId = window.location.hash.replace('#', '')
     if (!sectionId) return
 
     if (sectionId.toLowerCase() === 'tour') {
-      const next = pathname === MCALLEN_PATH ? MCALLEN_PATH : '/'
-      window.history.replaceState(null, '', `${next}${window.location.search}`)
+      window.history.replaceState(null, '', `${pathname}${window.location.search}`)
       return
     }
 

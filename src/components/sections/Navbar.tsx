@@ -11,6 +11,7 @@ import {
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, Phone, X } from 'lucide-react'
+import { Mark } from '@/components/Mark'
 import { Button } from '@/components/ui/button'
 import {
   NavigationMenu,
@@ -113,10 +114,10 @@ function LocationToggle({
             aria-current={active ? 'page' : undefined}
             onClick={onNavigate}
             className={cn(
-              'inline-flex min-h-11 items-center px-2.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 motion-reduce:transition-none',
+              'inline-flex min-h-11 items-center px-2.5 text-[15px] font-semibold transition-colors duration-200 motion-reduce:transition-none',
               active
-                ? 'border-b-2 border-champagne text-alabaster'
-                : 'border-b-2 border-transparent text-champagne-stone hover:text-alabaster'
+                ? 'border-b-[3px] border-led text-white'
+                : 'border-b-[3px] border-transparent text-steel hover:text-white'
             )}
           >
             {item.label}
@@ -179,19 +180,20 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-0 z-50 border-b border-[rgba(196,164,107,0.30)] bg-[#0B0B0C] text-alabaster shadow-[0_1px_0_rgba(196,164,107,0.30),0_10px_28px_rgba(0,0,0,0.28)]"
+      className="fixed inset-x-0 top-0 z-50 border-b border-white/15 bg-night text-white"
     >
       <div
         data-testid="nav-row"
-        className="mx-auto flex h-16 max-w-7xl flex-nowrap items-center gap-2 px-4 xl:gap-3 xl:px-6"
+        className="mx-auto flex h-16 max-w-[1500px] flex-nowrap items-center gap-2 px-5 md:px-8 lg:px-10"
       >
         <Link
           href="/"
           aria-label="Paradise Gym home"
           data-testid="wordmark"
-          className="inline-flex min-h-11 shrink-0 items-center text-[13px] font-medium uppercase tracking-[0.28em] text-alabaster focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 xl:text-sm xl:tracking-[0.34em]"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center gap-2.5 font-heading text-2xl uppercase leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-led"
         >
-          Paradise
+          <Mark className="h-9 w-auto text-led" />
+          <span className="max-[479px]:sr-only">Paradise</span>
         </Link>
 
         {!locationChooser ? (
@@ -210,8 +212,8 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                       href={href}
                       active={active}
                       className={cn(
-                        'px-2 text-sm font-medium tracking-normal text-alabaster/85 transition-colors duration-200 hover:text-alabaster motion-reduce:transition-none',
-                        active && 'text-alabaster shadow-[inset_0_-1px_0_0_rgba(247,245,240,0.85)]'
+                        'px-2.5 text-[15px] font-medium tracking-normal text-steel transition-colors duration-200 hover:text-white motion-reduce:transition-none',
+                        active && 'text-white'
                       )}
                       onClick={(event) => onSectionClick(event, href)}
                     >
@@ -226,7 +228,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
 
         <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
           {locationChooser ? (
-            <p className="hidden text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-stone sm:block lg:hidden">
+            <p className="hidden text-[15px] font-medium text-steel sm:block lg:hidden">
               Rio Grande Valley
             </p>
           ) : null}
@@ -240,7 +242,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
               size="sm"
               nativeButton={false}
               data-testid="header-cta"
-              className="hidden h-11 rounded-sm bg-alabaster px-5 text-[11px] font-medium uppercase tracking-[0.16em] text-jet hover:bg-stone lg:inline-flex"
+              className="hidden h-11 rounded-[6px] bg-vinyl px-6 text-base font-semibold text-white hover:bg-white hover:text-night lg:inline-flex"
               render={
                 <a
                   href={joinUrl(location.id, 'header')}
@@ -258,7 +260,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
             <SheetTrigger
               data-testid="mobile-menu-button"
               aria-label="Open menu"
-              className="inline-flex size-11 items-center justify-center text-alabaster transition-colors duration-200 hover:bg-white/5 lg:hidden motion-reduce:transition-none"
+              className="inline-flex size-11 items-center justify-center text-white transition-colors duration-200 hover:bg-white/5 lg:hidden motion-reduce:transition-none"
             >
               <Menu className="size-5" />
             </SheetTrigger>
@@ -267,9 +269,10 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                 <Link
                   href="/"
                   aria-label="Paradise Gym home"
-                  className="inline-flex min-h-11 items-center text-[13px] font-medium uppercase tracking-[0.28em] text-alabaster"
+                  className="inline-flex min-h-11 items-center gap-2.5 font-heading text-2xl uppercase leading-none"
                   onClick={() => setMenuOpen(false)}
                 >
+                  <Mark className="h-9 w-auto text-led" />
                   Paradise
                 </Link>
                 <SheetTitle className="sr-only">Menu</SheetTitle>
@@ -280,14 +283,14 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                   <a
                     href={location.phoneHref}
                     aria-label="Call"
-                    className="ml-auto inline-flex size-11 items-center justify-center text-alabaster hover:bg-white/5"
+                    className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
                   >
                     <Phone className="size-5" />
                   </a>
                 )}
                 <SheetClose
                   aria-label="Close menu"
-                  className="ml-auto inline-flex size-11 items-center justify-center rounded-sm text-alabaster hover:bg-white/5"
+                  className="ml-auto inline-flex size-11 items-center justify-center rounded-sm text-white hover:bg-white/5"
                 >
                   <X className="size-5" />
                 </SheetClose>
@@ -300,7 +303,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                   className="mt-6 w-full justify-stretch [&_a]:flex-1 [&_a]:justify-center"
                 />
                 {!locationChooser && (
-                  <p className="mt-4 text-sm font-medium text-champagne-stone">
+                  <p className="mt-4 text-base text-steel">
                     {location.name}
                     {location.id === 'mcallen' ? ' is now open' : ' gym'}
                   </p>
@@ -320,8 +323,8 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                               aria-current={active ? 'page' : undefined}
                               onClick={(event) => onSectionClick(event, href)}
                               className={cn(
-                                'flex h-[52px] items-center border-l px-4 text-base font-medium text-alabaster transition-colors duration-200 motion-reduce:transition-none',
-                                active ? 'border-champagne' : 'border-transparent'
+                                'flex h-16 items-center font-heading text-[32px] uppercase leading-none transition-colors duration-200 motion-reduce:transition-none',
+                                active ? 'text-led' : 'text-white'
                               )}
                             >
                               {link.label}
@@ -341,7 +344,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                       size="sm"
                       nativeButton={false}
                       data-testid="mobile-join"
-                      className="h-11 w-full rounded-sm bg-alabaster text-sm font-medium uppercase tracking-[0.14em] text-jet hover:bg-stone"
+                      className="h-[52px] w-full rounded-[6px] bg-vinyl text-base font-semibold text-white hover:bg-white hover:text-night"
                       render={
                         <a
                           href={joinUrl(location.id, 'mobile_menu')}
@@ -356,7 +359,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                     <Button
                       variant="ghost"
                       nativeButton={false}
-                      className="h-11 w-full text-sm font-medium text-alabaster hover:bg-white/5"
+                      className="h-11 w-full text-base font-semibold text-white hover:bg-white/5"
                       render={<a href={location.phoneHref} />}
                     >
                       <Phone className="size-5" />
@@ -368,16 +371,16 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                     <Link
                       href={HARLINGEN_PATH}
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 items-center justify-center rounded-sm bg-alabaster text-sm font-medium uppercase tracking-[0.14em] text-jet"
+                      className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
                     >
-                      Choose Harlingen →
+                      Choose Harlingen
                     </Link>
                     <Link
                       href={MCALLEN_PATH}
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 items-center justify-center rounded-sm border border-white/40 text-sm font-medium uppercase tracking-[0.14em] text-alabaster"
+                      className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
                     >
-                      Choose McAllen →
+                      Choose McAllen
                     </Link>
                   </div>
                 )}

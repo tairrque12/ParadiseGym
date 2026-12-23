@@ -3,9 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const SCREENSHOT_DIR =
-  '/cursor/stores/bot/paradise-gym-equinox/slice3-v2-screenshots'
+  'test-results/slice3-v2-screenshots'
 
-const HOVER_QA_DIR = '/opt/cursor/artifacts/slice3-hover-qa'
+const HOVER_QA_DIR = 'test-results/slice3-hover-qa'
 
 const FORBIDDEN = [
   'All-Club',
@@ -60,6 +60,8 @@ async function assertLuxuryHeroPhotos(page: Page) {
   await page.evaluate(async () => {
     await Promise.all(
       Array.from(document.images).map((img) => {
+        // Photos below the fold are lazy; ask for them so this cannot hang
+        img.loading = 'eager'
         if (img.complete) return Promise.resolve()
         return new Promise<void>((resolve) => {
           img.addEventListener('load', () => resolve(), { once: true })
@@ -69,7 +71,7 @@ async function assertLuxuryHeroPhotos(page: Page) {
     )
   })
 
-  const heroes = page.locator('img.photo-luxury')
+  const heroes = page.locator('img.photo-floor')
   await expect(heroes.first()).toBeVisible()
   const count = await heroes.count()
   expect(count).toBeGreaterThanOrEqual(1)
@@ -389,22 +391,18 @@ test.describe('Equinox Slice 3 — club pages', () => {
     await harlingen.hover()
     await page.waitForTimeout(550)
     const harlingenHover = await harlingen.evaluate((el) => {
-      const frame = el.querySelector('[data-testid="chooser-door-champagne-frame"]')
-      const img = el.querySelector('img')
       const siblingDimmer = el.parentElement
         ?.querySelector('[data-testid="chooser-door-mcallen"]')
         ?.querySelector('[data-testid="chooser-door-dimmer"]')
       return {
-        frameBorder: frame ? getComputedStyle(frame).borderTopColor : null,
-        imgTransform: img ? getComputedStyle(img).transform : null,
+        width: el.getBoundingClientRect().width,
         siblingDimmerBg: siblingDimmer
           ? getComputedStyle(siblingDimmer).backgroundColor
           : null,
       }
     })
-    expect(harlingenHover.frameBorder).toMatch(/196,\s*164,\s*107/)
-    expect(harlingenHover.imgTransform).toContain('matrix')
-    expect(harlingenHover.imgTransform).not.toBe('none')
+    // The hovered door widens past half the viewport
+    expect(harlingenHover.width).toBeGreaterThan(760)
     expect(harlingenHover.siblingDimmerBg).toMatch(/rgba?\(11,\s*11,\s*12/)
     await page.screenshot({
       path: path.join(HOVER_QA_DIR, 'chooser-hover-harlingen-1440.png'),
@@ -414,18 +412,17 @@ test.describe('Equinox Slice 3 — club pages', () => {
     await mcallen.hover()
     await page.waitForTimeout(550)
     const mcallenHover = await mcallen.evaluate((el) => {
-      const frame = el.querySelector('[data-testid="chooser-door-champagne-frame"]')
       const siblingDimmer = el.parentElement
         ?.querySelector('[data-testid="chooser-door-harlingen"]')
         ?.querySelector('[data-testid="chooser-door-dimmer"]')
       return {
-        frameBorder: frame ? getComputedStyle(frame).borderTopColor : null,
+        width: el.getBoundingClientRect().width,
         siblingDimmerBg: siblingDimmer
           ? getComputedStyle(siblingDimmer).backgroundColor
           : null,
       }
     })
-    expect(mcallenHover.frameBorder).toMatch(/196,\s*164,\s*107/)
+    expect(mcallenHover.width).toBeGreaterThan(760)
     expect(mcallenHover.siblingDimmerBg).toMatch(/rgba?\(11,\s*11,\s*12/)
     await page.screenshot({
       path: path.join(HOVER_QA_DIR, 'chooser-hover-mcallen-1440.png'),

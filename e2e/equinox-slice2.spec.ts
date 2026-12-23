@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const SCREENSHOT_DIR =
-  '/cursor/stores/bot/paradise-gym-equinox/slice2-screenshots'
+  'test-results/slice2-screenshots'
 
 const FORBIDDEN = [
   'All-Club',
@@ -71,7 +71,7 @@ async function assertLuxuryPhotosLoaded(page: Page) {
 
   const photoStats = await page.evaluate(() => {
     const photos = Array.from(
-      document.querySelectorAll<HTMLImageElement>('img.photo-luxury, .photo-luxury img')
+      document.querySelectorAll<HTMLImageElement>('img.photo-floor, .photo-floor img')
     )
     // Next/Image may put class on the img itself
     const doorImgs = Array.from(
@@ -88,7 +88,7 @@ async function assertLuxuryPhotosLoaded(page: Page) {
   expect(photoStats.length).toBeGreaterThanOrEqual(2)
   for (const photo of photoStats) {
     expect(photo.naturalWidth, `broken image ${photo.src}`).toBeGreaterThan(0)
-    expect(photo.className).toContain('photo-luxury')
+    expect(photo.className).toContain('photo-floor')
   }
 }
 

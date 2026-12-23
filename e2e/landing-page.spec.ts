@@ -111,10 +111,9 @@ test.describe('Location chooser home', () => {
 
     const harlingen = page.getByTestId('chooser-door-harlingen')
     await harlingen.hover()
-    await expect(harlingen.locator('img')).toHaveClass(/scale-\[1\.06\]/)
-    await expect(harlingen.getByTestId('chooser-door-champagne-frame')).toHaveClass(
-      /group-hover\/door:border-\[#C4A46B\]/
-    )
+    await expect
+      .poll(() => harlingen.evaluate((el) => el.getBoundingClientRect().width))
+      .toBeGreaterThan(760)
   })
 })
 
@@ -299,7 +298,7 @@ test.describe('Harlingen club page', () => {
       expect(heroBox).toBeTruthy()
       expect(amenitiesBox).toBeTruthy()
       expect(heroBox!.y + heroBox!.height).toBeLessThanOrEqual(amenitiesBox!.y + 2)
-      await expect(page.locator('#harlingen img.photo-luxury')).toBeVisible()
+      await expect(page.locator('#harlingen img.photo-floor')).toBeVisible()
     })
   }
 

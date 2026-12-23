@@ -6,10 +6,10 @@ export default function Home() {
   return (
     <>
       <Navbar locationChooser />
-      <div className="bg-obsidian text-alabaster">
+      <div className="bg-night text-chalk">
         <ChooseLocation />
       </div>
-      <Footer />
+      <Footer allLocations />
     </>
   )
 }
