@@ -144,8 +144,8 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
           </div>
         ) : (
           <div className="flex h-full items-end p-6 max-[899px]:hidden lg:p-9">
-            <Mark className="absolute -right-12 -top-16 -z-10 h-[420px] text-vinyl" />
-            <p className="max-w-[16ch] text-xl font-semibold lg:text-2xl">
+            <Mark className="absolute -top-16 left-[48%] -z-10 h-[420px] max-w-none text-vinyl" />
+            <p className="max-w-[9ch] text-xl font-semibold lg:text-2xl">
               {stay === 'longer' ? 'One more answer to go.' : 'Your plan shows up here.'}
             </p>
           </div>

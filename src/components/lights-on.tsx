@@ -7,16 +7,19 @@ import Image from 'next/image'
  * The page underneath is always in the HTML. The inline script shows the
  * overlay before first paint, once per browser session, and never for reduced
  * motion. Any tap, key or scroll skips it, and it works without React.
+ *
+ * Taps end it on click, not pointerdown: removing the overlay mid-tap would let
+ * the same tap open the gym door underneath.
  */
 const LENGTH_MS = 2600
 
 const INTRO_SCRIPT = `(function(){try{
 if(sessionStorage.getItem('pg-lights')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 sessionStorage.setItem('pg-lights','1');
-var r=document.documentElement,events=['pointerdown','keydown','wheel','touchmove'];
-function end(){r.removeAttribute('data-lights');events.forEach(function(e){removeEventListener(e,end)})}
+var r=document.documentElement,events=['click','keydown','wheel','touchmove'];
+function end(){r.removeAttribute('data-lights');events.forEach(function(e){removeEventListener(e,end,true)})}
 r.setAttribute('data-lights','');
-events.forEach(function(e){addEventListener(e,end,{passive:true})});
+events.forEach(function(e){addEventListener(e,end,{passive:true,capture:true})});
 setTimeout(end,${LENGTH_MS});
 }catch(e){}})()`
 
