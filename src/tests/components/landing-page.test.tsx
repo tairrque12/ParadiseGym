@@ -40,7 +40,7 @@ describe('Location chooser home', () => {
     expect(screen.queryByText(/day pass/i)).not.toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toHaveTextContent(LOCATIONS.harlingen.phone)
     expect(screen.getByRole('contentinfo')).toHaveTextContent(LOCATIONS.mcallen.phone)
-    expect(screen.queryByText(/\$/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\$[1-9]\d*\.\d\d/)).not.toBeInTheDocument()
   })
 
   it('routes to the McAllen page from the header location toggle', () => {

@@ -3,7 +3,9 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { CityName } from '@/components/city-name'
+import { EnrollmentPromo } from '@/components/enrollment-promo'
 import { OpenStatus } from '@/components/open-status'
+import { usePromoDaysLeft } from '@/context/promo-context'
 import { trackLocationSelected } from '@/lib/analytics'
 import { LOCATIONS, type LocationId } from '@/lib/locations'
 import { cn } from '@/lib/utils'
@@ -59,19 +61,34 @@ function FloorSquare({ sqft }: { sqft: number }) {
 }
 
 export function ChooseLocation() {
+  const promo = usePromoDaysLeft() !== null
+
   return (
     <div className="flex min-h-svh flex-col pt-[var(--header-height,4rem)]">
+      <EnrollmentPromo />
       <section
         aria-labelledby="choose-location-heading"
-        className="bg-vinyl px-5 pb-6 pt-7 text-night md:px-8 lg:px-10 lg:pb-8 lg:pt-9"
+        className={cn(
+          'bg-vinyl px-5 text-night md:px-8 lg:px-10',
+          // The offer takes the headline spot while it runs
+          promo
+            ? 'flex flex-wrap items-center justify-between gap-x-10 gap-y-2 py-5'
+            : 'pb-6 pt-7 lg:pb-8 lg:pt-9'
+        )}
       >
         <h1
           id="choose-location-heading"
-          className="sign hang text-[13.9vw] md:whitespace-nowrap md:text-[7.45vw]"
+          className={cn(
+            'sign hang md:whitespace-nowrap',
+            promo ? 'text-[7.3vw] md:text-[3.9vw]' : 'text-[13.9vw] md:text-[7.45vw]'
+          )}
         >
           Choose your Paradise Gym
         </h1>
-        <p className="mt-3 text-base font-medium text-white lg:mt-4 lg:text-lg">
+        <p className={cn(
+            'text-base font-medium text-white lg:text-lg',
+            !promo && 'mt-3 lg:mt-4'
+          )}>
           Two gyms in the Rio Grande Valley, with floor sizes drawn to scale.
         </p>
       </section>
@@ -86,7 +103,7 @@ export function ChooseLocation() {
               key={door.id}
               aria-labelledby={`${door.id}-location-card`}
               data-testid={`chooser-door-${door.id}`}
-              className="group/door relative flex min-h-[480px] flex-col justify-between overflow-hidden border-b border-night p-5 text-white transition-[flex-grow] duration-500 ease-out last:border-b-0 md:focus-within:grow-[1.3] motion-reduce:transition-none md:min-h-[540px] md:basis-0 md:grow md:border-b-0 md:p-8 md:hover:grow-[1.3] lg:p-10"
+              className="group/door relative flex min-h-[425px] flex-col justify-between overflow-hidden border-b border-night p-5 text-white transition-[flex-grow] duration-500 ease-out last:border-b-0 md:focus-within:grow-[1.3] motion-reduce:transition-none md:min-h-[540px] md:basis-0 md:grow md:border-b-0 md:p-8 md:hover:grow-[1.3] lg:p-10"
             >
               {/* One link covers the whole door, so there are no nested anchors. */}
               <Link

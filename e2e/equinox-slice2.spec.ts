@@ -13,7 +13,7 @@ const FORBIDDEN = [
   'Day Pass',
   'contract',
   'month',
-  '$',
+  '/mo',
 ] as const
 
 async function waitForSettled(page: Page) {

@@ -112,6 +112,11 @@
     animation: led-on 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
   }
 
+  .led-strike {
+    transform-origin: left;
+    animation: led-on 650ms cubic-bezier(0.7, 0, 0.2, 1) 700ms both;
+  }
+
   .hang {
     animation: hang 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
