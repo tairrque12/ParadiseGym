@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { OpenStatus } from '@/components/open-status'
 import { TrackedPhoneLink } from '@/components/tracked-phone-link'
+import { trackDirectionsClick } from '@/lib/analytics'
 import { getGymHoursForDate } from '@/lib/gym-hours'
 import { LOCATIONS, type GymLocation } from '@/lib/locations'
 import { detectMapsPlatform, getMapsUrl } from '@/lib/maps'
@@ -40,9 +41,13 @@ export function HoursLocation({
   }, [])
 
   const openMaps = useCallback(() => {
+    trackDirectionsClick({
+      location: location.id,
+      source: 'directions_button',
+    })
     const platform = detectMapsPlatform(navigator.userAgent)
     window.open(getMapsUrl(address, platform), '_blank', 'noopener,noreferrer')
-  }, [address])
+  }, [address, location.id])
 
   return (
     <section

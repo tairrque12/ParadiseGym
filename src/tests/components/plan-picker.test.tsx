@@ -9,17 +9,35 @@ import { joinUrl } from '@/lib/locations'
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
 const PATHS = [
-  { answers: ['A week'], plan: 'Week Pass', slug: 'week_pass' },
-  { answers: ['A month'], plan: 'One Month', slug: 'one_month' },
-  { answers: ['Longer', /lowest price/], plan: '12 Month Contract', slug: '12_month_contract' },
-  { answers: ['Longer', /no commitment/], plan: 'Month to Month', slug: 'month_to_month' },
-  { answers: ['Longer', /whole year/], plan: '1 Year Paid in Full', slug: '1_year_paid_in_full' },
+  { answers: ['A week'], plan: 'Week Pass', slug: 'week_pass', stay: 'week', pay: 'none' },
+  { answers: ['A month'], plan: 'One Month', slug: 'one_month', stay: 'month', pay: 'none' },
+  {
+    answers: ['Longer', /lowest price/],
+    plan: '12 Month Contract',
+    slug: '12_month_contract',
+    stay: 'longer',
+    pay: 'commit',
+  },
+  {
+    answers: ['Longer', /no commitment/],
+    plan: 'Month to Month',
+    slug: 'month_to_month',
+    stay: 'longer',
+    pay: 'flexible',
+  },
+  {
+    answers: ['Longer', /whole year/],
+    plan: '1 Year Paid in Full',
+    slug: '1_year_paid_in_full',
+    stay: 'longer',
+    pay: 'upfront',
+  },
 ]
 
 describe('PlanPicker', () => {
   beforeEach(() => vi.mocked(track).mockClear())
 
-  it.each(PATHS)('leads to $plan with the right club link', async ({ answers, plan, slug }) => {
+  it.each(PATHS)('leads to $plan with the right club link', async ({ answers, plan, slug, stay, pay }) => {
     const user = userEvent.setup()
     render(<PlanPicker locationId="mcallen" />)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
@@ -31,7 +49,26 @@ describe('PlanPicker', () => {
     expect(link).toHaveAttribute('href', joinUrl('mcallen', `picker-${slug}`))
     expect(link.getAttribute('href')).toContain('club=32367')
     expect(track).toHaveBeenCalledTimes(1)
-    expect(track).toHaveBeenCalledWith('plan_picker_result', { plan, location: 'mcallen' })
+    expect(track).toHaveBeenCalledWith('plan_picker_result', {
+      plan,
+      location: 'mcallen',
+      stay,
+      pay,
+    })
+  })
+
+  it('records a picker join as plan_click with source picker', async () => {
+    const user = userEvent.setup()
+    render(<PlanPicker locationId="harlingen" />)
+
+    await user.click(screen.getByRole('radio', { name: 'A week' }))
+    await user.click(screen.getByRole('link', { name: 'Join Harlingen' }))
+
+    expect(track).toHaveBeenCalledWith('plan_click', {
+      plan: 'Week Pass',
+      location: 'harlingen',
+      source: 'picker',
+    })
   })
 
   it('clears the second question when the visitor changes to a short stay', async () => {

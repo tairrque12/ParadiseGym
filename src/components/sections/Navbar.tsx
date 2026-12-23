@@ -40,7 +40,14 @@ import {
 } from '@/lib/locations'
 import { handleSectionNavClick, sectionHrefForPath } from '@/lib/section-nav'
 import { GALLERY_PATH, NAV_LINKS } from '@/lib/sections'
-import { trackJoinOnlineClick, type JoinPlacement } from '@/lib/analytics'
+import { TrackedPhoneLink } from '@/components/tracked-phone-link'
+import {
+  trackJoinOnlineClick,
+  trackLocationSelected,
+  trackPhoneClick,
+  type JoinPlacement,
+  type LocationSource,
+} from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const DESKTOP_NAV_QUERY = '(min-width: 1024px)'
@@ -89,10 +96,12 @@ function LocationToggle({
   activeId,
   onNavigate,
   className,
+  source,
 }: {
   activeId?: LocationId
   onNavigate?: () => void
   className?: string
+  source: Extract<LocationSource, 'header_toggle' | 'mobile_menu'>
 }) {
   return (
     <nav
@@ -112,7 +121,12 @@ function LocationToggle({
             key={item.id}
             href={locationToggleHref(item.id)}
             aria-current={active ? 'page' : undefined}
-            onClick={onNavigate}
+            onClick={() => {
+              if (activeId !== item.id) {
+                trackLocationSelected({ location: item.id, source })
+              }
+              onNavigate?.()
+            }}
             className={cn(
               'inline-flex min-h-11 items-center px-2.5 text-[15px] font-semibold transition-colors duration-200 motion-reduce:transition-none',
               active
@@ -235,6 +249,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
           <LocationToggle
             activeId={locationChooser ? undefined : location.id}
             className={locationChooser ? 'hidden lg:inline-flex' : undefined}
+            source="header_toggle"
           />
 
           {!locationChooser && (
@@ -280,13 +295,15 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                   Paradise Gym locations, pages, and membership
                 </SheetDescription>
                 {!locationChooser && (
-                  <a
+                  <TrackedPhoneLink
                     href={location.phoneHref}
+                    location={location.id}
+                    placement="mobile_menu"
                     aria-label="Call"
                     className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
                   >
                     <Phone className="size-5" />
-                  </a>
+                  </TrackedPhoneLink>
                 )}
                 <SheetClose
                   aria-label="Close menu"
@@ -301,6 +318,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                   activeId={locationChooser ? undefined : location.id}
                   onNavigate={() => setMenuOpen(false)}
                   className="mt-6 w-full justify-stretch [&_a]:flex-1 [&_a]:justify-center"
+                  source="mobile_menu"
                 />
                 {!locationChooser && (
                   <p className="mt-4 text-base text-steel">
@@ -361,6 +379,12 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                       nativeButton={false}
                       className="h-11 w-full text-base font-semibold text-white hover:bg-white/5"
                       render={<a href={location.phoneHref} />}
+                      onClick={() =>
+                        trackPhoneClick({
+                          location: location.id,
+                          placement: 'mobile_menu',
+                        })
+                      }
                     >
                       <Phone className="size-5" />
                       Call
@@ -370,14 +394,26 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                   <div className="grid w-full gap-2">
                     <Link
                       href={HARLINGEN_PATH}
-                      onClick={() => setMenuOpen(false)}
+                      onClick={() => {
+                        trackLocationSelected({
+                          location: 'harlingen',
+                          source: 'mobile_menu',
+                        })
+                        setMenuOpen(false)
+                      }}
                       className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
                     >
                       Choose Harlingen
                     </Link>
                     <Link
                       href={MCALLEN_PATH}
-                      onClick={() => setMenuOpen(false)}
+                      onClick={() => {
+                        trackLocationSelected({
+                          location: 'mcallen',
+                          source: 'mobile_menu',
+                        })
+                        setMenuOpen(false)
+                      }}
                       className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
                     >
                       Choose McAllen

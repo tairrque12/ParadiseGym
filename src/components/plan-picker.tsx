@@ -73,6 +73,8 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
       trackPlanPickerResult({
         plan: getMembershipOption(result)!.name,
         location: locationId,
+        stay: nextStay,
+        pay: nextStay === 'longer' && nextPay ? nextPay : 'none',
       })
     }
   }
@@ -128,6 +130,7 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
               href={joinUrl(locationId, `picker-${slug}`)}
               location={locationId}
               plan={plan.name}
+              source="picker"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-white w-full"
