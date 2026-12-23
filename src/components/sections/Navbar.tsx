@@ -94,11 +94,13 @@ function isLinkActive(href: string, pathname: string, hash: string) {
 
 function LocationToggle({
   activeId,
+  pathname,
   onNavigate,
   className,
   source,
 }: {
   activeId?: LocationId
+  pathname: string
   onNavigate?: () => void
   className?: string
   source: Extract<LocationSource, 'header_toggle' | 'mobile_menu'>
@@ -122,7 +124,9 @@ function LocationToggle({
             href={locationToggleHref(item.id)}
             aria-current={active ? 'page' : undefined}
             onClick={() => {
-              if (activeId !== item.id) {
+              // Gallery and privacy mark Harlingen current in the header, but
+              // choosing either club from those pages is still a club selection.
+              if (pathname !== locationToggleHref(item.id)) {
                 trackLocationSelected({ location: item.id, source })
               }
               onNavigate?.()
@@ -248,6 +252,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
           ) : null}
           <LocationToggle
             activeId={locationChooser ? undefined : location.id}
+            pathname={pathname}
             className={locationChooser ? 'hidden lg:inline-flex' : undefined}
             source="header_toggle"
           />
@@ -316,6 +321,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-4">
                 <LocationToggle
                   activeId={locationChooser ? undefined : location.id}
+                  pathname={pathname}
                   onNavigate={() => setMenuOpen(false)}
                   className="mt-6 w-full justify-stretch [&_a]:flex-1 [&_a]:justify-center"
                   source="mobile_menu"

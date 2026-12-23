@@ -4,8 +4,10 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { track } from '@vercel/analytics'
 import Home from '@/app/page'
+import GalleryPage from '@/app/gallery/page'
 import HarlingenPage from '@/app/harlingen/page'
 import McAllenPage from '@/app/mcallen/page'
+import PrivacyPage from '@/app/privacy/page'
 import { Providers } from '@/components/providers'
 import { CONTACT } from '@/lib/contact'
 import { LOCATIONS } from '@/lib/locations'
@@ -41,6 +43,24 @@ function renderMcAllen() {
   return render(
     <Providers>
       <McAllenPage />
+    </Providers>
+  )
+}
+
+function renderGallery() {
+  usePathname.mockReturnValue('/gallery')
+  return render(
+    <Providers>
+      <GalleryPage />
+    </Providers>
+  )
+}
+
+function renderPrivacy() {
+  usePathname.mockReturnValue('/privacy')
+  return render(
+    <Providers>
+      <PrivacyPage />
     </Providers>
   )
 }
@@ -129,6 +149,32 @@ describe('conversion events', () => {
       source: 'mobile_menu',
     })
   })
+
+  it.each([
+    ['gallery', renderGallery],
+    ['privacy', renderPrivacy],
+  ] as const)(
+    'records Harlingen and McAllen header selections from the %s page',
+    async (_page, renderPage) => {
+      const user = userEvent.setup()
+      renderPage()
+
+      const headerSwitcher = within(
+        screen.getAllByRole('navigation', { name: /gym locations/i })[0]
+      )
+      await user.click(headerSwitcher.getByRole('link', { name: /harlingen/i }))
+      await user.click(headerSwitcher.getByRole('link', { name: /mcallen/i }))
+
+      expect(track).toHaveBeenCalledWith('location_selected', {
+        location: 'harlingen',
+        source: 'header_toggle',
+      })
+      expect(track).toHaveBeenCalledWith('location_selected', {
+        location: 'mcallen',
+        source: 'header_toggle',
+      })
+    }
+  )
 
   it('records Harlingen membership clicks and the footer phone tap', async () => {
     const user = userEvent.setup()
