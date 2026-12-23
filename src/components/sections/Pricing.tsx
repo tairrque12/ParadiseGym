@@ -1,4 +1,5 @@
 import { EnrollmentTerms } from '@/components/enrollment-promo'
+import { PlanPicker } from '@/components/plan-picker'
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
 import {
   CHECKOUT_NOTE,
@@ -161,6 +162,8 @@ export function Pricing({ locationId = 'harlingen' }: { locationId?: LocationId 
         <p className="mt-5 text-lg">
           Pick a plan for {location.name} and start training today. {CHECKOUT_NOTE}
         </p>
+
+        <PlanPicker locationId={locationId} />
 
         <h3 className="mb-4 mt-10 text-xl font-bold lg:mt-14">Recurring</h3>
         <div className="grid gap-3 min-[900px]:grid-cols-12">
