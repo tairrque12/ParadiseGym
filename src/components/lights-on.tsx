@@ -9,14 +9,15 @@ import Image from 'next/image'
  * motion. Any tap, key or scroll skips it, and it works without React.
  *
  * Taps end it on click, not pointerdown: removing the overlay mid-tap would let
- * the same tap open the gym door underneath.
+ * the same tap open the gym door underneath. Swipes end it on scroll for the same
+ * reason: a finger that wobbles sends touchmove and then still clicks.
  */
 const LENGTH_MS = 2600
 
 const INTRO_SCRIPT = `(function(){try{
 if(sessionStorage.getItem('pg-lights')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 sessionStorage.setItem('pg-lights','1');
-var r=document.documentElement,events=['click','keydown','wheel','touchmove'];
+var r=document.documentElement,events=['click','keydown','wheel','scroll'];
 function end(){r.removeAttribute('data-lights');events.forEach(function(e){removeEventListener(e,end,true)})}
 r.setAttribute('data-lights','');
 events.forEach(function(e){addEventListener(e,end,{passive:true,capture:true})});
