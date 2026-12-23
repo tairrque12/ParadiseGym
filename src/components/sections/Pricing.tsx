@@ -1,3 +1,5 @@
+import { EnrollmentTerms } from '@/components/enrollment-promo'
+import { PlanPicker } from '@/components/plan-picker'
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
 import {
   CHECKOUT_NOTE,
@@ -9,9 +11,6 @@ import {
 import type { MembershipOption } from '@/lib/membership-options'
 import { SECTION_IDS } from '@/lib/sections'
 import { cn } from '@/lib/utils'
-
-const ENROLLMENT_FEE_LINE =
-  '$30 enrollment fee, plus a $39.99 annual fee billed 90 days after you join'
 
 function recurringTerms(locationId: LocationId, option: MembershipOption) {
   return [
@@ -105,7 +104,7 @@ function RecurringPlan({ locationId, option }: PlanProps) {
         >
           {recommended ? 'Get membership' : 'Start membership'}
         </TrackedPlanLink>
-        <p className="mt-4 text-[15px]">{ENROLLMENT_FEE_LINE}</p>
+        <EnrollmentTerms />
       </div>
     </article>
   )
@@ -163,6 +162,8 @@ export function Pricing({ locationId = 'harlingen' }: { locationId?: LocationId 
         <p className="mt-5 text-lg">
           Pick a plan for {location.name} and start training today. {CHECKOUT_NOTE}
         </p>
+
+        <PlanPicker locationId={locationId} />
 
         <h3 className="mb-4 mt-10 text-xl font-bold lg:mt-14">Recurring</h3>
         <div className="grid gap-3 min-[900px]:grid-cols-12">

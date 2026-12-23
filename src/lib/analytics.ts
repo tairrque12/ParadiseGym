@@ -72,6 +72,13 @@ export function trackPlanClick(properties: {
   trackEvent('plan_click', properties)
 }
 
+export function trackPlanPickerResult(properties: {
+  plan: string
+  location: AnalyticsLocation
+}) {
+  trackEvent('plan_picker_result', properties)
+}
+
 export function trackPhoneClick(properties: {
   location: AnalyticsLocation
   placement: PhonePlacement

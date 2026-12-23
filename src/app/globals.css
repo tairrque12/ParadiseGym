@@ -99,6 +99,101 @@
   }
 }
 
+/* Landing page opening, see components/lights-on.tsx */
+.lights-on {
+  display: none;
+}
+
+html[data-lights] .lights-on {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  overflow: hidden;
+  background: var(--night);
+  animation: lights-lift 600ms cubic-bezier(0.7, 0, 0.2, 1) 2000ms both;
+}
+
+/* Covers the viewport at the photo's own ratio, so the strip stays aligned. */
+.lights-room {
+  --h: max(100svh, calc(100vw * 1024 / 791));
+  position: absolute;
+  top: calc((100svh - var(--h)) * 0.17);
+  left: 50%;
+  height: var(--h);
+  aspect-ratio: 791 / 1024;
+  transform: translateX(-50%);
+}
+
+.lights-dark {
+  position: absolute;
+  inset: 0;
+  background: var(--night);
+  opacity: 0;
+}
+
+html[data-lights] .lights-dark {
+  animation: lights-strike 1000ms linear 950ms both;
+}
+
+.lights-strip {
+  stroke: var(--led);
+  stroke-dasharray: 1;
+}
+
+html[data-lights] .lights-strip line {
+  animation: lights-draw 750ms cubic-bezier(0.6, 0, 0.2, 1) 200ms both;
+}
+
+/* The fee strike waits for the lights. */
+html[data-lights] .led-strike,
+html[data-lights] .led-on {
+  animation-play-state: paused;
+}
+
+@keyframes lights-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Shop lights catching: two flickers, then on. */
+@keyframes lights-strike {
+  0% {
+    opacity: 0.97;
+  }
+  8% {
+    opacity: 0.55;
+  }
+  14%,
+  26% {
+    opacity: 0.9;
+  }
+  32% {
+    opacity: 0.35;
+  }
+  38%,
+  46% {
+    opacity: 0.7;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes lights-lift {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
 @layer utilities {
   /* The room is dark. Lift the phone photos a little and keep their real colour. */
   .photo-floor {
@@ -110,6 +205,11 @@
   .led-on {
     transform-origin: left;
     animation: led-on 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+  }
+
+  .led-strike {
+    transform-origin: left;
+    animation: led-on 650ms cubic-bezier(0.7, 0, 0.2, 1) 700ms both;
   }
 
   .hang {

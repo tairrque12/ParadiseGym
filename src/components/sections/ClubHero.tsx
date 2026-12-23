@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { CityName } from '@/components/city-name'
+import { EnrollmentHeroNote } from '@/components/enrollment-promo'
 import { MapAddressLink } from '@/components/map-address-link'
 import { OpenStatus } from '@/components/open-status'
 import { LOCATIONS, type LocationId } from '@/lib/locations'
@@ -101,6 +102,7 @@ export function ClubHero({ locationId }: { locationId: LocationId }) {
               <OpenStatus />
             </div>
             <MapAddressLink address={location.address} />
+            <EnrollmentHeroNote />
 
             <div data-hero-cta="" className="mt-5 flex flex-wrap items-center gap-3">
               <a

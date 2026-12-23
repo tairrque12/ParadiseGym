@@ -62,7 +62,9 @@ function usePricingCtasInView(pathname: string) {
       (entries) => {
         setInView(entries.some((entry) => entry.isIntersecting))
       },
-      { threshold: 0.15 }
+      // The section is several screens tall, so measure from the viewport, not a
+      // share of the section: hide once it reaches the lower third.
+      { rootMargin: '0px 0px -35% 0px' }
     )
 
     observer.observe(pricing)
