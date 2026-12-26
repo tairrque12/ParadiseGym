@@ -9,18 +9,23 @@ import {
   INDEXABLE_PATHS,
   OG_IMAGE_ALT,
   OG_IMAGE_PATH,
+  ROBOTS_DISALLOW_PATHS,
+  ROBOTS_USER_AGENTS,
   SITE_ORIGIN,
   absoluteUrl,
   galleryMetadata,
   galleryPageCopy,
+  gymLocationJsonLd,
   harlingenMetadata,
   harlingenPageCopy,
   healthClubJsonLd,
+  homeLocationsJsonLd,
   homePageCopy,
   jsonLdScriptContent,
   mcallenMetadata,
   mcallenPageCopy,
   rootMetadata,
+  websiteJsonLd,
 } from '@/lib/seo'
 
 const FORBIDDEN_KEYS = [
@@ -85,10 +90,19 @@ describe('sitemap and robots', () => {
   })
 
   it('allows crawling and points at the sitemap', () => {
-    expect(robots()).toEqual({
-      rules: { userAgent: '*', allow: '/' },
-      sitemap: 'https://www.paradisegymofficial.com/sitemap.xml',
-    })
+    const config = robots()
+    expect(config.sitemap).toBe('https://www.paradisegymofficial.com/sitemap.xml')
+    expect(Array.isArray(config.rules)).toBe(true)
+    const rules = config.rules as {
+      userAgent: string
+      allow: string
+      disallow: string[]
+    }[]
+    expect(rules.map((rule) => rule.userAgent)).toEqual([...ROBOTS_USER_AGENTS])
+    for (const rule of rules) {
+      expect(rule.allow).toBe('/')
+      expect(rule.disallow).toEqual([...ROBOTS_DISALLOW_PATHS])
+    }
   })
 })
 
@@ -184,13 +198,35 @@ describe('page metadata', () => {
   })
 })
 
-describe('HealthClub JSON-LD', () => {
+describe('WebSite and location JSON-LD', () => {
+  it('describes the public site from home page copy', () => {
+    const data = websiteJsonLd()
+    expect(data).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Paradise Gym',
+      url: 'https://www.paradisegymofficial.com',
+      description: homePageCopy().description,
+    })
+    expect(() => JSON.parse(jsonLdScriptContent(data))).not.toThrow()
+  })
+
+  it('bundles both club locations on the home chooser graph', () => {
+    const graph = homeLocationsJsonLd()
+    expect(graph['@graph']).toHaveLength(2)
+    expect(graph['@graph'].map((node) => node.name)).toEqual([
+      'Paradise Gym Harlingen',
+      'Paradise Gym McAllen',
+    ])
+    expect(() => JSON.parse(jsonLdScriptContent(graph))).not.toThrow()
+  })
+
   it('describes the Harlingen club from the posted contact data', () => {
-    const data = healthClubJsonLd(LOCATIONS.harlingen)
+    const data = gymLocationJsonLd(LOCATIONS.harlingen)
 
     expect(data).toEqual({
       '@context': 'https://schema.org',
-      '@type': 'HealthClub',
+      '@type': ['ExerciseGym', 'LocalBusiness'],
       name: 'Paradise Gym Harlingen',
       url: 'https://www.paradisegymofficial.com/harlingen',
       telephone: CONTACT.phone,
@@ -233,12 +269,18 @@ describe('HealthClub JSON-LD', () => {
     })
   })
 
+  it('keeps healthClubJsonLd as an alias for gymLocationJsonLd', () => {
+    expect(healthClubJsonLd(LOCATIONS.harlingen)).toEqual(
+      gymLocationJsonLd(LOCATIONS.harlingen)
+    )
+  })
+
   it('describes McAllen with its own phone, hours, and club photo', () => {
-    const data = healthClubJsonLd(LOCATIONS.mcallen)
+    const data = gymLocationJsonLd(LOCATIONS.mcallen)
 
     expect(data).toEqual({
       '@context': 'https://schema.org',
-      '@type': 'HealthClub',
+      '@type': ['ExerciseGym', 'LocalBusiness'],
       name: 'Paradise Gym McAllen',
       url: 'https://www.paradisegymofficial.com/mcallen',
       telephone: LOCATIONS.mcallen.phone,

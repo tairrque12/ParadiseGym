@@ -1,6 +1,6 @@
-import { jsonLdScriptContent, type HealthClubJsonLd } from '@/lib/seo'
+import { jsonLdScriptContent, type JsonLdPayload } from '@/lib/seo'
 
-export function JsonLd({ data }: { data: HealthClubJsonLd }) {
+export function JsonLd({ data }: { data: JsonLdPayload }) {
   return (
     <script
       type="application/ld+json"

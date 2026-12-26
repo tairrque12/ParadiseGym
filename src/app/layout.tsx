@@ -5,7 +5,8 @@ import './globals.css'
 import { cn } from '@/lib/utils'
 import { Providers } from '@/components/providers'
 import { promoDaysLeft } from '@/lib/promo'
-import { rootMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/json-ld'
+import { rootMetadata, websiteJsonLd } from '@/lib/seo'
 
 const display = Protest_Strike({
   subsets: ['latin'],
@@ -32,6 +33,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <JsonLd data={websiteJsonLd()} />
+      </head>
       <body
         className={cn(
           'min-h-screen bg-night font-sans text-chalk antialiased',
