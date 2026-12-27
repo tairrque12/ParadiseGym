@@ -45,7 +45,7 @@ describe('PlanPicker', () => {
     for (const name of answers) await user.click(screen.getByRole('radio', { name }))
 
     expect(screen.getByText(plan)).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: 'Join McAllen' })
+    const link = screen.getByRole('link', { name: `Join Online — ${plan}` })
     expect(link).toHaveAttribute('href', joinUrl('mcallen', `picker-${slug}`))
     expect(link.getAttribute('href')).toContain('club=32367')
     expect(track).toHaveBeenCalledTimes(1)
@@ -54,6 +54,7 @@ describe('PlanPicker', () => {
       location: 'mcallen',
       stay,
       pay,
+      source: 'picker',
     })
   })
 
@@ -62,7 +63,7 @@ describe('PlanPicker', () => {
     render(<PlanPicker locationId="harlingen" />)
 
     await user.click(screen.getByRole('radio', { name: 'A week' }))
-    await user.click(screen.getByRole('link', { name: 'Join Harlingen' }))
+    await user.click(screen.getByRole('link', { name: 'Join Online — Week Pass' }))
 
     expect(track).toHaveBeenCalledWith('plan_click', {
       plan: 'Week Pass',

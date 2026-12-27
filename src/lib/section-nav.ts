@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { safely } from '@/lib/dom'
 import { HARLINGEN_PATH, MCALLEN_PATH } from '@/lib/locations'
 
 export function sectionHrefForPath(href: string, pathname: string): string {
@@ -25,7 +26,7 @@ export function scrollToSection(
   const next =
     pathname === '/' ? `/#${sectionId}` : `${pathname}#${sectionId}`
   const current = `${window.location.pathname}${window.location.hash}`
-  if (current !== next) window.history.pushState(null, '', next)
+  if (current !== next) safely(() => window.history.pushState(null, '', next))
   return true
 }
 

@@ -6,6 +6,7 @@ import {
   type GymLocation,
   type LocationHours,
 } from '@/lib/locations'
+import { FROM_PRICE, MEMBERSHIP_OPTIONS } from '@/lib/membership-options'
 
 export const SITE_NAME = 'Paradise Gym'
 export const SITE_ORIGIN = 'https://www.paradisegymofficial.com'
@@ -71,10 +72,12 @@ type OpeningHoursSpecification = {
 
 export type GymLocationJsonLd = {
   '@context': 'https://schema.org'
-  '@type': ['ExerciseGym', 'LocalBusiness']
+  '@type': ['ExerciseGym', 'HealthClub', 'LocalBusiness']
+  '@id': string
   name: string
   url: string
   telephone: string
+  priceRange: string
   image?: string
   address: PostalAddress
   sameAs: string[]
@@ -198,8 +201,16 @@ function toOpeningHours(
   })
 }
 
+/** Lowest to highest posted membership price. */
+function postedPriceRange(): string {
+  const prices = MEMBERSHIP_OPTIONS.map((option) =>
+    Number(option.price.replace(/[^\d.]/g, ''))
+  )
+  return `$${Math.min(...prices)}–$${Math.max(...prices)}`
+}
+
 /**
- * ExerciseGym + LocalBusiness for one location. Hours come only from that
+ * ExerciseGym + HealthClub + LocalBusiness for one location. Hours come only from that
  * location's posted `hours`. sameAs is the Instagram and TikTok profiles
  * already in CONTACT — there is no Google Business URL on the site yet. No
  * ratings, reviews, or coordinates.
@@ -207,10 +218,12 @@ function toOpeningHours(
 export function gymLocationJsonLd(location: GymLocation): GymLocationJsonLd {
   const data: GymLocationJsonLd = {
     '@context': 'https://schema.org',
-    '@type': ['ExerciseGym', 'LocalBusiness'],
+    '@type': ['ExerciseGym', 'HealthClub', 'LocalBusiness'],
+    '@id': `${absoluteUrl(location.href)}#gym`,
     name: `${SITE_NAME} ${location.name}`,
     url: absoluteUrl(location.href),
     telephone: location.phone,
+    priceRange: postedPriceRange(),
     address: parseAddress(location.address),
     sameAs: [CONTACT.instagram, CONTACT.tiktok],
   }
@@ -285,16 +298,16 @@ function locationPageCopy(location: GymLocation): PageCopy {
   const hours = location.hours ? formatPostedHours(location.hours) : ''
 
   return {
-    title: `${SITE_NAME} ${location.name}`,
-    description: `${SITE_NAME} at ${location.address}. Hours: ${hours}. Phone ${location.phone}.`,
+    title: `${SITE_NAME} ${location.name}, TX — ${location.sqft.toLocaleString('en-US')} Sq Ft Strength Gym & Sauna`,
+    description: `Strength and bodybuilding gym in ${location.name}, TX with infrared sauna and a posing room. ${FROM_PRICE} + tax. ${location.address}. ${hours}. ${location.phone}.`,
     path: location.href,
   }
 }
 
 export function homePageCopy(): PageCopy {
   return {
-    title: `${SITE_NAME} — Choose Your Location`,
-    description: `${SITE_NAME} clubs in Harlingen and McAllen, Texas. Choose your Rio Grande Valley location for amenities, hours, and membership options. Open 5am–Midnight.`,
+    title: `${SITE_NAME} — Harlingen & McAllen, TX Strength & Bodybuilding Gyms`,
+    description: `Strength and bodybuilding gyms in Harlingen and McAllen, TX. Infrared sauna, posing room, and memberships from ${MEMBERSHIP_OPTIONS[0].price} + tax. Open weekdays 5am–midnight.`,
     path: '/',
   }
 }
@@ -309,8 +322,8 @@ export function mcallenPageCopy(): PageCopy {
 
 export function galleryPageCopy(): PageCopy {
   return {
-    title: `${SITE_NAME} Gallery`,
-    description: `Photos of the ${SITE_NAME} floor in ${LOCATIONS.harlingen.name}, Texas.`,
+    title: `${SITE_NAME} Gallery — Harlingen & McAllen, TX`,
+    description: `Photos of the ${SITE_NAME} floor, with links to both Rio Grande Valley gyms: ${LOCATIONS.harlingen.name} and ${LOCATIONS.mcallen.name}, Texas.`,
     path: '/gallery',
   }
 }
@@ -323,11 +336,15 @@ export function privacyPageCopy(): PageCopy {
   }
 }
 
+type SocialImage = { path: string; alt: string; width: number; height: number }
+
 function pageMetadata(
   copy: PageCopy,
-  image: { path: string; alt: string } = {
+  image: SocialImage = {
     path: OG_IMAGE_PATH,
     alt: OG_IMAGE_ALT,
+    width: 915,
+    height: 1024,
   }
 ): Metadata {
   const url = absoluteUrl(copy.path)
@@ -344,13 +361,20 @@ function pageMetadata(
       siteName: SITE_NAME,
       locale: 'en_US',
       type: 'website',
-      images: [{ url: imageUrl, alt: image.alt }],
+      images: [
+        {
+          url: imageUrl,
+          alt: image.alt,
+          width: image.width,
+          height: image.height,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: copy.title,
       description: copy.description,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: image.alt }],
     },
   }
 }
@@ -363,11 +387,15 @@ export const rootMetadata: Metadata = {
 export const harlingenMetadata: Metadata = pageMetadata(harlingenPageCopy(), {
   path: HARLINGEN_OG_IMAGE_PATH,
   alt: HARLINGEN_OG_IMAGE_ALT,
+  width: 915,
+  height: 1024,
 })
 
 export const mcallenMetadata: Metadata = pageMetadata(mcallenPageCopy(), {
   path: MCALLEN_OG_IMAGE_PATH,
   alt: MCALLEN_OG_IMAGE_ALT,
+  width: 791,
+  height: 1024,
 })
 
 export const galleryMetadata: Metadata = pageMetadata(galleryPageCopy())

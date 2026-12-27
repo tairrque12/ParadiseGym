@@ -117,7 +117,14 @@ async function assertValidNavAndCtas(page: Page, route: (typeof ROUTES)[number])
     ).toBe(true)
   }
 
-  if (route === '/harlingen' || route === '/gallery') {
+  if (route === '/gallery') {
+    for (const club of ['32265', '32367']) {
+      expect(hrefs.some((href) => href.includes(`club=${club}`))).toBe(true)
+    }
+    expect(hrefs).toEqual(expect.arrayContaining(['/harlingen', '/mcallen']))
+  }
+
+  if (route === '/harlingen') {
     const joinLinks = hrefs.filter(
       (h) => h.includes('club=') || h.includes('onlinejoin')
     )

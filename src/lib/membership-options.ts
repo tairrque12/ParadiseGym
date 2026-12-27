@@ -58,6 +58,29 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   },
 ]
 
+/** The lowest monthly price, shown wherever a club is introduced. */
+export const FROM_PRICE = `From ${MEMBERSHIP_OPTIONS[0].price}`
+
+export const ENROLLMENT_FEE = '$30'
+
+/** Charged on both recurring plans. */
+export const ANNUAL_FEE = {
+  amount: '$39.99',
+  timing: 'billed 90 days after you join',
+} as const
+
+/**
+ * Walk-in day passes, off until the club confirms a price. To publish one, set
+ * for example `mcallen: { price: '$00.00' }` and it shows in the pricing FAQ.
+ */
+export const WALK_IN_DAY_PASS: Record<
+  'harlingen' | 'mcallen',
+  { price: string } | null
+> = {
+  harlingen: null,
+  mcallen: null,
+}
+
 const MEMBERSHIP_OPTION_BY_SLUG = Object.fromEntries(
   MEMBERSHIP_OPTIONS.map((option) => [option.slug, option])
 ) as Record<MembershipType, MembershipOption>

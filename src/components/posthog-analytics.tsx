@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { safely } from '@/lib/dom'
 import { recordWebPageLoadMetric } from '@/lib/metrics'
 import {
   handlePostHogPathChange,
@@ -21,7 +22,8 @@ function schedulePageLoadMetric(
 
   const run = () => {
     timerId = window.setTimeout(() => {
-      void recordWebPageLoadMetric(pathname)
+      // A failed metric must not surface as an unhandled rejection
+      Promise.resolve(recordWebPageLoadMetric(pathname)).catch(() => {})
     }, 0)
     onScheduled(timerId)
   }
@@ -44,12 +46,12 @@ export function PostHogAnalytics() {
   const pathname = usePathname()
 
   useEffect(() => {
-    initPostHog()
+    safely(() => void initPostHog())
   }, [])
 
   useEffect(() => {
     if (!pathname) return
-    handlePostHogPathChange(pathname)
+    safely(() => handlePostHogPathChange(pathname))
 
     let loadTimerId: number | undefined
     const cleanup = schedulePageLoadMetric(pathname, (id) => {

@@ -8,6 +8,9 @@ export const SECTION_IDS = {
 
 export type SectionId = (typeof SECTION_IDS)[keyof typeof SECTION_IDS]
 
+/** The plan picker, inside the pricing section. */
+export const PLAN_PICKER_ID = 'find-your-plan'
+
 export const GALLERY_PATH = '/gallery' as const
 
 export const NAV_LINKS = [

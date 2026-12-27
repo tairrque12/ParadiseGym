@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 import { cn } from '@/lib/utils'
 import { Providers } from '@/components/providers'
+import { BOOT_SCRIPT } from '@/lib/boot-script'
 import { promoDaysLeft } from '@/lib/promo'
 import { JsonLd } from '@/components/json-ld'
 import { rootMetadata, websiteJsonLd } from '@/lib/seo'
@@ -34,6 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <JsonLd data={websiteJsonLd()} />
       </head>
       <body

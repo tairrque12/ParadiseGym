@@ -1,12 +1,14 @@
 import Image from 'next/image'
 import { CityName } from '@/components/city-name'
-import { EnrollmentHeroNote } from '@/components/enrollment-promo'
+import { EnrollmentNote } from '@/components/enrollment-promo'
 import { MapAddressLink } from '@/components/map-address-link'
 import { OpenStatus } from '@/components/open-status'
+import { TrackedJoinLink } from '@/components/tracked-join-link'
 import { TrackedLocationLink } from '@/components/tracked-location-link'
 import { LOCATIONS, type LocationId } from '@/lib/locations'
 import { MCALLEN_NOW_OPEN_LABEL } from '@/lib/mcallen-opening'
-import { SECTION_IDS } from '@/lib/sections'
+import { FROM_PRICE } from '@/lib/membership-options'
+import { PLAN_PICKER_ID } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 
 const HERO: Record<
@@ -42,6 +44,13 @@ const HERO: Record<
   },
 }
 
+const HIGHLIGHTS = [
+  'Custom equipment',
+  'Infrared sauna',
+  'Posing room',
+  'Weekdays 5am–midnight',
+] as const
+
 export function ClubHero({ locationId }: { locationId: LocationId }) {
   const location = LOCATIONS[locationId]
   const hero = HERO[locationId]
@@ -49,7 +58,7 @@ export function ClubHero({ locationId }: { locationId: LocationId }) {
   const facts = [
     { label: 'The floor', value: hero.floor },
     { label: 'Weekdays', value: '5am – Midnight' },
-    { label: 'Membership', value: 'From $39.99/mo' },
+    { label: 'Weekends', value: 'Sat 8–8, Sun 9–5' },
   ]
 
   return (
@@ -61,7 +70,7 @@ export function ClubHero({ locationId }: { locationId: LocationId }) {
       )}
     >
       <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[min(760px,calc(100svh-10rem))] md:justify-end">
-        <div className="relative h-[44svh] min-h-[280px] w-full md:absolute md:inset-y-0 md:right-0 md:-z-10 md:h-auto md:w-[46%]">
+        <div className="relative h-[26svh] min-h-[180px] w-full md:absolute md:inset-y-0 md:right-0 md:-z-10 md:h-auto md:w-[46%]">
           <Image
             src={hero.image}
             alt={hero.imageAlt}
@@ -91,36 +100,60 @@ export function ClubHero({ locationId }: { locationId: LocationId }) {
             </span>{' '}
             <span className={cn('block whitespace-nowrap', hero.city)}>
               <CityName id={locationId} />
+              <span className="sr-only">, TX</span>
+            </span>{' '}
+            <span className="mt-3 block font-sans text-[17px] font-semibold normal-case leading-snug tracking-normal md:mt-5 lg:text-2xl">
+              {hero.floor} strength gym with infrared sauna
             </span>
           </h1>
 
-          <div className="mt-6 md:mt-8 md:max-w-[46%]">
-            <p className="text-xl font-semibold lg:text-2xl">
+          <div className="mt-4 md:mt-7 md:max-w-[46%]">
+            <p className="flex flex-wrap items-baseline gap-x-2.5">
+              <span className="font-heading text-[2.25rem] leading-none lg:text-5xl">
+                {FROM_PRICE}
+              </span>
+              <span className="font-semibold">+ tax</span>
+            </p>
+            <EnrollmentNote className="mt-1.5 text-lg" />
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-base font-medium">
+              {HIGHLIGHTS.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+
+            <div data-hero-cta="" className="mt-5 grid gap-3 sm:flex sm:flex-wrap">
+              <TrackedJoinLink
+                location={locationId}
+                source="hero"
+                data-testid="hero-join"
+                className={cn('btn', hero.cta)}
+              >
+                Join {location.name} online
+              </TrackedJoinLink>
+              <a
+                href={`#${PLAN_PICKER_ID}`}
+                data-testid="hero-find-plan"
+                className="btn btn-line"
+              >
+                Find my plan
+              </a>
+            </div>
+
+            <p className="mt-6 text-xl font-semibold lg:text-2xl">
               Where Strength Meets Aesthetics
             </p>
-            <div className="mt-3">
+            <div className="mt-2">
               <OpenStatus />
             </div>
             <MapAddressLink address={location.address} location={locationId} />
-            <EnrollmentHeroNote />
-
-            <div data-hero-cta="" className="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                href={`#${SECTION_IDS.pricing}`}
-                data-testid="hero-join"
-                className={cn('btn w-full sm:w-auto', hero.cta)}
-              >
-                Get membership
-              </a>
-              <TrackedLocationLink
-                href="/"
-                location={locationId}
-                source="change_location"
-                className="btn btn-line w-full sm:w-auto"
-              >
-                Change location
-              </TrackedLocationLink>
-            </div>
+            <TrackedLocationLink
+              href="/"
+              location={locationId}
+              source="change_location"
+              className="flex min-h-11 w-fit items-center font-semibold underline decoration-white/50 underline-offset-4 hover:decoration-white"
+            >
+              Change location
+            </TrackedLocationLink>
           </div>
         </div>
       </div>

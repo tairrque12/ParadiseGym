@@ -18,7 +18,9 @@ function renderMcAllen() {
 
 describe('McAllen page', () => {
   it('keeps the SEO title and description for McAllen', () => {
-    expect(metadata.title).toBe('Paradise Gym McAllen')
+    expect(metadata.title).toBe(
+      'Paradise Gym McAllen, TX — 20,000 Sq Ft Strength Gym & Sauna'
+    )
     expect(metadata.description).toMatch(/1001 N\. Jackson Road/i)
     expect(metadata.description).toMatch(/5am – Midnight/i)
     expect(metadata.description).toContain(MCALLEN_PHONE)
@@ -78,7 +80,7 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     const pricing = within(document.getElementById('pricing') as HTMLElement)
-    const links = pricing.getAllByRole('link')
+    const links = pricing.getAllByRole('link', { name: /join|membership/i })
     expect(links).toHaveLength(5)
 
     for (const link of links) {
@@ -98,20 +100,24 @@ describe('McAllen page', () => {
     expect(pricing.queryByText(/all-?club|both gyms/i)).not.toBeInTheDocument()
   })
 
-  it('sends the hero CTA into membership and keeps Change location spaced', () => {
+  it('sends the hero CTA to checkout and keeps Change location reachable', () => {
     renderMcAllen()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Get membership')
-    expect(heroJoin).toHaveAttribute('href', `#${SECTION_IDS.pricing}`)
+    expect(heroJoin).toHaveTextContent('Join McAllen online')
+    expect(heroJoin).toHaveAttribute('href', joinUrl('mcallen', 'hero'))
+    expect(screen.getByTestId('hero-find-plan')).toHaveAttribute(
+      'href',
+      `#${screen.getByTestId('plan-picker').id}`
+    )
+    expect(
+      within(document.getElementById('mcallen') as HTMLElement).getByText('From $39.99/mo')
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /book a free tour/i })).not.toBeInTheDocument()
     expect(screen.getByTestId('mcallen-opening')).toHaveTextContent(/now open/i)
     expect(screen.queryByRole('heading', { name: 'Showers' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Change location' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('link', { name: 'Change location' })).toHaveClass('btn')
-    expect(screen.getByRole('link', { name: 'Change location' }).parentElement).toHaveClass(
-      'gap-3'
-    )
+    expect(screen.getByRole('link', { name: 'Change location' })).toHaveClass('min-h-11')
     expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
   })
 
@@ -167,7 +173,10 @@ describe('McAllen page', () => {
     renderMcAllen()
 
     expect(document.getElementById('amenities')).toBeInTheDocument()
-    expect(document.getElementById('reviews')).not.toBeInTheDocument()
+    const reviews = within(document.getElementById(SECTION_IDS.reviews) as HTMLElement)
+    expect(reviews.getByRole('link', { name: /reviews on google/i })).toBeInTheDocument()
+    // No quotes until real ones are added to the config
+    expect(reviews.queryByRole('listitem')).not.toBeInTheDocument()
 
     const amenities = within(document.getElementById('amenities') as HTMLElement)
     expect(

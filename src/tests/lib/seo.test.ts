@@ -37,7 +37,6 @@ const FORBIDDEN_KEYS = [
   'longitude',
   'ratingValue',
   'reviewCount',
-  'priceRange',
 ]
 
 const UNCONFIRMED_CLAIMS = [
@@ -121,10 +120,10 @@ describe('page metadata', () => {
     expect(new Set(titles).size).toBe(titles.length)
 
     expect(titles).toEqual([
-      'Paradise Gym — Choose Your Location',
-      'Paradise Gym Harlingen',
-      'Paradise Gym McAllen',
-      'Paradise Gym Gallery',
+      'Paradise Gym — Harlingen & McAllen, TX Strength & Bodybuilding Gyms',
+      'Paradise Gym Harlingen, TX — 7,500 Sq Ft Strength Gym & Sauna',
+      'Paradise Gym McAllen, TX — 20,000 Sq Ft Strength Gym & Sauna',
+      'Paradise Gym Gallery — Harlingen & McAllen, TX',
     ])
 
     for (const page of pages) {
@@ -151,13 +150,13 @@ describe('page metadata', () => {
         url: absoluteUrl(page.copy.path),
         siteName: 'Paradise Gym',
         type: 'website',
-        images: [expectedImage],
+        images: [expect.objectContaining(expectedImage)],
       })
       expect(page.metadata.twitter).toMatchObject({
         card: 'summary_large_image',
         title: page.copy.title,
         description: page.copy.description,
-        images: [expectedImage.url],
+        images: [expectedImage],
       })
       expect(metadataText(page.metadata).toLowerCase()).not.toContain('open gym')
       for (const claim of UNCONFIRMED_CLAIMS) {
@@ -174,7 +173,7 @@ describe('page metadata', () => {
   })
 
   it('describes the home chooser across both Rio Grande Valley clubs', () => {
-    expect(homePageCopy().title).toBe('Paradise Gym — Choose Your Location')
+    expect(homePageCopy().title).toBe('Paradise Gym — Harlingen & McAllen, TX Strength & Bodybuilding Gyms')
     expect(homePageCopy().description).toMatch(/Harlingen and McAllen/i)
     expect(homePageCopy().description).not.toMatch(/UNIT 16A|956-990-5277/)
     expect(rootMetadata.openGraph?.url).toBe('https://www.paradisegymofficial.com')
@@ -182,7 +181,7 @@ describe('page metadata', () => {
 
   it('describes Harlingen with the posted address, hours, and phone', () => {
     expect(harlingenPageCopy().description).toBe(
-      'Paradise Gym at 6201 FM 106 UNIT 16A, Harlingen, TX 78550. Hours: Mon – Fri 5am – Midnight; Saturday 8am – 8pm; Sunday 9am – 5pm. Phone 956-990-5277.'
+      'Strength and bodybuilding gym in Harlingen, TX with infrared sauna and a posing room. From $39.99/mo + tax. 6201 FM 106 UNIT 16A, Harlingen, TX 78550. Mon – Fri 5am – Midnight; Saturday 8am – 8pm; Sunday 9am – 5pm. 956-990-5277.'
     )
     expect(harlingenMetadata.openGraph?.url).toBe(
       'https://www.paradisegymofficial.com/harlingen'
@@ -191,7 +190,7 @@ describe('page metadata', () => {
 
   it('describes McAllen with the posted address, hours, and phone', () => {
     expect(mcallenPageCopy().description).toBe(
-      'Paradise Gym at 1001 N. Jackson Road, McAllen, TX 78501. Hours: Mon – Fri 5am – Midnight; Saturday 8am – 8pm; Sunday 9am – 5pm. Phone 956-328-5077.'
+      'Strength and bodybuilding gym in McAllen, TX with infrared sauna and a posing room. From $39.99/mo + tax. 1001 N. Jackson Road, McAllen, TX 78501. Mon – Fri 5am – Midnight; Saturday 8am – 8pm; Sunday 9am – 5pm. 956-328-5077.'
     )
     expect(mcallenMetadata.openGraph?.description).toBe(mcallenPageCopy().description)
     expect(mcallenPageCopy().description).not.toMatch(/sq ft|shower|pre-?sale|opens nov/i)
@@ -226,7 +225,9 @@ describe('WebSite and location JSON-LD', () => {
 
     expect(data).toEqual({
       '@context': 'https://schema.org',
-      '@type': ['ExerciseGym', 'LocalBusiness'],
+      '@type': ['ExerciseGym', 'HealthClub', 'LocalBusiness'],
+      '@id': 'https://www.paradisegymofficial.com/harlingen#gym',
+      priceRange: '$39.99–$499.99',
       name: 'Paradise Gym Harlingen',
       url: 'https://www.paradisegymofficial.com/harlingen',
       telephone: CONTACT.phone,
@@ -280,7 +281,9 @@ describe('WebSite and location JSON-LD', () => {
 
     expect(data).toEqual({
       '@context': 'https://schema.org',
-      '@type': ['ExerciseGym', 'LocalBusiness'],
+      '@type': ['ExerciseGym', 'HealthClub', 'LocalBusiness'],
+      '@id': 'https://www.paradisegymofficial.com/mcallen#gym',
+      priceRange: '$39.99–$499.99',
       name: 'Paradise Gym McAllen',
       url: 'https://www.paradisegymofficial.com/mcallen',
       telephone: LOCATIONS.mcallen.phone,

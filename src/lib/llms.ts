@@ -1,6 +1,6 @@
 import { CONTACT, HOURS } from '@/lib/contact'
 import { LOCATION_LIST } from '@/lib/locations'
-import { MEMBERSHIP_OPTIONS, PRICING_DISCOUNT_NOTE } from '@/lib/membership-options'
+import { ANNUAL_FEE, MEMBERSHIP_OPTIONS, PRICING_DISCOUNT_NOTE } from '@/lib/membership-options'
 import {
   INDEXABLE_PATHS,
   SITE_NAME,
@@ -23,7 +23,7 @@ export function llmsTxtBody(): string {
     '## About',
     '',
     `${SITE_NAME} operates two gyms in the Rio Grande Valley, Texas: Harlingen and McAllen.`,
-    'The public site lets visitors choose a location, view amenities and membership pricing, book a free gym tour, and start membership checkout through ABC Fitness.',
+    'The public site lets visitors choose a location, view amenities and membership pricing, and start membership checkout through ABC Fitness.',
     '',
     '## Locations',
     '',
@@ -54,6 +54,7 @@ export function llmsTxtBody(): string {
         `- ${option.name}: ${option.price}${option.priceNote ? ` ${option.priceNote}` : ''}${option.subLabel ? ` (${option.subLabel})` : ''}`
     ),
     '',
+    `Monthly plans also have a ${ANNUAL_FEE.amount} + tax annual fee, ${ANNUAL_FEE.timing}. The shortest online pass is the Week Pass.`,
     PRICING_DISCOUNT_NOTE,
     '',
     '## Contact and social',
@@ -62,7 +63,7 @@ export function llmsTxtBody(): string {
     `- Instagram: ${CONTACT.instagram}`,
     `- TikTok: ${CONTACT.tiktok}`,
     '',
-    'No public email address is listed on the site. Tour and membership flows use on-site forms or ABC Fitness checkout.',
+    'No public email address is listed on the site. Memberships are sold through ABC Fitness checkout.',
     '',
     '## Key public pages',
     '',

@@ -676,11 +676,11 @@ describe('analytics.ts PostHog forwarding', () => {
     trackTourRequestSubmitted({ location: 'harlingen' })
     trackMembershipRequestSubmitted({ location: 'mcallen' })
     trackLocationSelected({ location: 'harlingen', source: 'chooser_door' })
-    trackJoinOnlineClick({ location: 'harlingen', placement: 'header' })
+    trackJoinOnlineClick({ location: 'harlingen', source: 'header' })
     trackPlanClick({
       plan: '12 Month Contract',
       location: 'harlingen',
-      source: 'card',
+      source: 'pricing_card',
     })
     trackPlanPickerResult({
       plan: 'Week Pass',
@@ -688,7 +688,7 @@ describe('analytics.ts PostHog forwarding', () => {
       stay: 'week',
       pay: 'none',
     })
-    trackPhoneClick({ location: 'harlingen', placement: 'footer' })
+    trackPhoneClick({ location: 'harlingen', source: 'footer' })
     trackDirectionsClick({
       location: 'harlingen',
       source: 'directions_button',
@@ -702,10 +702,10 @@ describe('analytics.ts PostHog forwarding', () => {
       ['tour_request_submitted', { location: 'harlingen' }],
       ['membership_request_submitted', { location: 'mcallen' }],
       ['location_selected', { location: 'harlingen', source: 'chooser_door' }],
-      ['join_online_click', { location: 'harlingen', placement: 'header' }],
+      ['join_online_click', { location: 'harlingen', source: 'header', placement: 'header' }],
       [
         'plan_click',
-        { plan: '12 Month Contract', location: 'harlingen', source: 'card' },
+        { plan: '12 Month Contract', location: 'harlingen', source: 'pricing_card' },
       ],
       [
         'plan_picker_result',
@@ -714,9 +714,13 @@ describe('analytics.ts PostHog forwarding', () => {
           location: 'harlingen',
           stay: 'week',
           pay: 'none',
+          source: 'picker',
         },
       ],
-      ['phone_click', { location: 'harlingen', placement: 'footer' }],
+      [
+        'phone_click',
+        { location: 'harlingen', source: 'footer', placement: 'footer' },
+      ],
       [
         'directions_click',
         { location: 'harlingen', source: 'directions_button' },

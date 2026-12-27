@@ -39,7 +39,7 @@ describe('structured data on pages', () => {
     renderPage(<GalleryPage />)
     expect(jsonLdBlocks()).toEqual([])
     expect(
-      screen.getByRole('heading', { level: 1, name: /the gym/i })
+      screen.getByRole('heading', { level: 1, name: /inside paradise gym/i })
     ).toBeInTheDocument()
   })
 
@@ -49,7 +49,7 @@ describe('structured data on pages', () => {
 
     expect(blocks).toHaveLength(1)
     expect(blocks[0]).toMatchObject({
-      '@type': ['ExerciseGym', 'LocalBusiness'],
+      '@type': ['ExerciseGym', 'HealthClub', 'LocalBusiness'],
       name: 'Paradise Gym Harlingen',
       url: 'https://www.paradisegymofficial.com/harlingen',
       address: { streetAddress: '6201 FM 106 UNIT 16A' },
@@ -63,7 +63,7 @@ describe('structured data on pages', () => {
 
     expect(blocks).toHaveLength(1)
     expect(blocks[0]).toMatchObject({
-      '@type': ['ExerciseGym', 'LocalBusiness'],
+      '@type': ['ExerciseGym', 'HealthClub', 'LocalBusiness'],
       name: 'Paradise Gym McAllen',
       telephone: '956-328-5077',
       address: { streetAddress: '1001 N. Jackson Road' },

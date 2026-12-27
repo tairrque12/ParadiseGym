@@ -57,7 +57,7 @@ test.describe('Location chooser home', () => {
       .click()
 
     await expect(page).toHaveURL(/\/gallery$/)
-    await expect(page.getByRole('heading', { name: /the gym/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /inside paradise gym/i })).toBeVisible()
     await expect(page.locator('#gallery')).toHaveCount(0)
   })
 
@@ -72,16 +72,16 @@ test.describe('Location chooser home', () => {
       'page'
     )
 
-    await page.getByRole('link', { name: /choose harlingen/i }).click()
+    await page.getByRole('link', { name: 'Explore Club: Harlingen' }).click()
     await expect(page).toHaveURL(/\/harlingen$/)
     await expect(page.getByTestId('hero-join')).toBeVisible()
 
     await page.goto('/')
-    await page.getByRole('link', { name: /choose mcallen/i }).click()
+    await page.getByRole('link', { name: 'Explore Club: McAllen' }).click()
     await expect(page).toHaveURL(/\/mcallen$/)
   })
 
-  test('shows photographic doors without pricing clutter on mobile', async ({ page }) => {
+  test('shows price, Explore and Join on both doors on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
 
@@ -89,20 +89,34 @@ test.describe('Location chooser home', () => {
     const mcallen = page.getByRole('article', { name: 'McAllen' })
     await expect(harlingen.getByRole('img')).toBeVisible()
     await expect(mcallen.getByRole('img')).toBeVisible()
+    for (const [door, club] of [
+      [harlingen, '32265'],
+      [mcallen, '32367'],
+    ] as const) {
+      await expect(door.getByText('From $39.99/mo')).toBeVisible()
+      await expect(door.getByRole('link', { name: /explore club/i })).toBeVisible()
+      await expect(door.getByRole('link', { name: /join online/i })).toHaveAttribute(
+        'href',
+        new RegExp(`club=${club}`)
+      )
+    }
+    // The first door's buttons are on the first screen
+    await expect(harlingen.getByRole('link', { name: /join online/i })).toBeInViewport({ ratio: 1 })
     await expect(page.getByTestId('mobile-action-bar')).toHaveCount(0)
-    await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText('Day Pass', { exact: true })).toHaveCount(0)
     await expect(page.getByText(/abc fitness/i)).toHaveCount(0)
     await expect(page.getByText(/all-club|both gyms/i)).toHaveCount(0)
   })
 
-  test('door hover/focus uses a single accessible link per club', async ({ page }) => {
+  test('door opens its club from the photo, not only the button', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
 
     for (const id of ['harlingen', 'mcallen'] as const) {
       const door = page.getByTestId(`chooser-door-${id}`)
       await expect(door).toBeVisible()
-      await expect(door.locator('a')).toHaveCount(1)
+      await expect(door.locator('a')).toHaveCount(3)
+      await expect(page.getByTestId(`chooser-door-join-${id}`)).toBeInViewport({ ratio: 1 })
       await expect(page.getByTestId(`chooser-door-link-${id}`)).toHaveAttribute(
         'href',
         id === 'harlingen' ? '/harlingen' : '/mcallen'
@@ -114,6 +128,9 @@ test.describe('Location chooser home', () => {
     await expect
       .poll(() => harlingen.evaluate((el) => el.getBoundingClientRect().width))
       .toBeGreaterThan(760)
+
+    await harlingen.click({ position: { x: 40, y: 200 } })
+    await expect(page).toHaveURL(/\/harlingen$/)
   })
 })
 
@@ -169,7 +186,7 @@ test.describe('Harlingen club page', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/harlingen')
 
-    const pricingLinks = page.locator('#pricing a')
+    const pricingLinks = page.locator('#pricing a[href*="club="]')
     await expect(pricingLinks).toHaveCount(5)
 
     const count = await pricingLinks.count()
@@ -184,7 +201,7 @@ test.describe('Harlingen club page', () => {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     }
 
-    await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText('Day Pass', { exact: true })).toHaveCount(0)
     await expect(page.getByText('$17.99')).toHaveCount(0)
     await expect(page.getByText(/abc fitness/i)).toHaveCount(0)
   })
@@ -224,7 +241,7 @@ test.describe('Harlingen club page', () => {
     await expect(page.getByText('Recurring', { exact: true })).toBeVisible()
     await expect(page.getByText('Single Payment', { exact: true })).toBeVisible()
     await expect(page.getByText('12 Month Contract')).toBeVisible()
-    await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText('Day Pass', { exact: true })).toHaveCount(0)
     await expect(page.getByText('$17.99')).toHaveCount(0)
     await expect(page.getByText(/\$30 enrollment fee/i).first()).toBeVisible()
   })

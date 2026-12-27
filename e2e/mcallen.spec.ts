@@ -43,8 +43,8 @@ test.describe('McAllen page', () => {
 
     await locationLink(page, /harlingen/i).click()
     await expect(page).toHaveURL(/\/harlingen$/)
-    await expect(page.getByTestId('hero-join')).toHaveText('Get membership')
-    await expect(page.getByText('Week Pass')).toBeVisible()
+    await expect(page.getByTestId('hero-join')).toHaveText('Join Harlingen online')
+    await expect(page.getByRole('heading', { name: 'Week Pass' })).toBeVisible()
   })
 
   test('shows McAllen-specific content and now-open messaging', async ({
@@ -61,7 +61,7 @@ test.describe('McAllen page', () => {
     await expect(page.getByTestId('presale-countdown')).toHaveCount(0)
     await expect(page.getByText(/opening in/i)).toHaveCount(0)
 
-    await expect(page.getByTestId('hero-join')).toHaveAttribute('href', '#pricing')
+    await expect(page.getByTestId('hero-join')).toHaveAttribute('href', /club=32367/)
     await expect(page.locator('img.photo-floor').first()).toBeVisible()
 
     await expect(page.locator('#hours').getByText('Mon – Fri')).toBeVisible()
@@ -74,7 +74,7 @@ test.describe('McAllen page', () => {
       page.locator('#hours').getByText('1001 N. Jackson Road, McAllen, TX 78501')
     ).toBeVisible()
     await expect(page.getByRole('contentinfo').getByRole('link', { name: '956-328-5077' })).toBeVisible()
-    await expect(page.getByText('Day Pass')).toHaveCount(0)
+    await expect(page.getByText('Day Pass', { exact: true })).toHaveCount(0)
     await expect(page.getByText('6201 FM 106')).toHaveCount(0)
   })
 
@@ -106,7 +106,7 @@ test.describe('McAllen page', () => {
     expect(sectionIds[1]).toBe('amenities')
     expect(sectionIds[2]).toBe('pricing')
 
-    const pricingLinks = page.locator('#pricing a')
+    const pricingLinks = page.locator('#pricing a[href*="club="]')
     await expect(pricingLinks).toHaveCount(5)
 
     for (const href of await pricingLinks.all()) {
@@ -133,7 +133,7 @@ test.describe('McAllen page', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('mcallen-opening')).toBeVisible()
 
-    const cards = page.locator('#pricing a')
+    const cards = page.locator('#pricing a[href*="club="]')
     await expect(cards).toHaveCount(5)
 
     let previousBottom = 0
