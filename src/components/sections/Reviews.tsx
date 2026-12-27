@@ -54,6 +54,7 @@ export function Reviews({ location }: { location: GymLocation }) {
                   ) : null}
                   <blockquote className="text-lg">{review.quote}</blockquote>
                   <p className="mt-auto pt-5 font-semibold">{review.author}</p>
+                  <p className="mt-1 text-[15px]">Review from Google</p>
                 </li>
               ))}
             </ul>

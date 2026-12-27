@@ -5,6 +5,7 @@ import sitemap from '@/app/sitemap'
 import robots from '@/app/robots'
 import { CONTACT } from '@/lib/contact'
 import { LOCATIONS } from '@/lib/locations'
+import { googleReviewsUrl } from '@/lib/reviews'
 import {
   INDEXABLE_PATHS,
   OG_IMAGE_ALT,
@@ -240,7 +241,11 @@ describe('WebSite and location JSON-LD', () => {
         postalCode: '78550',
         addressCountry: 'US',
       },
-      sameAs: [CONTACT.instagram, CONTACT.tiktok],
+      sameAs: [
+        CONTACT.instagram,
+        CONTACT.tiktok,
+        'https://www.google.com/maps/place/?q=place_id:ChIJpcuDvtmDb4YRZcdEz10UsaM',
+      ],
       openingHoursSpecification: [
         {
           '@type': 'OpeningHoursSpecification',
@@ -296,7 +301,11 @@ describe('WebSite and location JSON-LD', () => {
         postalCode: '78501',
         addressCountry: 'US',
       },
-      sameAs: [CONTACT.instagram, CONTACT.tiktok],
+      sameAs: [
+        CONTACT.instagram,
+        CONTACT.tiktok,
+        'https://www.google.com/maps/place/?q=place_id:ChIJ2W-r3gWhZYYRvG6797g_cI8',
+      ],
       openingHoursSpecification: [
         {
           '@type': 'OpeningHoursSpecification',
@@ -331,7 +340,7 @@ describe('WebSite and location JSON-LD', () => {
     expect(JSON.stringify(data)).not.toMatch(/coming soon|grand opening|pre-?sale/i)
   })
 
-  it('does not emit ratings, reviews, coordinates, or a Google profile', () => {
+  it('does not emit ratings, reviews, or coordinates', () => {
     for (const location of [LOCATIONS.harlingen, LOCATIONS.mcallen]) {
       const data = healthClubJsonLd(location)
       const keys = keysDeep(data)
@@ -343,8 +352,9 @@ describe('WebSite and location JSON-LD', () => {
       expect(data.sameAs).toEqual([
         'https://www.instagram.com/paradisegymrgv',
         'https://www.tiktok.com/@theparadisegymrgv',
+        googleReviewsUrl(location.id),
       ])
-      expect(data.sameAs.join(' ')).not.toMatch(/google|maps|yelp|facebook/i)
+      expect(data.sameAs.join(' ')).not.toMatch(/yelp|facebook/i)
       expect(JSON.stringify(data).toLowerCase()).not.toContain('custom-built')
       expect(JSON.stringify(data).toLowerCase()).not.toContain('open gym')
     }

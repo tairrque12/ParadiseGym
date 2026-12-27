@@ -1,5 +1,6 @@
 import type { Metadata, MetadataRoute } from 'next'
 import { CONTACT } from '@/lib/contact'
+import { GOOGLE_REVIEWS } from '@/lib/reviews'
 import {
   LOCATION_LIST,
   LOCATIONS,
@@ -211,11 +212,11 @@ function postedPriceRange(): string {
 
 /**
  * ExerciseGym + HealthClub + LocalBusiness for one location. Hours come only from that
- * location's posted `hours`. sameAs is the Instagram and TikTok profiles
- * already in CONTACT — there is no Google Business URL on the site yet. No
- * ratings, reviews, or coordinates.
+ * location's posted `hours`. sameAs is Instagram, TikTok and
+ * that club's own Google Maps listing. No ratings, reviews, or coordinates.
  */
 export function gymLocationJsonLd(location: GymLocation): GymLocationJsonLd {
+  const { profileUrl } = GOOGLE_REVIEWS[location.id]
   const data: GymLocationJsonLd = {
     '@context': 'https://schema.org',
     '@type': ['ExerciseGym', 'HealthClub', 'LocalBusiness'],
@@ -225,7 +226,7 @@ export function gymLocationJsonLd(location: GymLocation): GymLocationJsonLd {
     telephone: location.phone,
     priceRange: postedPriceRange(),
     address: parseAddress(location.address),
-    sameAs: [CONTACT.instagram, CONTACT.tiktok],
+    sameAs: [CONTACT.instagram, CONTACT.tiktok, ...(profileUrl ? [profileUrl] : [])],
   }
 
   data.image = absoluteUrl(
