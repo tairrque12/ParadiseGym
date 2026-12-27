@@ -154,7 +154,7 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
             </TrackedPlanLink>
             {/* Checkout opens on the club's plan list, so say what to pick there. */}
             <p className="mt-3 text-[15px]">
-              Checkout opens in a new tab. Choose {plan.name} there to finish.
+              Checkout opens in a new tab. Choose “{plan.checkoutName}” there to finish.
             </p>
             {plan.category === 'recurring' ? <EnrollmentTerms /> : null}
             {slug === 'one_month' ? (

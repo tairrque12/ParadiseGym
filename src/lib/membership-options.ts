@@ -13,6 +13,8 @@ export type MembershipCategory = 'recurring' | 'single_payment'
 export type MembershipOption = {
   slug: MembershipType
   name: string
+  /** What the online checkout calls this plan, at both clubs. */
+  checkoutName: string
   price: string
   priceNote?: string
   subLabel?: string
@@ -23,6 +25,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: '12_month_contract',
     name: '12 Month Contract',
+    checkoutName: '12 Month Term - Home Club',
     price: '$39.99/mo',
     priceNote: '+ tax',
     category: 'recurring',
@@ -30,6 +33,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: 'month_to_month',
     name: 'Month to Month',
+    checkoutName: 'Month to Month - Home Club',
     price: '$49.99/mo',
     priceNote: '+ tax',
     subLabel: 'No contract',
@@ -38,6 +42,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: '1_year_paid_in_full',
     name: '1 Year Paid in Full',
+    checkoutName: '1 Year Pass - Home Club',
     price: '$499.99',
     priceNote: '+ tax',
     category: 'single_payment',
@@ -45,6 +50,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: 'one_month',
     name: 'One Month',
+    checkoutName: '1 Month Pass - Home Club',
     price: '$89.99',
     priceNote: '+ tax',
     category: 'single_payment',
@@ -52,6 +58,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: 'week_pass',
     name: 'Week Pass',
+    checkoutName: '1 Week Pass - Home Club',
     price: '$49.99',
     priceNote: '+ tax',
     category: 'single_payment',
