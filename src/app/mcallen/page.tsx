@@ -4,6 +4,7 @@ import { ClubHero } from '@/components/sections/ClubHero'
 import { Amenities } from '@/components/sections/Amenities'
 import { Pricing } from '@/components/sections/Pricing'
 import { HoursLocation } from '@/components/sections/HoursLocation'
+import { Reviews } from '@/components/sections/Reviews'
 import { WelcomeBand } from '@/components/sections/WelcomeBand'
 import { Footer } from '@/components/sections/Footer'
 import { LOCATIONS } from '@/lib/locations'
@@ -22,6 +23,7 @@ export default function McAllenPage() {
         <ClubHero locationId="mcallen" />
         <Amenities locationId="mcallen" includeShowers={false} />
         <Pricing locationId="mcallen" />
+        <Reviews location={mcallen} />
         <HoursLocation location={mcallen} />
         <WelcomeBand location={mcallen} />
       </main>

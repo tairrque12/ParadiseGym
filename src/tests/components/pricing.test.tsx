@@ -22,6 +22,10 @@ describe('Pricing', () => {
     expect(screen.getByText('$39.99')).toBeInTheDocument()
     expect(screen.getAllByText(/\$30 enrollment fee/i).length).toBeGreaterThan(0)
     expect(screen.queryByText('Day Pass')).not.toBeInTheDocument()
+    expect(
+      screen.getAllByText('Plus $39.99 annual fee + tax, billed 90 days after you join')
+    ).toHaveLength(2)
+    expect(screen.getByText(/shortest pass is the \$49\.99 Week Pass/)).toBeInTheDocument()
     expect(screen.queryByText('$17.99')).not.toBeInTheDocument()
     expect(screen.getByText('Month to Month')).toBeInTheDocument()
     expect(screen.getByText('No Contract')).toBeInTheDocument()
@@ -48,7 +52,8 @@ describe('Pricing', () => {
     )
 
     const pricing = within(document.getElementById('pricing') as HTMLElement)
-    expect(pricing.getAllByRole('link')).toHaveLength(5)
+    const joinLinks = pricing.getAllByRole('link', { name: /join|membership/i })
+    expect(joinLinks).toHaveLength(5)
 
     expect(
       pricing.getByRole('link', { name: /get membership$/i })
@@ -65,7 +70,7 @@ describe('Pricing', () => {
       ).toBe(true)
     }
 
-    for (const link of pricing.getAllByRole('link')) {
+    for (const link of joinLinks) {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       expect(link.getAttribute('href')).toContain('club=32265')

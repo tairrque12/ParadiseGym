@@ -1,12 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { DirectionsLink } from '@/components/directions-link'
 import { OpenStatus } from '@/components/open-status'
 import { TrackedPhoneLink } from '@/components/tracked-phone-link'
-import { trackDirectionsClick } from '@/lib/analytics'
 import { getGymHoursForDate } from '@/lib/gym-hours'
 import { LOCATIONS, type GymLocation } from '@/lib/locations'
-import { detectMapsPlatform, getMapsUrl } from '@/lib/maps'
 import { gymClock } from '@/lib/open-status'
 import { SECTION_IDS } from '@/lib/sections'
 import { cn } from '@/lib/utils'
@@ -39,15 +38,6 @@ export function HoursLocation({
     const timer = window.setInterval(update, 60_000)
     return () => window.clearInterval(timer)
   }, [])
-
-  const openMaps = useCallback(() => {
-    trackDirectionsClick({
-      location: location.id,
-      source: 'directions_button',
-    })
-    const platform = detectMapsPlatform(navigator.userAgent)
-    window.open(getMapsUrl(address, platform), '_blank', 'noopener,noreferrer')
-  }, [address, location.id])
 
   return (
     <section
@@ -106,16 +96,28 @@ export function HoursLocation({
         <div className="flex flex-col justify-end min-[900px]:col-span-5 min-[900px]:pl-6">
           <h3 className="text-lg font-semibold text-steel">Find us</h3>
           <p className="mb-7 mt-2 max-w-[22ch] text-balance text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-[1.1]">
-            {address}
+            <DirectionsLink
+              address={address}
+              location={location.id}
+              source="hours"
+              className="underline-offset-8 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-current"
+            >
+              {address}
+            </DirectionsLink>
           </p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={openMaps} className="btn btn-vinyl max-sm:w-full">
+            <DirectionsLink
+              address={address}
+              location={location.id}
+              source="directions_button"
+              className="btn btn-vinyl max-sm:w-full"
+            >
               Get directions
-            </button>
+            </DirectionsLink>
             <TrackedPhoneLink
               href={phoneHref}
               location={location.id}
-              placement="hours"
+              source="hours"
               className="btn btn-line max-sm:w-full"
             >
               Call {phone}

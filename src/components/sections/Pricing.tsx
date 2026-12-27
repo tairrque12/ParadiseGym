@@ -1,4 +1,5 @@
-import { EnrollmentTerms } from '@/components/enrollment-promo'
+import { AnnualFeeNote, EnrollmentTerms } from '@/components/enrollment-promo'
+import { PlanFaq } from '@/components/plan-faq'
 import { PlanPicker } from '@/components/plan-picker'
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
 import {
@@ -86,8 +87,9 @@ function RecurringPlan({ locationId, option }: PlanProps) {
           {suffix} {option.priceNote}
         </span>
       </p>
+      <AnnualFeeNote className="mt-1 text-base font-semibold" />
 
-      <ul className="mb-6 mt-8 space-y-2 text-base lg:text-lg">
+      <ul className="mb-6 mt-6 space-y-2 text-base lg:text-lg">
         {recurringTerms(locationId, option).map((line) => (
           <li key={line}>{line}</li>
         ))}
@@ -98,7 +100,7 @@ function RecurringPlan({ locationId, option }: PlanProps) {
           href={joinUrl(locationId, option.slug)}
           location={locationId}
           plan={option.name}
-          source="card"
+          source="pricing_card"
           target="_blank"
           rel="noopener noreferrer"
           className={cn('btn w-full', recommended ? 'btn-white' : 'btn-line')}
@@ -128,7 +130,7 @@ function SinglePaymentPlan({ locationId, option }: PlanProps) {
         href={joinUrl(locationId, option.slug)}
         location={locationId}
         plan={option.name}
-        source="card"
+        source="pricing_card"
         target="_blank"
         rel="noopener noreferrer"
         className="btn border-2 border-night hover:bg-night hover:text-white"
@@ -180,6 +182,8 @@ export function Pricing({ locationId = 'harlingen' }: { locationId?: LocationId 
             <SinglePaymentPlan key={option.slug} locationId={locationId} option={option} />
           ))}
         </div>
+
+        <PlanFaq locationId={locationId} />
       </div>
     </section>
   )

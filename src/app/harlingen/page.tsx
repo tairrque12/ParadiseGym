@@ -5,6 +5,7 @@ import { Amenities } from '@/components/sections/Amenities'
 import { Pricing } from '@/components/sections/Pricing'
 import { HoursLocation } from '@/components/sections/HoursLocation'
 import { FloorStrip } from '@/components/sections/FloorStrip'
+import { Reviews } from '@/components/sections/Reviews'
 import { WelcomeBand } from '@/components/sections/WelcomeBand'
 import { Footer } from '@/components/sections/Footer'
 import { LOCATIONS } from '@/lib/locations'
@@ -24,6 +25,7 @@ export default function HarlingenPage() {
         <Amenities locationId="harlingen" />
         <Pricing locationId="harlingen" />
         <FloorStrip />
+        <Reviews location={harlingen} />
         <HoursLocation location={harlingen} />
         <WelcomeBand location={harlingen} />
       </main>

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { safely } from '@/lib/dom'
 import { HARLINGEN_PATH, MCALLEN_PATH } from '@/lib/locations'
 
 export function HashScrollHandler() {
@@ -20,7 +21,9 @@ export function HashScrollHandler() {
     if (!sectionId) return
 
     if (sectionId.toLowerCase() === 'tour') {
-      window.history.replaceState(null, '', `${pathname}${window.location.search}`)
+      safely(() =>
+        window.history.replaceState(null, '', `${pathname}${window.location.search}`)
+      )
       return
     }
 

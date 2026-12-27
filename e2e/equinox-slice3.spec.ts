@@ -11,7 +11,6 @@ const FORBIDDEN = [
   'All-Club',
   'Both Gyms',
   '$17.99',
-  'Day Pass',
   'ABC Fitness',
   'abcfitness',
 ] as const
@@ -193,7 +192,7 @@ async function assertNoLocationBleed(
 }
 
 async function assertRegistrationClubIds(page: Page, club: '32265' | '32367') {
-  const hrefs = await page.locator('#pricing a').evaluateAll((nodes) =>
+  const hrefs = await page.locator('#pricing a[href*="club="]').evaluateAll((nodes) =>
     nodes.map((node) => (node as HTMLAnchorElement).href)
   )
   expect(hrefs.length).toBeGreaterThanOrEqual(2)
@@ -385,8 +384,8 @@ test.describe('Equinox Slice 3 — club pages', () => {
 
     const harlingen = page.getByTestId('chooser-door-harlingen')
     const mcallen = page.getByTestId('chooser-door-mcallen')
-    await expect(harlingen.locator('a')).toHaveCount(1)
-    await expect(mcallen.locator('a')).toHaveCount(1)
+    await expect(harlingen.locator('a')).toHaveCount(3)
+    await expect(mcallen.locator('a')).toHaveCount(3)
 
     await harlingen.hover()
     await page.waitForTimeout(550)

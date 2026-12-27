@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { Gallery } from '@/components/sections/Gallery'
 import { Providers } from '@/components/providers'
 import { GALLERY_IMAGES } from '@/lib/gallery'
+import { joinUrl, LOCATIONS } from '@/lib/locations'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/gallery' }))
 
@@ -25,7 +26,7 @@ describe('Gallery', () => {
     expect(section.className).toMatch(/pt-\[calc\(var\(--header-height/)
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    const heading = screen.getByRole('heading', { level: 1, name: /the gym/i })
+    const heading = screen.getByRole('heading', { level: 1, name: 'Inside Paradise Gym Harlingen & McAllen, TX' })
     expect(heading).toHaveAttribute('id', 'gallery-heading')
     expect(heading.className).toContain('sign')
 
@@ -57,6 +58,31 @@ describe('Gallery', () => {
         expect(photo).toHaveAttribute('loading', 'lazy')
         expect(photo).not.toHaveAttribute('fetchpriority')
       }
+    }
+  })
+
+  it('gives both clubs a section with club and join links', () => {
+    render(
+      <Providers>
+        <Gallery />
+      </Providers>
+    )
+
+    for (const id of ['harlingen', 'mcallen'] as const) {
+      const club = LOCATIONS[id]
+      const section = within(screen.getByRole('region', { name: club.name }))
+      expect(section.getByRole('link', { name: `Explore ${club.name}` })).toHaveAttribute(
+        'href',
+        club.href
+      )
+      expect(section.getByRole('link', { name: `Join ${club.name}` })).toHaveAttribute(
+        'href',
+        joinUrl(id, 'gallery')
+      )
+      // Photos only appear under the club they were taken in
+      expect(section.queryAllByRole('img')).toHaveLength(
+        GALLERY_IMAGES.filter((image) => image.club === id).length
+      )
     }
   })
 

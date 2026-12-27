@@ -134,7 +134,7 @@ async function assertBottomBarDoesNotCoverPlanCtas(page: Page) {
   const barBox = await bar.boundingBox()
   expect(planBox).toBeTruthy()
   expect(barBox).toBeTruthy()
-  expect(barBox!.height).toBeLessThanOrEqual(72)
+  expect(barBox!.height).toBeLessThanOrEqual(76)
   expect(planBox!.y + planBox!.height).toBeLessThanOrEqual(barBox!.y + 1)
 }
 

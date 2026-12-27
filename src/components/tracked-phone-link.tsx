@@ -4,17 +4,17 @@ import type { ComponentProps } from 'react'
 import {
   trackPhoneClick,
   type AnalyticsLocation,
-  type PhonePlacement,
+  type PhoneSource,
 } from '@/lib/analytics'
 
 type TrackedPhoneLinkProps = ComponentProps<'a'> & {
   location: AnalyticsLocation
-  placement: PhonePlacement
+  source: PhoneSource
 }
 
 export function TrackedPhoneLink({
   location,
-  placement,
+  source,
   onClick,
   ...props
 }: TrackedPhoneLinkProps) {
@@ -22,7 +22,7 @@ export function TrackedPhoneLink({
     <a
       {...props}
       onClick={(event) => {
-        trackPhoneClick({ location, placement })
+        trackPhoneClick({ location, source })
         onClick?.(event)
       }}
     />

@@ -187,7 +187,9 @@ describe('conversion events', () => {
         { name: /get membership/i }
       )
     )
-    await user.click(screen.getByRole('link', { name: CONTACT.phone }))
+    await user.click(
+      within(screen.getByRole('contentinfo')).getByRole('link', { name: CONTACT.phone })
+    )
     await user.click(screen.getByRole('link', { name: `Call ${CONTACT.phone}` }))
     await user.click(
       within(screen.getByTestId('mobile-action-bar')).getByRole('link', { hidden: true })
@@ -195,24 +197,28 @@ describe('conversion events', () => {
 
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'harlingen',
+      source: 'header',
       placement: 'header',
     })
     expect(track).toHaveBeenCalledWith('plan_click', {
       plan: '12 Month Contract',
       location: 'harlingen',
-      source: 'card',
+      source: 'pricing_card',
     })
     expect(track).toHaveBeenCalledWith('phone_click', {
       location: 'harlingen',
+      source: 'footer',
       placement: 'footer',
     })
 
     expect(track).toHaveBeenCalledWith('phone_click', {
       location: 'harlingen',
+      source: 'hours',
       placement: 'hours',
     })
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'harlingen',
+      source: 'sticky_bar',
       placement: 'mobile_bar',
     })
 
@@ -233,32 +239,38 @@ describe('conversion events', () => {
         { name: /start membership/i }
       )
     )
-    await user.click(screen.getByRole('link', { name: LOCATIONS.mcallen.phone }))
+    await user.click(
+      within(screen.getByRole('contentinfo')).getByRole('link', {
+        name: LOCATIONS.mcallen.phone,
+      })
+    )
     await user.click(screen.getByTestId('mobile-menu-button'))
     await user.click(screen.getByTestId('mobile-join'))
 
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'mcallen',
+      source: 'header',
       placement: 'header',
     })
     expect(track).toHaveBeenCalledWith('join_online_click', {
       location: 'mcallen',
+      source: 'mobile_menu',
       placement: 'mobile_menu',
     })
     expect(track).toHaveBeenCalledWith('plan_click', {
       plan: 'Month to Month',
       location: 'mcallen',
-      source: 'card',
+      source: 'pricing_card',
     })
     expect(track).toHaveBeenCalledWith('phone_click', {
       location: 'mcallen',
+      source: 'footer',
       placement: 'footer',
     })
   })
 
   it('records mobile-menu phone and Call actions, directions, and social clicks', async () => {
     const user = userEvent.setup()
-    const open = vi.spyOn(window, 'open').mockReturnValue(null)
     renderHarlingen()
 
     await user.click(screen.getByTestId('mobile-menu-button'))
@@ -267,6 +279,7 @@ describe('conversion events', () => {
     await user.click(within(dialog).getByText('Call'))
     expect(track).toHaveBeenCalledWith('phone_click', {
       location: 'harlingen',
+      source: 'mobile_menu',
       placement: 'mobile_menu',
     })
     expect(
@@ -274,12 +287,11 @@ describe('conversion events', () => {
     ).toHaveLength(2)
 
     await user.click(within(dialog).getByRole('button', { name: /close menu/i }))
-    await user.click(screen.getByRole('button', { name: /get directions/i }))
+    await user.click(screen.getByRole('link', { name: /get directions/i }))
     expect(track).toHaveBeenCalledWith('directions_click', {
       location: 'harlingen',
       source: 'directions_button',
     })
-    expect(open).toHaveBeenCalled()
 
     await user.click(
       within(document.getElementById('harlingen') as HTMLElement).getByRole('link', {
@@ -298,6 +310,74 @@ describe('conversion events', () => {
 
     const serialized = JSON.stringify(track.mock.calls)
     expect(serialized).not.toMatch(/@|email|956|instagram\.com|tiktok\.com/i)
-    open.mockRestore()
+  })
+
+  it.each([
+    ['home', renderHome],
+    ['harlingen', renderHarlingen],
+    ['mcallen', renderMcAllen],
+    ['gallery', renderGallery],
+    ['privacy', renderPrivacy],
+  ] as const)(
+    'counts every phone and map link on the %s page once, with location and source',
+    async (_page, renderPage) => {
+      const user = userEvent.setup()
+      renderPage()
+      const clubs = Object.values(LOCATIONS)
+
+      const phones = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]')]
+      const maps = [
+        ...document.querySelectorAll<HTMLAnchorElement>(
+          'a[href*="google.com/maps"]:not([data-testid="google-reviews-link"])'
+        ),
+      ]
+      expect(phones.length).toBeGreaterThan(0)
+      expect(maps.length).toBeGreaterThan(0)
+
+      for (const link of [...phones, ...maps]) {
+        const href = decodeURIComponent(link.href)
+        const club = clubs.find((c) => href.includes(c.phoneHref) || href.includes(c.address))
+        vi.mocked(track).mockClear()
+        await user.click(link)
+
+        expect(vi.mocked(track).mock.calls).toEqual([
+          [
+            href.startsWith('tel:') ? 'phone_click' : 'directions_click',
+            expect.objectContaining({ location: club?.id, source: expect.any(String) }),
+          ],
+        ])
+      }
+    }
+  )
+
+  it('counts chooser, hero and gallery joins by source', async () => {
+    const user = userEvent.setup()
+    const expectJoin = (location: string, source: string) =>
+      expect(track).toHaveBeenCalledWith('join_online_click', {
+        location,
+        source,
+        placement: source,
+      })
+
+    renderHome()
+    await user.click(screen.getByTestId('chooser-door-join-mcallen'))
+    expectJoin('mcallen', 'chooser_door')
+    expect(track).not.toHaveBeenCalledWith('location_selected', expect.anything())
+    cleanup()
+
+    renderHarlingen()
+    await user.click(screen.getByTestId('hero-join'))
+    expectJoin('harlingen', 'hero')
+    cleanup()
+
+    renderGallery()
+    const gallery = within(screen.getByTestId('gallery-section'))
+    await user.click(gallery.getByRole('link', { name: 'Join McAllen' }))
+    expectJoin('mcallen', 'gallery')
+    await user.click(gallery.getByRole('link', { name: 'Explore Harlingen' }))
+    expect(track).toHaveBeenCalledWith('location_selected', {
+      location: 'harlingen',
+      source: 'gallery',
+    })
   })
 })

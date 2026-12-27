@@ -12,8 +12,6 @@ const FORBIDDEN = [
   'abcfitness',
   'Day Pass',
   'contract',
-  'month',
-  '/mo',
 ] as const
 
 async function waitForSettled(page: Page) {
@@ -165,14 +163,14 @@ test.describe('Equinox Slice 2 QA', () => {
     await page.goto('/', { waitUntil: 'networkidle' })
     await waitForSettled(page)
 
-    await page.getByRole('link', { name: /choose harlingen/i }).click()
+    await page.getByRole('link', { name: 'Explore Club: Harlingen' }).click()
     await expect(page).toHaveURL(/\/harlingen$/)
     expect((await page.request.get('/harlingen')).status()).toBe(200)
 
     await page.goto('/', { waitUntil: 'networkidle' })
     await waitForSettled(page)
 
-    await page.getByRole('link', { name: /choose mcallen/i }).click()
+    await page.getByRole('link', { name: 'Explore Club: McAllen' }).click()
     await expect(page).toHaveURL(/\/mcallen$/)
     expect((await page.request.get('/mcallen')).status()).toBe(200)
   })

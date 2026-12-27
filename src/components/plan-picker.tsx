@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
-import { EnrollmentTerms } from '@/components/enrollment-promo'
+import { useEffect, useRef, useState } from 'react'
+import { AnnualFeeNote, EnrollmentTerms } from '@/components/enrollment-promo'
 import { Mark } from '@/components/Mark'
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
 import { trackPlanPickerResult } from '@/lib/analytics'
-import { joinCtaLabel, joinUrl, type LocationId } from '@/lib/locations'
+import { safely } from '@/lib/dom'
+import { joinUrl, type LocationId } from '@/lib/locations'
 import { getMembershipOption } from '@/lib/membership-options'
 import {
   PAY_OPTIONS,
@@ -15,6 +16,7 @@ import {
   type Pay,
   type Stay,
 } from '@/lib/plan-picker'
+import { PLAN_PICKER_ID } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 
 function Question<T extends string>({
@@ -65,6 +67,14 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
   const plan = slug ? getMembershipOption(slug) : undefined
   const flexible = getMembershipOption('month_to_month')!
 
+  const resultRef = useRef<HTMLDivElement>(null)
+
+  // On a phone the answer can land below the fold, taking the button with it.
+  useEffect(() => {
+    if (!slug) return
+    safely(() => resultRef.current?.scrollIntoView?.({ block: 'nearest' }))
+  }, [slug])
+
   function answer(nextStay: Stay, nextPay: Pay | null) {
     setStay(nextStay)
     setPay(nextPay)
@@ -81,8 +91,9 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
 
   return (
     <div
+      id={PLAN_PICKER_ID}
       data-testid="plan-picker"
-      className="mt-8 grid overflow-hidden rounded-[6px] border-2 border-night min-[900px]:grid-cols-12 lg:mt-12"
+      className="mt-8 grid scroll-mt-4 overflow-hidden rounded-[6px] border-2 border-night min-[900px]:grid-cols-12 lg:mt-12"
     >
       <div className="space-y-7 p-5 md:p-6 min-[900px]:col-span-7 lg:p-9">
         <h3 className="sign text-[clamp(2rem,4vw,3.5rem)]">Which plan fits you?</h3>
@@ -107,6 +118,7 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
       </div>
 
       <div
+        ref={resultRef}
         aria-live="polite"
         className={cn(
           'relative isolate flex flex-col justify-center overflow-hidden min-[900px]:col-span-5 min-[900px]:min-h-[340px]',
@@ -125,6 +137,9 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
                 {plan.priceNote}
               </span>
             </p>
+            {plan.category === 'recurring' ? (
+              <AnnualFeeNote className="mt-1 font-semibold" />
+            ) : null}
             <p className="mb-5 mt-3 text-lg">{PLAN_REASONS[slug]}</p>
             <TrackedPlanLink
               href={joinUrl(locationId, `picker-${slug}`)}
@@ -135,8 +150,12 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
               rel="noopener noreferrer"
               className="btn btn-white w-full"
             >
-              {joinCtaLabel(locationId)}
+              Join Online — {plan.name}
             </TrackedPlanLink>
+            {/* Checkout opens on the club's plan list, so say what to pick there. */}
+            <p className="mt-3 text-[15px]">
+              Checkout opens in a new tab. Choose “{plan.checkoutName}” there to finish.
+            </p>
             {plan.category === 'recurring' ? <EnrollmentTerms /> : null}
             {slug === 'one_month' ? (
               <p className="mt-4 text-[15px]">

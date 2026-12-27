@@ -5,6 +5,7 @@ import Home from '@/app/page'
 import { Providers } from '@/components/providers'
 import {
   HARLINGEN_PATH,
+  joinUrl,
   LOCATIONS,
   MCALLEN_PATH,
 } from '@/lib/locations'
@@ -40,7 +41,9 @@ describe('Location chooser home', () => {
     expect(screen.queryByText(/day pass/i)).not.toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toHaveTextContent(LOCATIONS.harlingen.phone)
     expect(screen.getByRole('contentinfo')).toHaveTextContent(LOCATIONS.mcallen.phone)
-    expect(screen.queryByText(/\$[1-9]\d*\.\d\d/)).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1 })
+    ).toHaveTextContent('Choose your Paradise Gym in Harlingen or McAllen')
   })
 
   it('routes to the McAllen page from the header location toggle', () => {
@@ -62,7 +65,7 @@ describe('Location chooser home', () => {
     )
   })
 
-  it('shows photographic doors with Choose CTAs for each gym', () => {
+  it('shows photographic doors with price, Explore and Join for each gym', () => {
     renderHome()
 
     const doors = screen.getAllByRole('article')
@@ -75,8 +78,12 @@ describe('Location chooser home', () => {
       harlingen.getByText('6201 FM 106, Unit 16A, Harlingen, TX 78550')
     ).toBeInTheDocument()
     expect(
-      harlingen.getByRole('link', { name: /choose harlingen/i })
+      harlingen.getByRole('link', { name: 'Explore Club: Harlingen' })
     ).toHaveAttribute('href', HARLINGEN_PATH)
+    expect(harlingen.getByText('From $39.99/mo')).toBeInTheDocument()
+    expect(
+      harlingen.getByRole('link', { name: 'Join Online: Harlingen' })
+    ).toHaveAttribute('href', joinUrl('harlingen', 'chooser_door'))
     expect(harlingen.getByRole('img')).toHaveAttribute(
       'alt',
       'Paradise Gym weight floor'
@@ -89,15 +96,20 @@ describe('Location chooser home', () => {
       mcallen.getByText('1001 N. Jackson Road, McAllen, TX 78501')
     ).toBeInTheDocument()
     expect(
-      mcallen.getByRole('link', { name: /choose mcallen/i })
+      mcallen.getByRole('link', { name: 'Explore Club: McAllen' })
     ).toHaveAttribute('href', MCALLEN_PATH)
+    expect(mcallen.getByText('From $39.99/mo')).toBeInTheDocument()
+    expect(mcallen.getByRole('link', { name: 'Join Online: McAllen' })).toHaveAttribute(
+      'href',
+      joinUrl('mcallen', 'chooser_door')
+    )
     expect(mcallen.getByRole('img')).toHaveAttribute(
       'alt',
       'Paradise Gym dumbbell rack and Welcome to Paradise banner'
     )
   })
 
-  it('uses one link per door and keeps the hover states', () => {
+  it('keeps door links separate and keeps the hover states', () => {
     renderHome()
 
     const locations = document.getElementById('locations')
@@ -114,7 +126,9 @@ describe('Location chooser home', () => {
         id === 'harlingen' ? HARLINGEN_PATH : MCALLEN_PATH
       )
       expect(link.querySelectorAll('a')).toHaveLength(0)
-      expect(door.querySelectorAll('a')).toHaveLength(1)
+      expect(door.querySelectorAll('a a')).toHaveLength(0)
+      // Explore, Join and the address
+      expect(door.querySelectorAll('a')).toHaveLength(3)
 
       const dimmer = within(door).getByTestId('chooser-door-dimmer')
       expect(dimmer.className).toContain('md:group-hover/doors:bg-night/55')

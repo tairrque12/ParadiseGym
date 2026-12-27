@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { track } from '@vercel/analytics'
 import { PlanPicker } from '@/components/plan-picker'
 import { joinUrl } from '@/lib/locations'
+import { getMembershipOption } from '@/lib/membership-options'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
@@ -45,7 +46,10 @@ describe('PlanPicker', () => {
     for (const name of answers) await user.click(screen.getByRole('radio', { name }))
 
     expect(screen.getByText(plan)).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: 'Join McAllen' })
+    expect(
+      screen.getByText(new RegExp(getMembershipOption(slug)!.checkoutName))
+    ).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: `Join Online — ${plan}` })
     expect(link).toHaveAttribute('href', joinUrl('mcallen', `picker-${slug}`))
     expect(link.getAttribute('href')).toContain('club=32367')
     expect(track).toHaveBeenCalledTimes(1)
@@ -54,6 +58,7 @@ describe('PlanPicker', () => {
       location: 'mcallen',
       stay,
       pay,
+      source: 'picker',
     })
   })
 
@@ -62,7 +67,7 @@ describe('PlanPicker', () => {
     render(<PlanPicker locationId="harlingen" />)
 
     await user.click(screen.getByRole('radio', { name: 'A week' }))
-    await user.click(screen.getByRole('link', { name: 'Join Harlingen' }))
+    await user.click(screen.getByRole('link', { name: 'Join Online — Week Pass' }))
 
     expect(track).toHaveBeenCalledWith('plan_click', {
       plan: 'Week Pass',

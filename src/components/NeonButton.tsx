@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import {
   trackJoinOnlineClick,
   type AnalyticsLocation,
-  type JoinPlacement,
+  type JoinSource,
 } from '@/lib/analytics'
 
 const base =
@@ -32,7 +32,7 @@ export function NeonButton({
   className?: string
   membership?: {
     location: AnalyticsLocation
-    placement: JoinPlacement
+    source: JoinSource
   }
   testId?: string
 }) {

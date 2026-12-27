@@ -12,7 +12,7 @@ describe('HoursLocation', () => {
     expect(screen.getAllByText('5am – Midnight').length).toBeGreaterThan(0)
     expect(screen.getByText(LOCATIONS.harlingen.address)).toBeInTheDocument()
     expect(screen.queryByText(/hours coming soon/i)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /get directions/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /get directions/i })).toBeInTheDocument()
   })
 
   it('shows posted McAllen hours and address', () => {

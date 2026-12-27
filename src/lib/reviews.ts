@@ -1,26 +1,33 @@
-export const TESTIMONIALS = [
-  {
-    name: 'Marcus T.',
-    rating: 5,
-    quote:
-      'Finally a gym that feels built for serious lifters. The machines are dialed in and the floor never feels crowded.',
-  },
-  {
-    name: 'Elena R.',
-    rating: 5,
-    quote:
-      'I came for aesthetics prep and stayed for the vibe. Sauna after leg day is non-negotiable now.',
-  },
-  {
-    name: 'Jordan K.',
-    rating: 5,
-    quote:
-      'Traveled from Brownsville just to train here. Worth every mile — custom equipment you cannot find anywhere else.',
-  },
-  {
-    name: 'Priya M.',
-    rating: 5,
-    quote:
-      'Clean, dark, focused. No distractions, no gimmicks. Just a premium space to put in work.',
-  },
-] as const
+import { LOCATIONS, type LocationId } from '@/lib/locations'
+import { getMapsUrl } from '@/lib/maps'
+
+export type GoogleReview = {
+  /** The reviewer's name exactly as Google shows it. */
+  author: string
+  /** The reviewer's own words, copied from Google. */
+  quote: string
+  rating?: 1 | 2 | 3 | 4 | 5
+}
+
+type ClubReviews = {
+  /** The club's Google Business reviews link. Null opens its Google Maps listing. */
+  profileUrl: string | null
+  reviews: readonly GoogleReview[]
+}
+
+/**
+ * Only real reviews, copied word for word from Google. Add entries like
+ *   { author: 'Name on Google', quote: 'Their exact words', rating: 5 }
+ * and they appear on that club's page.
+ */
+export const GOOGLE_REVIEWS: Record<LocationId, ClubReviews> = {
+  harlingen: { profileUrl: null, reviews: [] },
+  mcallen: { profileUrl: null, reviews: [] },
+}
+
+export function googleReviewsUrl(id: LocationId): string {
+  return (
+    GOOGLE_REVIEWS[id].profileUrl ??
+    getMapsUrl(`Paradise Gym, ${LOCATIONS[id].address}`, 'desktop')
+  )
+}

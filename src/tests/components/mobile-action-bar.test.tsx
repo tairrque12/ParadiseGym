@@ -17,14 +17,11 @@ describe('MobileActionBar', () => {
     render(<MobileActionBar />)
 
     const bar = screen.getByTestId('mobile-action-bar')
-    expect(bar).toHaveClass('h-16')
     expect(bar).toHaveAttribute('aria-label', 'Quick membership bar')
-    expect(screen.getByText('McAllen')).toBeInTheDocument()
-    expect(screen.getByText(/from \$39\.99\/mo \+ tax/i)).toBeInTheDocument()
 
-    const join = screen.getByRole('link', { name: /get membership/i })
+    const join = screen.getByRole('link', { name: 'Join McAllen · From $39.99/mo' })
     expect(join).toHaveAttribute('href', joinUrl('mcallen', 'mobile_bar'))
-    expect(join).toHaveClass('h-11')
+    expect(join).toHaveClass('btn')
     expect(screen.queryByText(/abc fitness/i)).not.toBeInTheDocument()
   })
 
@@ -39,10 +36,18 @@ describe('MobileActionBar', () => {
     render(<MobileActionBar />)
 
     expect(screen.getByTestId('mobile-action-bar')).toBeInTheDocument()
-    expect(screen.getByText('Harlingen')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /get membership/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Join Harlingen · From $39.99/mo' })).toHaveAttribute(
       'href',
       joinUrl('harlingen', 'mobile_bar')
     )
+  })
+
+  it('offers both clubs on the gallery', () => {
+    usePathname.mockReturnValue('/gallery')
+    render(<MobileActionBar />)
+
+    for (const [id, name] of [['harlingen', 'Join Harlingen'], ['mcallen', 'Join McAllen']] as const) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', joinUrl(id, 'mobile_bar'))
+    }
   })
 })

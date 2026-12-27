@@ -23,7 +23,10 @@ describe('Harlingen club page', () => {
     expect(document.getElementById(SECTION_IDS.amenities)).toBeInTheDocument()
     expect(document.getElementById(SECTION_IDS.pricing)).toBeInTheDocument()
     expect(document.getElementById(SECTION_IDS.hours)).toBeInTheDocument()
-    expect(document.getElementById(SECTION_IDS.reviews)).not.toBeInTheDocument()
+    const reviews = within(document.getElementById(SECTION_IDS.reviews) as HTMLElement)
+    expect(reviews.getByRole('link', { name: /reviews on google/i })).toBeInTheDocument()
+    // No quotes until real ones are added to the config
+    expect(reviews.queryByRole('listitem')).not.toBeInTheDocument()
     expect(document.getElementById('gallery')).not.toBeInTheDocument()
   })
 
@@ -40,8 +43,15 @@ describe('Harlingen club page', () => {
     renderHarlingen()
 
     const heroJoin = screen.getByTestId('hero-join')
-    expect(heroJoin).toHaveTextContent('Get membership')
-    expect(heroJoin).toHaveAttribute('href', `#${SECTION_IDS.pricing}`)
+    expect(heroJoin).toHaveTextContent('Join Harlingen online')
+    expect(heroJoin).toHaveAttribute('href', joinUrl('harlingen', 'hero'))
+    expect(screen.getByTestId('hero-find-plan')).toHaveAttribute(
+      'href',
+      `#${screen.getByTestId('plan-picker').id}`
+    )
+    expect(
+      within(document.getElementById('harlingen') as HTMLElement).getByText('From $39.99/mo')
+    ).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /harlingen training floor/i })).toHaveClass(
       'photo-floor'
     )
@@ -74,7 +84,7 @@ describe('Harlingen club page', () => {
     expect(pricing.getAllByRole('link', { name: /join harlingen/i })).toHaveLength(3)
 
     expect(
-      pricing.getAllByRole('link').every((link) =>
+      pricing.getAllByRole('link', { name: /join|membership/i }).every((link) =>
         (link.getAttribute('href') || '').includes('club=32265')
       )
     ).toBe(true)

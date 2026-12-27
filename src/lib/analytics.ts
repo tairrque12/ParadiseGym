@@ -5,18 +5,30 @@ import { capturePostHogEvent } from '@/lib/posthog'
 
 export type AnalyticsLocation = 'harlingen' | 'mcallen'
 export type TourPlacement = 'hero' | 'header' | 'mobile_menu' | 'sticky' | 'section'
-export type JoinPlacement = 'hero' | 'header' | 'mobile_menu' | 'mobile_bar'
-export type PhonePlacement = 'footer' | 'hours' | 'mobile_menu'
+export type JoinSource =
+  | 'chooser_door'
+  | 'hero'
+  | 'header'
+  | 'mobile_menu'
+  | 'sticky_bar'
+  | 'gallery'
+export type PhoneSource = 'footer' | 'hours' | 'mobile_menu' | 'faq'
 export type LocationSource =
   | 'chooser_door'
   | 'header_toggle'
   | 'mobile_menu'
   | 'change_location'
   | 'footer_switch'
-export type PlanClickSource = 'card' | 'picker'
+  | 'gallery'
+export type PlanClickSource = 'pricing_card' | 'picker'
 export type PlanPickerStay = 'week' | 'month' | 'longer'
 export type PlanPickerPay = 'commit' | 'flexible' | 'upfront' | 'none'
-export type DirectionsSource = 'directions_button' | 'address_link'
+export type DirectionsSource =
+  | 'directions_button'
+  | 'address_link'
+  | 'chooser_door'
+  | 'hours'
+  | 'footer'
 export type SocialNetwork = 'instagram' | 'tiktok'
 
 type AnalyticsValue = string | number | boolean | null
@@ -70,11 +82,22 @@ export function trackLocationSelected(properties: {
   trackEvent('location_selected', properties)
 }
 
-export function trackJoinOnlineClick(properties: {
+/**
+ * `placement` is what these events carried before `source`. Both are sent so
+ * charts built on the older property keep working.
+ */
+export function joinPlacement(source: JoinSource): string {
+  return source === 'sticky_bar' ? 'mobile_bar' : source
+}
+
+export function trackJoinOnlineClick({
+  location,
+  source,
+}: {
   location: AnalyticsLocation
-  placement: JoinPlacement
+  source: JoinSource
 }) {
-  trackEvent('join_online_click', properties)
+  trackEvent('join_online_click', { location, source, placement: joinPlacement(source) })
 }
 
 export function trackPlanClick(properties: {
@@ -91,14 +114,17 @@ export function trackPlanPickerResult(properties: {
   stay: PlanPickerStay
   pay: PlanPickerPay
 }) {
-  trackEvent('plan_picker_result', properties)
+  trackEvent('plan_picker_result', { ...properties, source: 'picker' })
 }
 
-export function trackPhoneClick(properties: {
+export function trackPhoneClick({
+  location,
+  source,
+}: {
   location: AnalyticsLocation
-  placement: PhonePlacement
+  source: PhoneSource
 }) {
-  trackEvent('phone_click', properties)
+  trackEvent('phone_click', { location, source, placement: source })
 }
 
 export function trackDirectionsClick(properties: {

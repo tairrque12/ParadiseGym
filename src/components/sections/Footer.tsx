@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { DirectionsLink } from '@/components/directions-link'
 import { Mark } from '@/components/Mark'
 import { TrackedLocationLink } from '@/components/tracked-location-link'
 import { TrackedPhoneLink } from '@/components/tracked-phone-link'
@@ -14,28 +15,49 @@ const linkClass =
 export function Footer({
   location = LOCATIONS.harlingen,
   allLocations = false,
+  stickyBar = !allLocations,
 }: {
   location?: GymLocation
-  /** The chooser belongs to neither gym, so it lists both. */
+  /** For pages that belong to neither gym: lists and links both. */
   allLocations?: boolean
+  /** Leaves room for the sticky join bar on phones. */
+  stickyBar?: boolean
 }) {
   const listed = allLocations ? LOCATION_LIST : [location]
   const other = location.id === 'mcallen' ? LOCATIONS.harlingen : LOCATIONS.mcallen
 
   return (
-    <footer className={cn('bg-night pt-12 text-white', allLocations ? 'pb-12' : 'pb-12 max-lg:pb-28')}>
+    <footer className={cn('bg-night pt-12 text-white', stickyBar ? 'pb-12 max-lg:pb-28' : 'pb-12')}>
       <div className="mx-auto flex max-w-[1500px] flex-col gap-10 px-5 md:flex-row md:justify-between md:px-8 lg:px-10">
         <div className="flex gap-6">
           <Mark className="h-20 w-auto shrink-0 text-vinyl" />
           <div className="flex flex-wrap gap-x-14 gap-y-6">
             {listed.map((club) => (
               <div key={club.id}>
-                <p className="text-lg font-bold">Paradise Gym {club.name}</p>
-                <p className="mt-1 max-w-[30ch] text-balance text-base text-steel">{club.address}</p>
+                {allLocations ? (
+                  <TrackedLocationLink
+                    href={club.href}
+                    location={club.id}
+                    source="footer_switch"
+                    className="inline-flex min-h-11 items-center text-lg font-bold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-led"
+                  >
+                    Paradise Gym {club.name}
+                  </TrackedLocationLink>
+                ) : (
+                  <p className="text-lg font-bold">Paradise Gym {club.name}</p>
+                )}
+                <DirectionsLink
+                  address={club.address}
+                  location={club.id}
+                  source="footer"
+                  className={cn(linkClass, 'flex max-w-[30ch] text-balance')}
+                >
+                  {club.address}
+                </DirectionsLink>
                 <TrackedPhoneLink
                   href={club.phoneHref}
                   location={club.id}
-                  placement="footer"
+                  source="footer"
                   className={linkClass}
                 >
                   {club.phone}

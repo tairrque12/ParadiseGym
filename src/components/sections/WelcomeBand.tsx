@@ -1,9 +1,13 @@
 import Link from 'next/link'
-import type { GymLocation } from '@/lib/locations'
+import { LOCATION_LIST, type GymLocation } from '@/lib/locations'
+import { FROM_PRICE } from '@/lib/membership-options'
 import { SECTION_IDS } from '@/lib/sections'
 
-/** The banner on the gym wall, as the last thing you read before joining. */
-export function WelcomeBand({ location }: { location: GymLocation }) {
+/**
+ * The banner on the gym wall, as the last thing you read before joining. Without
+ * a location it links to both gyms.
+ */
+export function WelcomeBand({ location }: { location?: GymLocation }) {
   return (
     <section
       aria-labelledby="welcome-heading"
@@ -18,13 +22,16 @@ export function WelcomeBand({ location }: { location: GymLocation }) {
           Welcome to Paradise
         </h2>
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-8">
-          <Link
-            href={`${location.href}#${SECTION_IDS.pricing}`}
-            className="btn btn-ink max-sm:w-full"
-          >
-            See {location.name} memberships
-          </Link>
-          <p className="text-lg font-semibold text-white">From $39.99/mo + tax</p>
+          {(location ? [location] : LOCATION_LIST).map((club) => (
+            <Link
+              key={club.id}
+              href={`${club.href}#${SECTION_IDS.pricing}`}
+              className="btn btn-ink max-sm:w-full"
+            >
+              See {club.name} memberships
+            </Link>
+          ))}
+          <p className="text-lg font-semibold text-white">{FROM_PRICE} + tax</p>
         </div>
       </div>
     </section>

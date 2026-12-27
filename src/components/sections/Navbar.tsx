@@ -45,9 +45,10 @@ import {
   trackJoinOnlineClick,
   trackLocationSelected,
   trackPhoneClick,
-  type JoinPlacement,
+  type JoinSource,
   type LocationSource,
 } from '@/lib/analytics'
+import { setRootStyle, toggleRootAttribute, watchMedia } from '@/lib/dom'
 import { cn } from '@/lib/utils'
 
 const DESKTOP_NAV_QUERY = '(min-width: 1024px)'
@@ -60,10 +61,7 @@ function useHeaderHeight(headerRef: RefObject<HTMLElement | null>) {
     if (!header) return
 
     const apply = () => {
-      document.documentElement.style.setProperty(
-        '--header-height',
-        `${header.offsetHeight}px`
-      )
+      setRootStyle('--header-height', `${header.offsetHeight}px`)
     }
 
     apply()
@@ -157,11 +155,18 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
   useHeaderHeight(headerRef)
 
   useEffect(() => {
-    const root = document.documentElement
-    if (menuOpen) root.setAttribute('data-menu-open', '')
-    else root.removeAttribute('data-menu-open')
-    return () => root.removeAttribute('data-menu-open')
+    toggleRootAttribute('data-menu-open', menuOpen)
+    return () => toggleRootAttribute('data-menu-open', false)
   }, [menuOpen])
+
+  // A tap that landed before React was ready still opens the menu.
+  useEffect(() => {
+    window.__pgMenuReady = true
+    if (!window.__pgMenuTapped) return
+    window.__pgMenuTapped = false
+    const timer = window.setTimeout(() => setMenuOpen(true), 0)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     const sync = () => setHash(window.location.hash)
@@ -174,15 +179,13 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
     }
   }, [])
 
-  useEffect(() => {
-    const media = window.matchMedia(DESKTOP_NAV_QUERY)
-    const closeOnDesktop = () => {
-      if (media.matches) setMenuOpen(false)
-    }
-    closeOnDesktop()
-    media.addEventListener('change', closeOnDesktop)
-    return () => media.removeEventListener('change', closeOnDesktop)
-  }, [])
+  useEffect(
+    () =>
+      watchMedia(DESKTOP_NAV_QUERY, (desktop) => {
+        if (desktop) setMenuOpen(false)
+      }),
+    []
+  )
 
   function onSectionClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
     handleSectionNavClick(event, href)
@@ -191,8 +194,8 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
     setMenuOpen(false)
   }
 
-  function trackJoin(placement: JoinPlacement) {
-    trackJoinOnlineClick({ location: location.id, placement })
+  function trackJoin(source: JoinSource) {
+    trackJoinOnlineClick({ location: location.id, source })
   }
 
   return (
@@ -245,7 +248,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
         ) : null}
 
         <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
-          {locationChooser ? (
+          {pathname === '/' ? (
             <p className="hidden text-[15px] font-medium text-steel sm:block lg:hidden">
               Rio Grande Valley
             </p>
@@ -253,7 +256,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
           <LocationToggle
             activeId={locationChooser ? undefined : location.id}
             pathname={pathname}
-            className={locationChooser ? 'hidden lg:inline-flex' : undefined}
+            className={pathname === '/' ? 'hidden lg:inline-flex' : undefined}
             source="header_toggle"
           />
 
@@ -280,9 +283,9 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
             <SheetTrigger
               data-testid="mobile-menu-button"
               aria-label="Open menu"
-              className="inline-flex size-11 items-center justify-center text-white transition-colors duration-200 hover:bg-white/5 lg:hidden motion-reduce:transition-none"
+              className="-mr-2 inline-flex size-12 touch-manipulation items-center justify-center rounded-[6px] text-white hover:bg-white/5 active:bg-white/25 lg:hidden"
             >
-              <Menu className="size-5" />
+              <Menu aria-hidden className="size-6" />
             </SheetTrigger>
             <SheetContent>
               <SheetHeader className="border-b border-white/10 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
@@ -303,7 +306,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                   <TrackedPhoneLink
                     href={location.phoneHref}
                     location={location.id}
-                    placement="mobile_menu"
+                    source="mobile_menu"
                     aria-label="Call"
                     className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
                   >
@@ -388,7 +391,7 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
                       onClick={() =>
                         trackPhoneClick({
                           location: location.id,
-                          placement: 'mobile_menu',
+                          source: 'mobile_menu',
                         })
                       }
                     >

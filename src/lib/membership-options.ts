@@ -13,6 +13,8 @@ export type MembershipCategory = 'recurring' | 'single_payment'
 export type MembershipOption = {
   slug: MembershipType
   name: string
+  /** What the online checkout calls this plan, at both clubs. */
+  checkoutName: string
   price: string
   priceNote?: string
   subLabel?: string
@@ -23,6 +25,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: '12_month_contract',
     name: '12 Month Contract',
+    checkoutName: '12 Month Term - Home Club',
     price: '$39.99/mo',
     priceNote: '+ tax',
     category: 'recurring',
@@ -30,6 +33,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: 'month_to_month',
     name: 'Month to Month',
+    checkoutName: 'Month to Month - Home Club',
     price: '$49.99/mo',
     priceNote: '+ tax',
     subLabel: 'No contract',
@@ -38,6 +42,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: '1_year_paid_in_full',
     name: '1 Year Paid in Full',
+    checkoutName: '1 Year Pass - Home Club',
     price: '$499.99',
     priceNote: '+ tax',
     category: 'single_payment',
@@ -45,6 +50,7 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: 'one_month',
     name: 'One Month',
+    checkoutName: '1 Month Pass - Home Club',
     price: '$89.99',
     priceNote: '+ tax',
     category: 'single_payment',
@@ -52,11 +58,35 @@ export const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   {
     slug: 'week_pass',
     name: 'Week Pass',
+    checkoutName: '1 Week Pass - Home Club',
     price: '$49.99',
     priceNote: '+ tax',
     category: 'single_payment',
   },
 ]
+
+/** The lowest monthly price, shown wherever a club is introduced. */
+export const FROM_PRICE = `From ${MEMBERSHIP_OPTIONS[0].price}`
+
+export const ENROLLMENT_FEE = '$30'
+
+/** Charged on both recurring plans. */
+export const ANNUAL_FEE = {
+  amount: '$39.99',
+  timing: 'billed 90 days after you join',
+} as const
+
+/**
+ * Walk-in day passes, off until the club confirms a price. To publish one, set
+ * for example `mcallen: { price: '$00.00' }` and it shows in the pricing FAQ.
+ */
+export const WALK_IN_DAY_PASS: Record<
+  'harlingen' | 'mcallen',
+  { price: string } | null
+> = {
+  harlingen: null,
+  mcallen: null,
+}
 
 const MEMBERSHIP_OPTION_BY_SLUG = Object.fromEntries(
   MEMBERSHIP_OPTIONS.map((option) => [option.slug, option])
