@@ -1,15 +1,23 @@
 'use client'
 
 import { MapPin } from 'lucide-react'
+import { trackDirectionsClick, type AnalyticsLocation } from '@/lib/analytics'
 import { detectMapsPlatform, getMapsUrl } from '@/lib/maps'
 
-export function MapAddressLink({ address }: { address: string }) {
+export function MapAddressLink({
+  address,
+  location,
+}: {
+  address: string
+  location: AnalyticsLocation
+}) {
   return (
     <a
       href={getMapsUrl(address, 'desktop')}
       target="_blank"
       rel="noopener noreferrer"
       onClick={(event) => {
+        trackDirectionsClick({ location, source: 'address_link' })
         if (detectMapsPlatform(navigator.userAgent) === 'ios') {
           event.currentTarget.href = getMapsUrl(address, 'ios').replace('maps://', 'https://')
         }

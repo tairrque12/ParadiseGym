@@ -1,9 +1,9 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { CityName } from '@/components/city-name'
 import { EnrollmentHeroNote } from '@/components/enrollment-promo'
 import { MapAddressLink } from '@/components/map-address-link'
 import { OpenStatus } from '@/components/open-status'
+import { TrackedLocationLink } from '@/components/tracked-location-link'
 import { LOCATIONS, type LocationId } from '@/lib/locations'
 import { MCALLEN_NOW_OPEN_LABEL } from '@/lib/mcallen-opening'
 import { SECTION_IDS } from '@/lib/sections'
@@ -101,7 +101,7 @@ export function ClubHero({ locationId }: { locationId: LocationId }) {
             <div className="mt-3">
               <OpenStatus />
             </div>
-            <MapAddressLink address={location.address} />
+            <MapAddressLink address={location.address} location={locationId} />
             <EnrollmentHeroNote />
 
             <div data-hero-cta="" className="mt-5 flex flex-wrap items-center gap-3">
@@ -112,9 +112,14 @@ export function ClubHero({ locationId }: { locationId: LocationId }) {
               >
                 Get membership
               </a>
-              <Link href="/" className="btn btn-line w-full sm:w-auto">
+              <TrackedLocationLink
+                href="/"
+                location={locationId}
+                source="change_location"
+                className="btn btn-line w-full sm:w-auto"
+              >
                 Change location
-              </Link>
+              </TrackedLocationLink>
             </div>
           </div>
         </div>

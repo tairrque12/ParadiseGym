@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { Mark } from '@/components/Mark'
+import { TrackedLocationLink } from '@/components/tracked-location-link'
 import { TrackedPhoneLink } from '@/components/tracked-phone-link'
+import { TrackedSocialLink } from '@/components/tracked-social-link'
 import { CONTACT } from '@/lib/contact'
 import { LOCATION_LIST, LOCATIONS, type GymLocation } from '@/lib/locations'
 import { GALLERY_PATH } from '@/lib/sections'
@@ -47,19 +49,36 @@ export function Footer({
           className="flex flex-wrap content-start gap-x-7 md:justify-end"
         >
           {allLocations ? null : (
-            <Link href={other.href} className={linkClass}>
+            <TrackedLocationLink
+              href={other.href}
+              location={other.id}
+              source="footer_switch"
+              className={linkClass}
+            >
               Switch to {other.name}
-            </Link>
+            </TrackedLocationLink>
           )}
           <Link href={GALLERY_PATH} className={linkClass}>
             Gallery
           </Link>
-          <Link href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className={linkClass}>
+          <TrackedSocialLink
+            href={CONTACT.instagram}
+            network="instagram"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+          >
             Instagram
-          </Link>
-          <Link href={CONTACT.tiktok} target="_blank" rel="noopener noreferrer" className={linkClass}>
+          </TrackedSocialLink>
+          <TrackedSocialLink
+            href={CONTACT.tiktok}
+            network="tiktok"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+          >
             TikTok
-          </Link>
+          </TrackedSocialLink>
           <Link href="/privacy" className={linkClass}>
             Privacy
           </Link>

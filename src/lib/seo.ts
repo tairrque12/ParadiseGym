@@ -1,6 +1,11 @@
-import type { Metadata } from 'next'
+import type { Metadata, MetadataRoute } from 'next'
 import { CONTACT } from '@/lib/contact'
-import { LOCATIONS, type GymLocation, type LocationHours } from '@/lib/locations'
+import {
+  LOCATION_LIST,
+  LOCATIONS,
+  type GymLocation,
+  type LocationHours,
+} from '@/lib/locations'
 
 export const SITE_NAME = 'Paradise Gym'
 export const SITE_ORIGIN = 'https://www.paradisegymofficial.com'
@@ -64,9 +69,9 @@ type OpeningHoursSpecification = {
   closes: string
 }
 
-export type HealthClubJsonLd = {
+export type GymLocationJsonLd = {
   '@context': 'https://schema.org'
-  '@type': 'HealthClub'
+  '@type': ['ExerciseGym', 'LocalBusiness']
   name: string
   url: string
   telephone: string
@@ -75,6 +80,24 @@ export type HealthClubJsonLd = {
   sameAs: string[]
   openingHoursSpecification?: OpeningHoursSpecification[]
 }
+
+/** @deprecated Use GymLocationJsonLd */
+export type HealthClubJsonLd = GymLocationJsonLd
+
+export type WebSiteJsonLd = {
+  '@context': 'https://schema.org'
+  '@type': 'WebSite'
+  name: string
+  url: string
+  description: string
+}
+
+export type JsonLdGraph = {
+  '@context': 'https://schema.org'
+  '@graph': GymLocationJsonLd[]
+}
+
+export type JsonLdPayload = GymLocationJsonLd | WebSiteJsonLd | JsonLdGraph
 
 export function absoluteUrl(path: string): string {
   const url = new URL(path, SITE_ORIGIN)
@@ -176,15 +199,15 @@ function toOpeningHours(
 }
 
 /**
- * HealthClub for one location. Hours come only from that location's posted
- * `hours`. sameAs is the Instagram and TikTok profiles already in CONTACT —
- * there is no Google Business URL on the site yet. No ratings, reviews, or
- * coordinates.
+ * ExerciseGym + LocalBusiness for one location. Hours come only from that
+ * location's posted `hours`. sameAs is the Instagram and TikTok profiles
+ * already in CONTACT — there is no Google Business URL on the site yet. No
+ * ratings, reviews, or coordinates.
  */
-export function healthClubJsonLd(location: GymLocation): HealthClubJsonLd {
-  const data: HealthClubJsonLd = {
+export function gymLocationJsonLd(location: GymLocation): GymLocationJsonLd {
+  const data: GymLocationJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'HealthClub',
+    '@type': ['ExerciseGym', 'LocalBusiness'],
     name: `${SITE_NAME} ${location.name}`,
     url: absoluteUrl(location.href),
     telephone: location.phone,
@@ -203,9 +226,50 @@ export function healthClubJsonLd(location: GymLocation): HealthClubJsonLd {
   return data
 }
 
-export function jsonLdScriptContent(data: HealthClubJsonLd): string {
+/** @deprecated Use gymLocationJsonLd */
+export const healthClubJsonLd = gymLocationJsonLd
+
+export function websiteJsonLd(): WebSiteJsonLd {
+  const copy = homePageCopy()
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_ORIGIN,
+    description: copy.description,
+  }
+}
+
+export function homeLocationsJsonLd(): JsonLdGraph {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': LOCATION_LIST.map((location) => gymLocationJsonLd(location)),
+  }
+}
+
+export function jsonLdScriptContent(data: JsonLdPayload): string {
   return JSON.stringify(data).replaceAll('<', '\\u003c')
 }
+
+export const ROBOTS_DISALLOW_PATHS = [
+  '/api/',
+  '/admin/',
+  '/owner/',
+  '/deleted/',
+  '/directory/',
+  '/auth/',
+] as const
+
+export const ROBOTS_USER_AGENTS = [
+  '*',
+  'Googlebot',
+  'OAI-SearchBot',
+  'GPTBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'PerplexityBot',
+] as const
 
 type PageCopy = {
   title: string
@@ -314,15 +378,13 @@ export function sitemapEntries(): { url: string }[] {
   return INDEXABLE_PATHS.map((path) => ({ url: absoluteUrl(path) }))
 }
 
-export function robotsConfig(): {
-  rules: { userAgent: string; allow: string }
-  sitemap: string
-} {
+export function robotsConfig(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: '*',
+    rules: ROBOTS_USER_AGENTS.map((userAgent) => ({
+      userAgent,
       allow: '/',
-    },
+      disallow: [...ROBOTS_DISALLOW_PATHS],
+    })),
     sitemap: absoluteUrl('/sitemap.xml'),
   }
 }

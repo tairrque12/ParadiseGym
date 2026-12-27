@@ -454,7 +454,6 @@ export function initPostHog(): boolean {
     capture_exceptions: true,
     session_recording: {
       maskAllInputs: true,
-      maskTextSelector: '*',
     },
     before_send: filterPostHogBeforeSend,
   })

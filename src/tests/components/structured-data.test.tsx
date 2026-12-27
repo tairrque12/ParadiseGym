@@ -20,9 +20,20 @@ function renderPage(page: React.ReactElement) {
 }
 
 describe('structured data on pages', () => {
-  it('keeps the chooser free of HealthClub JSON-LD and leaves gallery empty', () => {
+  it('puts both club locations on the home chooser and leaves gallery empty', () => {
     const { unmount } = renderPage(<Home />)
-    expect(jsonLdBlocks()).toEqual([])
+    const homeBlocks = jsonLdBlocks()
+    expect(homeBlocks).toHaveLength(1)
+    expect(homeBlocks[0]).toMatchObject({
+      '@context': 'https://schema.org',
+    })
+    expect(homeBlocks[0]).toHaveProperty('@graph')
+    const graph = (homeBlocks[0] as { '@graph': { name: string }[] })['@graph']
+    expect(graph).toHaveLength(2)
+    expect(graph.map((node) => node.name)).toEqual([
+      'Paradise Gym Harlingen',
+      'Paradise Gym McAllen',
+    ])
     unmount()
 
     renderPage(<GalleryPage />)
@@ -32,13 +43,13 @@ describe('structured data on pages', () => {
     ).toBeInTheDocument()
   })
 
-  it('puts one Harlingen HealthClub on the Harlingen club page', () => {
+  it('puts one Harlingen ExerciseGym on the Harlingen club page', () => {
     renderPage(<HarlingenPage />)
     const blocks = jsonLdBlocks()
 
     expect(blocks).toHaveLength(1)
     expect(blocks[0]).toMatchObject({
-      '@type': 'HealthClub',
+      '@type': ['ExerciseGym', 'LocalBusiness'],
       name: 'Paradise Gym Harlingen',
       url: 'https://www.paradisegymofficial.com/harlingen',
       address: { streetAddress: '6201 FM 106 UNIT 16A' },
@@ -46,13 +57,13 @@ describe('structured data on pages', () => {
     expect(blocks[0]).toHaveProperty('openingHoursSpecification')
   })
 
-  it('puts one McAllen HealthClub on the McAllen page with hours', () => {
+  it('puts one McAllen ExerciseGym on the McAllen page with hours', () => {
     renderPage(<McAllenPage />)
     const blocks = jsonLdBlocks()
 
     expect(blocks).toHaveLength(1)
     expect(blocks[0]).toMatchObject({
-      '@type': 'HealthClub',
+      '@type': ['ExerciseGym', 'LocalBusiness'],
       name: 'Paradise Gym McAllen',
       telephone: '956-328-5077',
       address: { streetAddress: '1001 N. Jackson Road' },

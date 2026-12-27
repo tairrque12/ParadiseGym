@@ -204,8 +204,9 @@ describe('posthog helpers', () => {
       autocapture: true,
       capture_heatmaps: true,
       capture_exceptions: true,
-      session_recording: { maskAllInputs: true, maskTextSelector: '*' },
+      session_recording: { maskAllInputs: true },
     })
+    expect(queuedInit[1].session_recording).not.toHaveProperty('maskTextSelector')
     expect(typeof queuedInit[1].before_send).toBe('function')
 
     const registerCall = [...(window.posthog as unknown as unknown[])].find(
@@ -233,7 +234,6 @@ describe('posthog helpers', () => {
         capture_exceptions: true,
         session_recording: {
           maskAllInputs: true,
-          maskTextSelector: '*',
         },
         before_send: filterPostHogBeforeSend,
       })
@@ -596,8 +596,10 @@ describe('posthog helpers', () => {
     expect(stub.posthog.register).toHaveBeenCalledWith({ app: 'paradise-gym' })
     expect(stub.posthog.__initConfig?.session_recording).toEqual({
       maskAllInputs: true,
-      maskTextSelector: '*',
     })
+    expect(stub.posthog.__initConfig?.session_recording).not.toHaveProperty(
+      'maskTextSelector'
+    )
     expect(stub.posthog.__initConfig?.capture_exceptions).toBe(true)
     expect(stub.posthog.__initConfig?.capture_pageleave).toBe(true)
   })
@@ -663,28 +665,63 @@ describe('analytics.ts PostHog forwarding', () => {
       trackLocationSelected,
       trackJoinOnlineClick,
       trackPlanClick,
+      trackPlanPickerResult,
       trackPhoneClick,
+      trackDirectionsClick,
+      trackSocialClick,
       trackAnnouncementBarClick,
     } = await import('@/lib/analytics')
 
     trackTourCtaClick({ location: 'harlingen', placement: 'hero' })
     trackTourRequestSubmitted({ location: 'harlingen' })
     trackMembershipRequestSubmitted({ location: 'mcallen' })
-    trackLocationSelected({ location: 'harlingen' })
+    trackLocationSelected({ location: 'harlingen', source: 'chooser_door' })
     trackJoinOnlineClick({ location: 'harlingen', placement: 'header' })
-    trackPlanClick({ plan: '12 Month Contract', location: 'harlingen' })
+    trackPlanClick({
+      plan: '12 Month Contract',
+      location: 'harlingen',
+      source: 'card',
+    })
+    trackPlanPickerResult({
+      plan: 'Week Pass',
+      location: 'harlingen',
+      stay: 'week',
+      pay: 'none',
+    })
     trackPhoneClick({ location: 'harlingen', placement: 'footer' })
+    trackDirectionsClick({
+      location: 'harlingen',
+      source: 'directions_button',
+    })
+    trackSocialClick({ network: 'instagram' })
     trackAnnouncementBarClick()
 
-    expect(track).toHaveBeenCalledTimes(8)
+    expect(track).toHaveBeenCalledTimes(11)
     expect(stub.captures).toEqual([
       ['tour_cta_click', { location: 'harlingen', placement: 'hero' }],
       ['tour_request_submitted', { location: 'harlingen' }],
       ['membership_request_submitted', { location: 'mcallen' }],
-      ['location_selected', { location: 'harlingen' }],
+      ['location_selected', { location: 'harlingen', source: 'chooser_door' }],
       ['join_online_click', { location: 'harlingen', placement: 'header' }],
-      ['plan_click', { plan: '12 Month Contract', location: 'harlingen' }],
+      [
+        'plan_click',
+        { plan: '12 Month Contract', location: 'harlingen', source: 'card' },
+      ],
+      [
+        'plan_picker_result',
+        {
+          plan: 'Week Pass',
+          location: 'harlingen',
+          stay: 'week',
+          pay: 'none',
+        },
+      ],
       ['phone_click', { location: 'harlingen', placement: 'footer' }],
+      [
+        'directions_click',
+        { location: 'harlingen', source: 'directions_button' },
+      ],
+      ['social_click', { network: 'instagram' }],
       ['announcement_bar_click', { location: 'mcallen' }],
     ])
 
