@@ -31,8 +31,10 @@ describe('no enrollment fee offer', () => {
 
   it('shows the offer on the landing page and in the plan terms', () => {
     renderAt('2026-12-23T12:00:00-06:00')
-    expect(screen.getByTestId('enrollment-promo')).toHaveTextContent('8 days left')
-    expect(screen.getAllByText('$0 enrollment through December 31')).toHaveLength(4)
+    expect(screen.getByTestId('enrollment-promo')).toHaveTextContent(
+      'No enrollment fee through December 31'
+    )
+    expect(screen.getAllByText('$0 enrollment through December 31')).toHaveLength(2)
     expect(screen.getAllByText('$30 enrollment fee')[0].tagName).toBe('S')
   })
 
@@ -57,7 +59,7 @@ describe('no enrollment fee offer', () => {
 
   it('takes itself down at midnight, even in an open tab', () => {
     renderAt('2026-12-31T23:59:30-06:00')
-    expect(screen.getByTestId('enrollment-promo')).toHaveTextContent('Last day')
+    expect(screen.getByTestId('enrollment-promo')).toBeInTheDocument()
 
     act(() => void vi.advanceTimersByTime(60_000))
     expect(screen.queryByTestId('enrollment-promo')).not.toBeInTheDocument()

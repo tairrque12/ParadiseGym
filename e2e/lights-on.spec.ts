@@ -35,16 +35,16 @@ test.describe('Lights-on opening', () => {
         await expect(intro).toBeVisible()
 
         // Over the Harlingen door
-        if (input === 'touch') await page.touchscreen.tap(200, 600)
-        else await page.mouse.click(200, 600)
+        if (input === 'touch') await page.touchscreen.tap(200, 250)
+        else await page.mouse.click(200, 250)
 
         await expect(intro).toBeHidden()
         await page.waitForTimeout(1000)
         expect(new URL(page.url()).pathname).toBe('/')
 
         // The next tap reaches the door as usual
-        if (input === 'touch') await page.touchscreen.tap(200, 600)
-        else await page.mouse.click(200, 600)
+        if (input === 'touch') await page.touchscreen.tap(200, 250)
+        else await page.mouse.click(200, 250)
         await expect(page).toHaveURL(/\/harlingen$/)
         await context.close()
       })

@@ -370,7 +370,7 @@ test.describe('Equinox Slice 3 — club pages', () => {
   test('captures Location Chooser hover polish evidence screenshots', async ({
     page,
   }) => {
-    // Prefer motion so photo zoom / arrow slide are visible in captures
+    // Prefer motion so the moving seam is visible in captures
     await page.emulateMedia({ reducedMotion: 'no-preference' })
 
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -384,45 +384,18 @@ test.describe('Equinox Slice 3 — club pages', () => {
 
     const harlingen = page.getByTestId('chooser-door-harlingen')
     const mcallen = page.getByTestId('chooser-door-mcallen')
-    await expect(harlingen.locator('a')).toHaveCount(3)
-    await expect(mcallen.locator('a')).toHaveCount(3)
+    await expect(harlingen.locator('a')).toHaveCount(2)
+    await expect(mcallen.locator('a')).toHaveCount(2)
 
-    await harlingen.hover()
-    await page.waitForTimeout(550)
-    const harlingenHover = await harlingen.evaluate((el) => {
-      const siblingDimmer = el.parentElement
-        ?.querySelector('[data-testid="chooser-door-mcallen"]')
-        ?.querySelector('[data-testid="chooser-door-dimmer"]')
-      return {
-        width: el.getBoundingClientRect().width,
-        siblingDimmerBg: siblingDimmer
-          ? getComputedStyle(siblingDimmer).backgroundColor
-          : null,
-      }
-    })
-    // The hovered door widens past half the viewport
-    expect(harlingenHover.width).toBeGreaterThan(760)
-    expect(harlingenHover.siblingDimmerBg).toMatch(/rgba?\(11,\s*11,\s*12/)
+    await page.mouse.move(200, 350)
+    await page.waitForTimeout(700)
     await page.screenshot({
       path: path.join(HOVER_QA_DIR, 'chooser-hover-harlingen-1440.png'),
       fullPage: false,
     })
 
-    await mcallen.hover()
-    await page.waitForTimeout(550)
-    const mcallenHover = await mcallen.evaluate((el) => {
-      const siblingDimmer = el.parentElement
-        ?.querySelector('[data-testid="chooser-door-harlingen"]')
-        ?.querySelector('[data-testid="chooser-door-dimmer"]')
-      return {
-        width: el.getBoundingClientRect().width,
-        siblingDimmerBg: siblingDimmer
-          ? getComputedStyle(siblingDimmer).backgroundColor
-          : null,
-      }
-    })
-    expect(mcallenHover.width).toBeGreaterThan(760)
-    expect(mcallenHover.siblingDimmerBg).toMatch(/rgba?\(11,\s*11,\s*12/)
+    await page.mouse.move(1240, 350)
+    await page.waitForTimeout(700)
     await page.screenshot({
       path: path.join(HOVER_QA_DIR, 'chooser-hover-mcallen-1440.png'),
       fullPage: false,

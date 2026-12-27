@@ -39,7 +39,7 @@ export function LightsOn() {
             alt=""
             fill
             priority
-            sizes="(min-width: 768px) 58vw, 100vw"
+            sizes="(min-width: 768px) 64vw, 100vw"
             className="photo-floor object-cover"
           />
           <div className="lights-dark" />
