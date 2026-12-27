@@ -156,14 +156,6 @@ async function assertValidNavAndCtas(page: Page, route: (typeof ROUTES)[number])
       'href',
       '/mcallen'
     )
-
-    if (page.viewportSize()?.width === 1440) {
-      const harlingen = page.getByTestId('chooser-door-harlingen')
-      await harlingen.hover()
-      await page.waitForTimeout(450)
-      const width = await harlingen.evaluate((el) => el.getBoundingClientRect().width)
-      expect(width).toBeGreaterThan(760)
-    }
   }
 
   if (route === '/gallery') {

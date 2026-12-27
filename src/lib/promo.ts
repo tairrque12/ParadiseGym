@@ -12,8 +12,3 @@ export function promoDaysLeft(now = new Date()): number | null {
   const days = Math.round((Date.parse(PROMO_LAST_DAY) - today) / 86_400_000)
   return days < 0 ? null : days
 }
-
-export function promoCountdownLabel(daysLeft: number): string {
-  if (daysLeft === 0) return 'Last day'
-  return daysLeft === 1 ? '1 day left' : `${daysLeft} days left`
-}

@@ -109,6 +109,183 @@ html[data-promo-over] s:has(+ [data-promo]) {
   text-decoration: none;
 }
 
+/*
+ * Landing page doors, see components/sections/ChooseLocation.tsx. On phones the
+ * gyms stack and the seam tilts between them. From 768px they share the screen,
+ * the seam leans, and it moves aside for the gym you point at.
+ */
+@property --seam {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+.doors {
+  --tilt: 30px;
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-rows: repeat(2, minmax(248px, 1fr));
+  overflow: hidden;
+}
+
+.door {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  color: #fff;
+}
+
+.door-mcallen {
+  margin-top: calc(var(--tilt) * -1);
+  clip-path: polygon(0 var(--tilt), 100% 0, 100% 100%, 0 100%);
+}
+
+.door-photo,
+.door-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.door-shade {
+  background: linear-gradient(180deg, rgba(11, 11, 12, 0) 15%, rgba(11, 11, 12, 0.88) 88%);
+}
+
+.door-copy {
+  width: 100%;
+  padding: 0 20px 24px;
+}
+
+.door-harlingen .door-copy {
+  padding-bottom: calc(var(--tilt) + 20px);
+}
+
+.door-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  touch-action: manipulation;
+}
+
+/* No transform here: it would shrink this area to the link mid-press. */
+.door-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.door-link:focus-visible {
+  outline: 3px solid var(--led);
+  outline-offset: 4px;
+}
+
+.seam {
+  position: absolute;
+  left: 0;
+  /* The gyms' rows are equal once the overlap is taken out */
+  top: calc(50% - var(--tilt));
+  z-index: 3;
+  width: 100%;
+  height: var(--tilt);
+  overflow: visible;
+  pointer-events: none;
+  stroke: var(--led);
+}
+
+.seam line {
+  vector-effect: non-scaling-stroke;
+}
+
+@media (min-width: 768px) {
+  .doors {
+    --lean: 7%;
+    --seam: 50%;
+    display: block;
+    min-height: 460px;
+  }
+
+  .doors:has(.door-harlingen:hover, .door-harlingen:focus-within) {
+    --seam: 54%;
+  }
+
+  .doors:has(.door-mcallen:hover, .door-mcallen:focus-within) {
+    --seam: 46%;
+  }
+
+  .door {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+
+  .door-harlingen {
+    clip-path: polygon(
+      0 0,
+      calc(var(--seam) + var(--lean)) 0,
+      calc(var(--seam) - var(--lean)) 100%,
+      0 100%
+    );
+  }
+
+  .door-mcallen {
+    clip-path: polygon(
+      calc(var(--seam) + var(--lean)) 0,
+      100% 0,
+      100% 100%,
+      calc(var(--seam) - var(--lean)) 100%
+    );
+  }
+
+  .door-harlingen .door-photo {
+    right: 38%;
+  }
+
+  .door-mcallen .door-photo {
+    left: 38%;
+  }
+
+  .door-copy,
+  .door-harlingen .door-copy {
+    padding: 0 32px 40px;
+  }
+
+  .door-mcallen .door-copy {
+    padding-left: 52%;
+  }
+
+  .seam {
+    top: 0;
+    left: calc(var(--seam) - var(--lean));
+    width: calc(var(--lean) * 2);
+    height: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .door-copy,
+  .door-harlingen .door-copy {
+    padding: 0 40px 56px;
+  }
+
+  .door-mcallen .door-copy {
+    padding-left: 52%;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .doors {
+    transition: --seam 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
 /* Landing page opening, see components/lights-on.tsx */
 .lights-on {
   display: none;
@@ -156,9 +333,8 @@ html[data-lights] .lights-strip line {
   animation: lights-draw 750ms cubic-bezier(0.6, 0, 0.2, 1) 200ms both;
 }
 
-/* The fee strike waits for the lights. */
-html[data-lights] .led-strike,
-html[data-lights] .led-on {
+/* The seam waits for the lights. */
+html[data-lights] .seam {
   animation-play-state: paused;
 }
 
@@ -218,9 +394,8 @@ html[data-lights] .led-on {
     animation: led-on 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
   }
 
-  .led-strike {
-    transform-origin: left;
-    animation: led-on 650ms cubic-bezier(0.7, 0, 0.2, 1) 700ms both;
+  .seam {
+    animation: seam-on 900ms cubic-bezier(0.6, 0, 0.2, 1) 150ms both;
   }
 
   .hang {
@@ -231,6 +406,15 @@ html[data-lights] .led-on {
 @keyframes led-on {
   from {
     transform: scaleX(0);
+  }
+}
+
+@keyframes seam-on {
+  from {
+    clip-path: inset(-30px 100% -30px -30px);
+  }
+  to {
+    clip-path: inset(-30px);
   }
 }
 

@@ -3,12 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import Home from '@/app/page'
 import { Providers } from '@/components/providers'
-import {
-  HARLINGEN_PATH,
-  joinUrl,
-  LOCATIONS,
-  MCALLEN_PATH,
-} from '@/lib/locations'
+import { joinUrl, LOCATIONS } from '@/lib/locations'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
 
@@ -46,93 +41,38 @@ describe('Location chooser home', () => {
     ).toHaveTextContent('Choose your Paradise Gym in Harlingen or McAllen')
   })
 
-  it('routes to the McAllen page from the header location toggle', () => {
+  it('leaves the choice to the doors instead of repeating it in the header', () => {
     renderHome()
 
-    const switcher = within(
-      screen.getAllByRole('navigation', { name: /gym locations/i })[0]
-    )
-    expect(switcher.getByRole('link', { name: /mcallen/i })).toHaveAttribute(
-      'href',
-      MCALLEN_PATH
-    )
-    expect(switcher.getByRole('link', { name: /harlingen/i })).toHaveAttribute(
-      'href',
-      HARLINGEN_PATH
-    )
-    expect(switcher.getByRole('link', { name: /harlingen/i })).not.toHaveAttribute(
-      'aria-current'
-    )
+    const header = within(screen.getByRole('banner'))
+    expect(header.queryByRole('link', { name: /harlingen|mcallen/i })).not.toBeInTheDocument()
+    expect(header.queryByRole('button', { name: 'Open menu' })).not.toBeInTheDocument()
+    expect(header.getByRole('link', { name: 'Gallery' })).toHaveAttribute('href', '/gallery')
   })
 
-  it('shows photographic doors with price, Explore and Join for each gym', () => {
+  it.each([
+    ['harlingen', '7,500 sq ft. From $39.99/mo + tax.', 'Paradise Gym weight floor'],
+    [
+      'mcallen',
+      '20,000 sq ft. From $39.99/mo + tax.',
+      'Paradise Gym dumbbell rack and Welcome to Paradise banner',
+    ],
+  ] as const)('gives %s one line of facts and two links', (id, facts, alt) => {
     renderHome()
+    expect(screen.getAllByRole('article')).toHaveLength(2)
 
-    const doors = screen.getAllByRole('article')
-    expect(doors).toHaveLength(2)
-
-    const harlingen = within(screen.getByRole('article', { name: 'Harlingen' }))
-    expect(harlingen.getByText('7,500')).toBeInTheDocument()
-    expect(harlingen.getByText(/the original/i)).toBeInTheDocument()
-    expect(
-      harlingen.getByText('6201 FM 106, Unit 16A, Harlingen, TX 78550')
-    ).toBeInTheDocument()
-    expect(
-      harlingen.getByRole('link', { name: 'Explore Club: Harlingen' })
-    ).toHaveAttribute('href', HARLINGEN_PATH)
-    expect(harlingen.getByText('From $39.99/mo')).toBeInTheDocument()
-    expect(
-      harlingen.getByRole('link', { name: 'Join Online: Harlingen' })
-    ).toHaveAttribute('href', joinUrl('harlingen', 'chooser_door'))
-    expect(harlingen.getByRole('img')).toHaveAttribute(
-      'alt',
-      'Paradise Gym weight floor'
-    )
-
-    const mcallen = within(screen.getByRole('article', { name: 'McAllen' }))
-    expect(mcallen.getByText('20,000')).toBeInTheDocument()
-    expect(mcallen.getByText('Now open')).toBeInTheDocument()
-    expect(
-      mcallen.getByText('1001 N. Jackson Road, McAllen, TX 78501')
-    ).toBeInTheDocument()
-    expect(
-      mcallen.getByRole('link', { name: 'Explore Club: McAllen' })
-    ).toHaveAttribute('href', MCALLEN_PATH)
-    expect(mcallen.getByText('From $39.99/mo')).toBeInTheDocument()
-    expect(mcallen.getByRole('link', { name: 'Join Online: McAllen' })).toHaveAttribute(
+    const { name, href } = LOCATIONS[id]
+    const door = within(screen.getByRole('article', { name }))
+    expect(door.getByText(facts)).toBeInTheDocument()
+    expect(door.getByRole('img')).toHaveAttribute('alt', alt)
+    expect(door.getAllByRole('link')).toHaveLength(2)
+    expect(door.getByRole('link', { name: `Join Online: ${name}` })).toHaveAttribute(
       'href',
-      joinUrl('mcallen', 'chooser_door')
+      joinUrl(id, 'chooser_door')
     )
-    expect(mcallen.getByRole('img')).toHaveAttribute(
-      'alt',
-      'Paradise Gym dumbbell rack and Welcome to Paradise banner'
+    expect(door.getByRole('link', { name: `Explore Club: ${name}` })).toHaveAttribute(
+      'href',
+      href
     )
-  })
-
-  it('keeps door links separate and keeps the hover states', () => {
-    renderHome()
-
-    const locations = document.getElementById('locations')
-    expect(locations?.className).toContain('group/doors')
-
-    for (const id of ['harlingen', 'mcallen'] as const) {
-      const door = screen.getByTestId(`chooser-door-${id}`)
-      expect(door.className).toContain('group/door')
-
-      const link = screen.getByTestId(`chooser-door-link-${id}`)
-      expect(link.tagName).toBe('A')
-      expect(link).toHaveAttribute(
-        'href',
-        id === 'harlingen' ? HARLINGEN_PATH : MCALLEN_PATH
-      )
-      expect(link.querySelectorAll('a')).toHaveLength(0)
-      expect(door.querySelectorAll('a a')).toHaveLength(0)
-      // Explore, Join and the address
-      expect(door.querySelectorAll('a')).toHaveLength(3)
-
-      const dimmer = within(door).getByTestId('chooser-door-dimmer')
-      expect(dimmer.className).toContain('md:group-hover/doors:bg-night/55')
-      expect(dimmer.className).toContain('md:group-hover/door:!bg-transparent')
-    }
   })
 })

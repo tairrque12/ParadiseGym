@@ -93,7 +93,7 @@ describe('conversion events', () => {
 
   it('records location_selected from the header toggle, mobile menu, change location, and footer switch', async () => {
     const user = userEvent.setup()
-    renderHome()
+    renderGallery()
 
     const headerSwitcher = within(
       screen.getAllByRole('navigation', { name: /gym locations/i })[0]

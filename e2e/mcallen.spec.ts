@@ -14,12 +14,12 @@ async function getBoundingRect(locator: Locator) {
 }
 
 test.describe('McAllen page', () => {
-  test('is reachable from the homepage location toggle', async ({ page }) => {
+  test('is reachable from the homepage door', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
 
-    await locationLink(page, /mcallen/i).click()
+    await page.getByRole('link', { name: 'Explore Club: McAllen' }).click()
 
     await expect(page).toHaveURL(/\/mcallen$/)
     await expect(
@@ -36,7 +36,7 @@ test.describe('McAllen page', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/gallery')
 
     await locationLink(page, /mcallen/i).click()
     await expect(page).toHaveURL(/\/mcallen$/)

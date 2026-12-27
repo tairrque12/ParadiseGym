@@ -63,11 +63,16 @@ test.describe('Phone conversion path', () => {
     }
   })
 
-  test('menu opens on the first tap, even while the opening plays', async ({ page }) => {
+  test('header link works on the first tap while the opening plays', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByTestId('lights-on')).toBeVisible()
+    await page.getByRole('banner').getByRole('link', { name: 'Gallery' }).tap()
+    await expect(page).toHaveURL(/\/gallery$/)
+  })
+
+  test('menu opens on the first tap', async ({ page }) => {
+    await page.goto('/gallery')
     await page.getByTestId('mobile-menu-button').tap()
-    await expect(page.getByRole('dialog')).toBeVisible()
     await expect(page.getByRole('dialog').getByText('Choose McAllen')).toBeVisible()
   })
 

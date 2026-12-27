@@ -148,6 +148,8 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
   const pathname = usePathname()
   const headerRef = useRef<HTMLElement>(null)
   const location = LOCATIONS[activeLocationId(pathname)]
+  // The landing page is the menu: its two doors are the only choices.
+  const landing = locationChooser && pathname === '/'
   const menuJoinLabel = joinCtaLabel(location.id)
   const [menuOpen, setMenuOpen] = useState(false)
   const [hash, setHash] = useState('')
@@ -248,17 +250,20 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
         ) : null}
 
         <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
-          {pathname === '/' ? (
-            <p className="hidden text-[15px] font-medium text-steel sm:block lg:hidden">
-              Rio Grande Valley
-            </p>
-          ) : null}
-          <LocationToggle
-            activeId={locationChooser ? undefined : location.id}
-            pathname={pathname}
-            className={pathname === '/' ? 'hidden lg:inline-flex' : undefined}
-            source="header_toggle"
-          />
+          {landing ? (
+            <Link
+              href={GALLERY_PATH}
+              className="inline-flex min-h-11 items-center px-2.5 text-[15px] font-semibold text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-led"
+            >
+              Gallery
+            </Link>
+          ) : (
+            <LocationToggle
+              activeId={locationChooser ? undefined : location.id}
+              pathname={pathname}
+              source="header_toggle"
+            />
+          )}
 
           {!locationChooser && (
             <Button
@@ -279,159 +284,161 @@ export function Navbar({ locationChooser = false }: { locationChooser?: boolean 
             </Button>
           )}
 
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger
-              data-testid="mobile-menu-button"
-              aria-label="Open menu"
-              className="-mr-2 inline-flex size-12 touch-manipulation items-center justify-center rounded-[6px] text-white hover:bg-white/5 active:bg-white/25 lg:hidden"
-            >
-              <Menu aria-hidden className="size-6" />
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader className="border-b border-white/10 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
-                <Link
-                  href="/"
-                  aria-label="Paradise Gym home"
-                  className="inline-flex min-h-11 items-center gap-2.5 font-heading text-2xl uppercase leading-none"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <Mark className="h-9 w-auto text-led" />
-                  Paradise
-                </Link>
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <SheetDescription className="sr-only">
-                  Paradise Gym locations, pages, and membership
-                </SheetDescription>
-                {!locationChooser && (
-                  <TrackedPhoneLink
-                    href={location.phoneHref}
-                    location={location.id}
-                    source="mobile_menu"
-                    aria-label="Call"
-                    className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
+          {landing ? null : (
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger
+                data-testid="mobile-menu-button"
+                aria-label="Open menu"
+                className="-mr-2 inline-flex size-12 touch-manipulation items-center justify-center rounded-[6px] text-white hover:bg-white/5 active:bg-white/25 lg:hidden"
+              >
+                <Menu aria-hidden className="size-6" />
+              </SheetTrigger>
+              <SheetContent>
+                <SheetHeader className="border-b border-white/10 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+                  <Link
+                    href="/"
+                    aria-label="Paradise Gym home"
+                    className="inline-flex min-h-11 items-center gap-2.5 font-heading text-2xl uppercase leading-none"
+                    onClick={() => setMenuOpen(false)}
                   >
-                    <Phone className="size-5" />
-                  </TrackedPhoneLink>
-                )}
-                <SheetClose
-                  aria-label="Close menu"
-                  className="ml-auto inline-flex size-11 items-center justify-center rounded-sm text-white hover:bg-white/5"
-                >
-                  <X className="size-5" />
-                </SheetClose>
-              </SheetHeader>
-
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-4">
-                <LocationToggle
-                  activeId={locationChooser ? undefined : location.id}
-                  pathname={pathname}
-                  onNavigate={() => setMenuOpen(false)}
-                  className="mt-6 w-full justify-stretch [&_a]:flex-1 [&_a]:justify-center"
-                  source="mobile_menu"
-                />
-                {!locationChooser && (
-                  <p className="mt-4 text-base text-steel">
-                    {location.name}
-                    {location.id === 'mcallen' ? ' is now open' : ' gym'}
-                  </p>
-                )}
-
-                {!locationChooser ? (
-                  <nav aria-label="Mobile" className="mt-6">
-                    <ul className="flex flex-col">
-                      {HEADER_LINKS.map((link, index) => {
-                        const href = sectionHrefForPath(link.href, pathname)
-                        const active = isLinkActive(href, pathname, hash)
-                        return (
-                          <li key={link.href}>
-                            {index > 0 ? <Separator className="bg-line" /> : null}
-                            <Link
-                              href={href}
-                              aria-current={active ? 'page' : undefined}
-                              onClick={(event) => onSectionClick(event, href)}
-                              className={cn(
-                                'flex h-16 items-center font-heading text-[32px] uppercase leading-none transition-colors duration-200 motion-reduce:transition-none',
-                                active ? 'text-led' : 'text-white'
-                              )}
-                            >
-                              {link.label}
-                            </Link>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </nav>
-                ) : null}
-              </div>
-
-              <SheetFooter className="gap-2 border-t border-white/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                {!locationChooser ? (
-                  <>
-                    <Button
-                      size="sm"
-                      nativeButton={false}
-                      data-testid="mobile-join"
-                      className="h-[52px] w-full rounded-[6px] bg-vinyl text-base font-semibold text-white hover:bg-white hover:text-night"
-                      render={
-                        <a
-                          href={joinUrl(location.id, 'mobile_menu')}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        />
-                      }
-                      onClick={() => trackJoin('mobile_menu')}
-                    >
-                      {menuJoinLabel}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      nativeButton={false}
-                      className="h-11 w-full text-base font-semibold text-white hover:bg-white/5"
-                      render={<a href={location.phoneHref} />}
-                      onClick={() =>
-                        trackPhoneClick({
-                          location: location.id,
-                          source: 'mobile_menu',
-                        })
-                      }
+                    <Mark className="h-9 w-auto text-led" />
+                    Paradise
+                  </Link>
+                  <SheetTitle className="sr-only">Menu</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Paradise Gym locations, pages, and membership
+                  </SheetDescription>
+                  {!locationChooser && (
+                    <TrackedPhoneLink
+                      href={location.phoneHref}
+                      location={location.id}
+                      source="mobile_menu"
+                      aria-label="Call"
+                      className="ml-auto inline-flex size-11 items-center justify-center text-white hover:bg-white/5"
                     >
                       <Phone className="size-5" />
-                      Call
-                    </Button>
-                  </>
-                ) : (
-                  <div className="grid w-full gap-2">
-                    <Link
-                      href={HARLINGEN_PATH}
-                      onClick={() => {
-                        trackLocationSelected({
-                          location: 'harlingen',
-                          source: 'mobile_menu',
-                        })
-                        setMenuOpen(false)
-                      }}
-                      className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
-                    >
-                      Choose Harlingen
-                    </Link>
-                    <Link
-                      href={MCALLEN_PATH}
-                      onClick={() => {
-                        trackLocationSelected({
-                          location: 'mcallen',
-                          source: 'mobile_menu',
-                        })
-                        setMenuOpen(false)
-                      }}
-                      className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
-                    >
-                      Choose McAllen
-                    </Link>
-                  </div>
-                )}
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
+                    </TrackedPhoneLink>
+                  )}
+                  <SheetClose
+                    aria-label="Close menu"
+                    className="ml-auto inline-flex size-11 items-center justify-center rounded-sm text-white hover:bg-white/5"
+                  >
+                    <X className="size-5" />
+                  </SheetClose>
+                </SheetHeader>
+
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-4">
+                  <LocationToggle
+                    activeId={locationChooser ? undefined : location.id}
+                    pathname={pathname}
+                    onNavigate={() => setMenuOpen(false)}
+                    className="mt-6 w-full justify-stretch [&_a]:flex-1 [&_a]:justify-center"
+                    source="mobile_menu"
+                  />
+                  {!locationChooser && (
+                    <p className="mt-4 text-base text-steel">
+                      {location.name}
+                      {location.id === 'mcallen' ? ' is now open' : ' gym'}
+                    </p>
+                  )}
+
+                  {!locationChooser ? (
+                    <nav aria-label="Mobile" className="mt-6">
+                      <ul className="flex flex-col">
+                        {HEADER_LINKS.map((link, index) => {
+                          const href = sectionHrefForPath(link.href, pathname)
+                          const active = isLinkActive(href, pathname, hash)
+                          return (
+                            <li key={link.href}>
+                              {index > 0 ? <Separator className="bg-line" /> : null}
+                              <Link
+                                href={href}
+                                aria-current={active ? 'page' : undefined}
+                                onClick={(event) => onSectionClick(event, href)}
+                                className={cn(
+                                  'flex h-16 items-center font-heading text-[32px] uppercase leading-none transition-colors duration-200 motion-reduce:transition-none',
+                                  active ? 'text-led' : 'text-white'
+                                )}
+                              >
+                                {link.label}
+                              </Link>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </nav>
+                  ) : null}
+                </div>
+
+                <SheetFooter className="gap-2 border-t border-white/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                  {!locationChooser ? (
+                    <>
+                      <Button
+                        size="sm"
+                        nativeButton={false}
+                        data-testid="mobile-join"
+                        className="h-[52px] w-full rounded-[6px] bg-vinyl text-base font-semibold text-white hover:bg-white hover:text-night"
+                        render={
+                          <a
+                            href={joinUrl(location.id, 'mobile_menu')}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          />
+                        }
+                        onClick={() => trackJoin('mobile_menu')}
+                      >
+                        {menuJoinLabel}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        nativeButton={false}
+                        className="h-11 w-full text-base font-semibold text-white hover:bg-white/5"
+                        render={<a href={location.phoneHref} />}
+                        onClick={() =>
+                          trackPhoneClick({
+                            location: location.id,
+                            source: 'mobile_menu',
+                          })
+                        }
+                      >
+                        <Phone className="size-5" />
+                        Call
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="grid w-full gap-2">
+                      <Link
+                        href={HARLINGEN_PATH}
+                        onClick={() => {
+                          trackLocationSelected({
+                            location: 'harlingen',
+                            source: 'mobile_menu',
+                          })
+                          setMenuOpen(false)
+                        }}
+                        className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
+                      >
+                        Choose Harlingen
+                      </Link>
+                      <Link
+                        href={MCALLEN_PATH}
+                        onClick={() => {
+                          trackLocationSelected({
+                            location: 'mcallen',
+                            source: 'mobile_menu',
+                          })
+                          setMenuOpen(false)
+                        }}
+                        className="flex min-h-11 items-center justify-center rounded-[6px] bg-vinyl text-base font-semibold text-white"
+                      >
+                        Choose McAllen
+                      </Link>
+                    </div>
+                  )}
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          )}
         </div>
       </div>
     </header>

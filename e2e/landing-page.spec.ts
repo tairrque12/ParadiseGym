@@ -41,7 +41,6 @@ test.describe('Location chooser home', () => {
     await page.goto('/')
 
     await expect(page.getByRole('heading', { level: 1, name: /choose your paradise gym/i })).toBeVisible()
-    await expect(page.getByTestId('mobile-menu-button')).toBeVisible()
     await expect(page.getByTestId('mobile-action-bar')).toHaveCount(0)
 
     expect(consoleErrors).toEqual([])
@@ -65,13 +64,6 @@ test.describe('Location chooser home', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
 
-    await expect(locationLink(page, /harlingen/i)).toHaveAttribute('href', '/harlingen')
-    await expect(locationLink(page, /mcallen/i)).toHaveAttribute('href', '/mcallen')
-    await expect(locationLink(page, /harlingen/i)).not.toHaveAttribute(
-      'aria-current',
-      'page'
-    )
-
     await page.getByRole('link', { name: 'Explore Club: Harlingen' }).click()
     await expect(page).toHaveURL(/\/harlingen$/)
     await expect(page.getByTestId('hero-join')).toBeVisible()
@@ -93,15 +85,20 @@ test.describe('Location chooser home', () => {
       [harlingen, '32265'],
       [mcallen, '32367'],
     ] as const) {
-      await expect(door.getByText('From $39.99/mo')).toBeVisible()
+      await expect(door.getByText(/sq ft\. From \$39\.99\/mo \+ tax\./)).toBeVisible()
       await expect(door.getByRole('link', { name: /explore club/i })).toBeVisible()
       await expect(door.getByRole('link', { name: /join online/i })).toHaveAttribute(
         'href',
         new RegExp(`club=${club}`)
       )
     }
-    // The first door's buttons are on the first screen
-    await expect(harlingen.getByRole('link', { name: /join online/i })).toBeInViewport({ ratio: 1 })
+    // Both gyms fit on the first screen, even with a phone browser's bars showing
+    for (const height of [844, 664]) {
+      await page.setViewportSize({ width: 390, height })
+      for (const door of [harlingen, mcallen]) {
+        await expect(door.getByRole('link', { name: /join online/i })).toBeInViewport({ ratio: 1 })
+      }
+    }
     await expect(page.getByTestId('mobile-action-bar')).toHaveCount(0)
     await expect(page.getByText('Day Pass', { exact: true })).toHaveCount(0)
     await expect(page.getByText(/abc fitness/i)).toHaveCount(0)
@@ -115,7 +112,7 @@ test.describe('Location chooser home', () => {
     for (const id of ['harlingen', 'mcallen'] as const) {
       const door = page.getByTestId(`chooser-door-${id}`)
       await expect(door).toBeVisible()
-      await expect(door.locator('a')).toHaveCount(3)
+      await expect(door.locator('a')).toHaveCount(2)
       await expect(page.getByTestId(`chooser-door-join-${id}`)).toBeInViewport({ ratio: 1 })
       await expect(page.getByTestId(`chooser-door-link-${id}`)).toHaveAttribute(
         'href',
@@ -123,14 +120,22 @@ test.describe('Location chooser home', () => {
       )
     }
 
-    const harlingen = page.getByTestId('chooser-door-harlingen')
-    await harlingen.hover()
-    await expect
-      .poll(() => harlingen.evaluate((el) => el.getBoundingClientRect().width))
-      .toBeGreaterThan(760)
-
-    await harlingen.click({ position: { x: 40, y: 200 } })
-    await expect(page).toHaveURL(/\/harlingen$/)
+    // The seam moves aside for the gym under the pointer, and each photo is a link
+    const seam = () =>
+      page.getByTestId('chooser-seam').evaluate((el) => el.getBoundingClientRect().x)
+    for (const [x, path] of [
+      [200, '/harlingen'],
+      [1240, '/mcallen'],
+    ] as const) {
+      await page.goto('/')
+      await page.mouse.move(720, 20)
+      const rest = await seam()
+      await page.mouse.move(x, 350)
+      if (path === '/harlingen') await expect.poll(seam).toBeGreaterThan(rest + 50)
+      else await expect.poll(seam).toBeLessThan(rest - 50)
+      await page.mouse.click(x, 350)
+      await expect(page).toHaveURL(new RegExp(`${path}$`))
+    }
   })
 })
 

@@ -49,7 +49,7 @@ test.describe('Navbar', () => {
   for (const width of [360, 390, 430] as const) {
     test(`mobile header is one row at most 64px wide ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
-      await page.goto('/')
+      await page.goto('/harlingen')
 
       const header = page.getByRole('banner')
       expect((await box(header)).y).toBe(0)
@@ -68,7 +68,7 @@ test.describe('Navbar', () => {
   for (const width of [1280, 1440] as const) {
     test(`desktop header stays on one line at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      await page.goto('/')
+      await page.goto('/harlingen')
 
       const header = page.getByRole('banner')
       const row = page.getByTestId('nav-row')
