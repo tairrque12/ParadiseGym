@@ -4,6 +4,7 @@ import { render, screen, within } from '@testing-library/react'
 import McAllenPage, { metadata } from '@/app/mcallen/page'
 import { Providers } from '@/components/providers'
 import { joinUrl, LOCATIONS, MCALLEN_PHONE } from '@/lib/locations'
+import { GOOGLE_REVIEWS } from '@/lib/reviews'
 import { SECTION_IDS } from '@/lib/sections'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/mcallen' }))
@@ -175,8 +176,19 @@ describe('McAllen page', () => {
     expect(document.getElementById('amenities')).toBeInTheDocument()
     const reviews = within(document.getElementById(SECTION_IDS.reviews) as HTMLElement)
     expect(reviews.getByRole('link', { name: /reviews on google/i })).toBeInTheDocument()
-    // No quotes until real ones are added to the config
-    expect(reviews.queryByRole('listitem')).not.toBeInTheDocument()
+    const { profileUrl, reviews: quotes } = GOOGLE_REVIEWS.mcallen
+    expect(reviews.getByRole('link', { name: /reviews on google/i })).toHaveAttribute(
+      'href',
+      profileUrl
+    )
+    const cards = reviews.getAllByRole('listitem')
+    expect(cards).toHaveLength(6)
+    cards.forEach((card, index) => {
+      expect(card.querySelector('blockquote')?.textContent).toBe(quotes[index].quote)
+      expect(card).toHaveTextContent(quotes[index].author)
+      expect(within(card).getByRole('img', { name: '5 out of 5 stars' })).toBeVisible()
+      expect(within(card).getByText('Review from Google')).toBeVisible()
+    })
 
     const amenities = within(document.getElementById('amenities') as HTMLElement)
     expect(

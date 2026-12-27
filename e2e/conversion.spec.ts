@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { CHECKOUT_PLAN_IDS } from '../src/lib/checkout-plans'
 
 type Tracked = { name: string; data: Record<string, string> }
 
@@ -48,6 +49,7 @@ test.describe('Phone conversion path', () => {
       )
       expect(checkout.searchParams.get('club')).toBe('32367')
       expect(checkout.searchParams.get('utm_campaign')).toBe(`mcallen-picker-${slug}`)
+      expect(checkout.searchParams.get('planId')).toBe(CHECKOUT_PLAN_IDS.mcallen[slug])
       await tab.close()
 
       const events = await page.evaluate(() => window.__events.splice(0))

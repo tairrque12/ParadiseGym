@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { track } from '@vercel/analytics'
 import { PlanPicker } from '@/components/plan-picker'
+import { CHECKOUT_PLAN_IDS } from '@/lib/checkout-plans'
 import { joinUrl } from '@/lib/locations'
 import { getMembershipOption } from '@/lib/membership-options'
 
@@ -46,11 +47,12 @@ describe('PlanPicker', () => {
     for (const name of answers) await user.click(screen.getByRole('radio', { name }))
 
     expect(screen.getByText(plan)).toBeInTheDocument()
-    expect(
-      screen.getByText(new RegExp(getMembershipOption(slug)!.checkoutName))
-    ).toBeInTheDocument()
+    expect(screen.queryByText(/there to finish/)).not.toBeInTheDocument()
     const link = screen.getByRole('link', { name: `Join Online — ${plan}` })
-    expect(link).toHaveAttribute('href', joinUrl('mcallen', `picker-${slug}`))
+    expect(link).toHaveAttribute(
+      'href',
+      `${joinUrl('mcallen', `picker-${slug}`)}&planId=${CHECKOUT_PLAN_IDS.mcallen[slug]}`
+    )
     expect(link.getAttribute('href')).toContain('club=32367')
     expect(track).toHaveBeenCalledTimes(1)
     expect(track).toHaveBeenCalledWith('plan_picker_result', {
@@ -61,6 +63,31 @@ describe('PlanPicker', () => {
       source: 'picker',
     })
   })
+
+  it.each(PATHS)(
+    'falls back to the plan list for $plan without a plan id',
+    async ({ answers, plan, slug }) => {
+      const ids = CHECKOUT_PLAN_IDS.harlingen
+      const saved = ids[slug]
+      ids[slug] = null
+      try {
+        const user = userEvent.setup()
+        render(<PlanPicker locationId="harlingen" />)
+        for (const name of answers) await user.click(screen.getByRole('radio', { name }))
+
+        expect(screen.getByRole('link', { name: `Join Online — ${plan}` })).toHaveAttribute(
+          'href',
+          joinUrl('harlingen', `picker-${slug}`)
+        )
+        const { checkoutName } = getMembershipOption(slug)!
+        expect(
+          screen.getByText(new RegExp(`Choose “${checkoutName}” there to finish`))
+        ).toBeInTheDocument()
+      } finally {
+        ids[slug] = saved
+      }
+    }
+  )
 
   it('records a picker join as plan_click with source picker', async () => {
     const user = userEvent.setup()

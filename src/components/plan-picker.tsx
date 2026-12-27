@@ -5,8 +5,9 @@ import { AnnualFeeNote, EnrollmentTerms } from '@/components/enrollment-promo'
 import { Mark } from '@/components/Mark'
 import { TrackedPlanLink } from '@/components/tracked-plan-link'
 import { trackPlanPickerResult } from '@/lib/analytics'
+import { CHECKOUT_PLAN_IDS, planJoinUrl } from '@/lib/checkout-plans'
 import { safely } from '@/lib/dom'
-import { joinUrl, type LocationId } from '@/lib/locations'
+import type { LocationId } from '@/lib/locations'
 import { getMembershipOption } from '@/lib/membership-options'
 import {
   PAY_OPTIONS,
@@ -142,7 +143,7 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
             ) : null}
             <p className="mb-5 mt-3 text-lg">{PLAN_REASONS[slug]}</p>
             <TrackedPlanLink
-              href={joinUrl(locationId, `picker-${slug}`)}
+              href={planJoinUrl(locationId, slug, `picker-${slug}`)}
               location={locationId}
               plan={plan.name}
               source="picker"
@@ -152,9 +153,12 @@ export function PlanPicker({ locationId }: { locationId: LocationId }) {
             >
               Join Online — {plan.name}
             </TrackedPlanLink>
-            {/* Checkout opens on the club's plan list, so say what to pick there. */}
             <p className="mt-3 text-[15px]">
-              Checkout opens in a new tab. Choose “{plan.checkoutName}” there to finish.
+              Checkout opens in a new tab.
+              {/* Without a plan id it opens on the plan list, so say what to pick. */}
+              {CHECKOUT_PLAN_IDS[locationId][slug]
+                ? null
+                : ` Choose “${plan.checkoutName}” there to finish.`}
             </p>
             {plan.category === 'recurring' ? <EnrollmentTerms /> : null}
             {slug === 'one_month' ? (
