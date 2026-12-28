@@ -454,6 +454,7 @@ export function initPostHog(): boolean {
     capture_exceptions: true,
     session_recording: {
       maskAllInputs: true,
+      sampleRate: 0.4,
     },
     before_send: filterPostHogBeforeSend,
   })

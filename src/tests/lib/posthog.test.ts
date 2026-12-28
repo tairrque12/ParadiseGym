@@ -204,8 +204,11 @@ describe('posthog helpers', () => {
       autocapture: true,
       capture_heatmaps: true,
       capture_exceptions: true,
-      session_recording: { maskAllInputs: true },
+      session_recording: { maskAllInputs: true, sampleRate: 0.4 },
     })
+    expect(
+      (queuedInit[1].session_recording as { sampleRate?: number }).sampleRate
+    ).toBe(0.4)
     expect(queuedInit[1].session_recording).not.toHaveProperty('maskTextSelector')
     expect(typeof queuedInit[1].before_send).toBe('function')
 
@@ -234,6 +237,7 @@ describe('posthog helpers', () => {
         capture_exceptions: true,
         session_recording: {
           maskAllInputs: true,
+          sampleRate: 0.4,
         },
         before_send: filterPostHogBeforeSend,
       })
@@ -596,7 +600,15 @@ describe('posthog helpers', () => {
     expect(stub.posthog.register).toHaveBeenCalledWith({ app: 'paradise-gym' })
     expect(stub.posthog.__initConfig?.session_recording).toEqual({
       maskAllInputs: true,
+      sampleRate: 0.4,
     })
+    expect(
+      (
+        stub.posthog.__initConfig?.session_recording as
+          | { sampleRate?: number }
+          | undefined
+      )?.sampleRate
+    ).toBe(0.4)
     expect(stub.posthog.__initConfig?.session_recording).not.toHaveProperty(
       'maskTextSelector'
     )
