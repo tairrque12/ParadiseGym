@@ -1,5 +1,8 @@
 export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com'
 export const POSTHOG_APP_PROPERTY = 'paradise-gym' as const
+/** Web SDK has no `session_recording.sampleRate`; sample 40% of sessions locally. */
+export const REPLAY_SAMPLE_RATE = 0.4
+export const REPLAY_SAMPLE_STORAGE_KEY = 'pg_posthog_replay_sampled'
 
 /** Only these browser hosts may initialize PostHog or emit client metrics. */
 export const POSTHOG_PRODUCTION_HOSTS = [
@@ -25,6 +28,8 @@ export const POSTHOG_EXCLUDED_ROOTS = [
 
 /** Test-only hostname override (jsdom defaults to `localhost`). */
 let hostnameOverrideForTests: string | null = null
+/** In-memory fallback when sessionStorage is unavailable (private mode, etc.). */
+let inMemoryReplaySampled: boolean | null = null
 
 export function setPostHogHostnameForTests(hostname: string | null): void {
   hostnameOverrideForTests = hostname
@@ -436,6 +441,43 @@ function ensurePostHogSnippet(): PostHogClient {
   return posthogBootstrap
 }
 
+/**
+ * Persist a per-tab 40% replay decision. `posthog-js` ignores
+ * `session_recording.sampleRate`, so recording is gated with
+ * `disable_session_recording` instead.
+ */
+export function shouldRecordSessionReplay(): boolean {
+  try {
+    const stored = window.sessionStorage.getItem(REPLAY_SAMPLE_STORAGE_KEY)
+    if (stored === '1') {
+      inMemoryReplaySampled = true
+      return true
+    }
+    if (stored === '0') {
+      inMemoryReplaySampled = false
+      return false
+    }
+  } catch {
+    if (inMemoryReplaySampled != null) return inMemoryReplaySampled
+  }
+
+  if (inMemoryReplaySampled != null) return inMemoryReplaySampled
+
+  const sampledIn = Math.random() < REPLAY_SAMPLE_RATE
+  inMemoryReplaySampled = sampledIn
+
+  try {
+    window.sessionStorage.setItem(
+      REPLAY_SAMPLE_STORAGE_KEY,
+      sampledIn ? '1' : '0'
+    )
+  } catch {
+    // Private browsing / blocked storage: keep the in-memory roll.
+  }
+
+  return sampledIn
+}
+
 export function initPostHog(): boolean {
   if (!shouldCapturePostHog()) return false
   if (typeof window === 'undefined') return false
@@ -444,6 +486,7 @@ export function initPostHog(): boolean {
   const key = getPostHogKey()
   if (!key) return false
 
+  const shouldRecord = shouldRecordSessionReplay()
   const posthog = ensurePostHogSnippet()
   posthog.init(key, {
     api_host: getPostHogHost(),
@@ -452,9 +495,9 @@ export function initPostHog(): boolean {
     autocapture: true,
     capture_heatmaps: true,
     capture_exceptions: true,
+    disable_session_recording: !shouldRecord,
     session_recording: {
       maskAllInputs: true,
-      sampleRate: 0.4,
     },
     before_send: filterPostHogBeforeSend,
   })
