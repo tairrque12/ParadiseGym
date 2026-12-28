@@ -69,6 +69,7 @@ describe('posthog helpers', () => {
     window.history.replaceState({}, '', '/')
     Reflect.deleteProperty(window, 'posthog')
     Reflect.deleteProperty(window, '__paradisePostHogInitialized')
+    window.sessionStorage.clear()
     const { setPostHogHostnameForTests } = await import('@/lib/posthog')
     setPostHogHostnameForTests(PRODUCTION_HOST)
   })
@@ -206,6 +207,7 @@ describe('posthog helpers', () => {
       capture_exceptions: true,
       session_recording: { maskAllInputs: true },
     })
+    expect(queuedInit[1].session_recording).not.toHaveProperty('sampleRate')
     expect(queuedInit[1].session_recording).not.toHaveProperty('maskTextSelector')
     expect(typeof queuedInit[1].before_send).toBe('function')
 
@@ -239,6 +241,89 @@ describe('posthog helpers', () => {
       })
     )
     expect(stub.posthog.register).toHaveBeenCalledWith({ app: 'paradise-gym' })
+  })
+
+  it('samples replay in when Math.random() < 0.4 and persists the decision', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    vi.spyOn(Math, 'random').mockReturnValue(0.399)
+    const stub = installPostHogStub()
+    const { initPostHog, REPLAY_SAMPLE_STORAGE_KEY } =
+      await import('@/lib/posthog')
+
+    expect(initPostHog()).toBe(true)
+    expect(stub.posthog.__initConfig?.disable_session_recording).toBe(false)
+    expect(stub.posthog.__initConfig?.session_recording).toEqual({
+      maskAllInputs: true,
+    })
+    expect(window.sessionStorage.getItem(REPLAY_SAMPLE_STORAGE_KEY)).toBe('1')
+  })
+
+  it('samples replay out when Math.random() >= 0.4 and persists the decision', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    vi.spyOn(Math, 'random').mockReturnValue(0.4)
+    const stub = installPostHogStub()
+    const { initPostHog, REPLAY_SAMPLE_STORAGE_KEY } =
+      await import('@/lib/posthog')
+
+    expect(initPostHog()).toBe(true)
+    expect(stub.posthog.__initConfig?.disable_session_recording).toBe(true)
+    expect(stub.posthog.__initConfig?.session_recording).toEqual({
+      maskAllInputs: true,
+    })
+    expect(window.sessionStorage.getItem(REPLAY_SAMPLE_STORAGE_KEY)).toBe('0')
+  })
+
+  it('reuses the stored replay sample decision across re-inits without re-rolling', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.1)
+    const firstStub = installPostHogStub()
+    const first = await import('@/lib/posthog')
+
+    expect(first.initPostHog()).toBe(true)
+    expect(firstStub.posthog.__initConfig?.disable_session_recording).toBe(false)
+    expect(
+      window.sessionStorage.getItem(first.REPLAY_SAMPLE_STORAGE_KEY)
+    ).toBe('1')
+    expect(random).toHaveBeenCalledTimes(1)
+
+    vi.resetModules()
+    Reflect.deleteProperty(window, 'posthog')
+    Reflect.deleteProperty(window, '__paradisePostHogInitialized')
+    random.mockReturnValue(0.99)
+    random.mockClear()
+    const { setPostHogHostnameForTests } = await import('@/lib/posthog')
+    setPostHogHostnameForTests(PRODUCTION_HOST)
+
+    const secondStub = installPostHogStub()
+    const second = await import('@/lib/posthog')
+    expect(second.initPostHog()).toBe(true)
+    expect(secondStub.posthog.__initConfig?.disable_session_recording).toBe(
+      false
+    )
+    expect(
+      window.sessionStorage.getItem(second.REPLAY_SAMPLE_STORAGE_KEY)
+    ).toBe('1')
+    expect(random).not.toHaveBeenCalled()
+  })
+
+  it('does not throw from initPostHog when sessionStorage access fails', async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = TEST_KEY
+    vi.spyOn(Math, 'random').mockReturnValue(0.2)
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('sessionStorage blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('sessionStorage blocked')
+    })
+    const stub = installPostHogStub()
+    const { initPostHog } = await import('@/lib/posthog')
+
+    expect(() => initPostHog()).not.toThrow()
+    expect(initPostHog()).toBe(true)
+    expect(stub.posthog.__initConfig?.disable_session_recording).toBe(false)
+    expect(stub.posthog.__initConfig?.session_recording).toEqual({
+      maskAllInputs: true,
+    })
   })
 
   it('uses NEXT_PUBLIC_POSTHOG_HOST when provided', async () => {
@@ -598,6 +683,9 @@ describe('posthog helpers', () => {
       maskAllInputs: true,
     })
     expect(stub.posthog.__initConfig?.session_recording).not.toHaveProperty(
+      'sampleRate'
+    )
+    expect(stub.posthog.__initConfig?.session_recording).not.toHaveProperty(
       'maskTextSelector'
     )
     expect(stub.posthog.__initConfig?.capture_exceptions).toBe(true)
@@ -638,6 +726,7 @@ describe('analytics.ts PostHog forwarding', () => {
     window.history.replaceState({}, '', '/harlingen')
     Reflect.deleteProperty(window, 'posthog')
     Reflect.deleteProperty(window, '__paradisePostHogInitialized')
+    window.sessionStorage.clear()
     const { setPostHogHostnameForTests } = await import('@/lib/posthog')
     setPostHogHostnameForTests('paradisegymofficial.com')
   })
